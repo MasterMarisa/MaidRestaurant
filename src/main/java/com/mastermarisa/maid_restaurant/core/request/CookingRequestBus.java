@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskChef;
 import com.mastermarisa.maid_restaurant.uitls.ChefScheduler;
@@ -34,7 +35,7 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
     }
 
     @Override
-    protected boolean isOwnerValid(ServerLevel level, String restaurantId, CookingRequest request, UUID owner) {
+    protected boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant, CookingRequest request, UUID owner) {
         if (!(level.getEntity(owner) instanceof EntityMaid maid)) {
             return false;
         }
@@ -45,11 +46,11 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurantId.equals(ChefLicenseItem.getRestaurantId(itemStack));
+        return restaurant.equals(ChefLicenseItem.getRestaurantKey(itemStack));
     }
 
     @Override
-    protected boolean isRequestValid(ServerLevel level, String restaurantId, CookingRequest request) {
+    protected boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, CookingRequest request) {
         return true;
     }
 

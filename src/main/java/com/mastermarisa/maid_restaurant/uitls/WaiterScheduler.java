@@ -5,6 +5,7 @@ import com.github.tartaricacid.touhoulittlemaid.inventory.handler.BaubleItemHand
 import com.github.tartaricacid.touhoulittlemaid.item.bauble.BaubleManager;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import net.minecraft.server.level.ServerLevel;
@@ -27,34 +28,34 @@ public class WaiterScheduler {
     }
 
     @Nullable
-    public static String getRestaurantId(EntityMaid maid) {
+    public static RestaurantKey getRestaurantKey(EntityMaid maid) {
         ItemStack license = getWaiterLicense(maid);
         if (license.isEmpty()) {
             return null;
         }
-        String restaurantId = WaiterLicenseItem.getRestaurantId(license);
-        if (restaurantId.isEmpty()) {
+        RestaurantKey restaurant = WaiterLicenseItem.getRestaurantKey(license);
+        if (restaurant.isEmpty()) {
             return null;
         }
-        return restaurantId;
+        return restaurant;
     }
 
     @Nullable
     public static ServingRequest getOrClaimRequest(ServerLevel level, EntityMaid maid) {
-        String restaurantId = getRestaurantId(maid);
-        if (restaurantId == null) {
+        RestaurantKey restaurant = getRestaurantKey(maid);
+        if (restaurant == null) {
             return null;
         }
         ServingRequestBus bus = ServingRequestBus.getInstance(level);
-        return bus.claim(restaurantId, maid);
+        return bus.claim(restaurant, maid);
     }
 
     public static void submitRequest(ServerLevel level, EntityMaid maid) {
-        String restaurantId = getRestaurantId(maid);
-        if (restaurantId == null) {
+        RestaurantKey restaurant = getRestaurantKey(maid);
+        if (restaurant == null) {
             return;
         }
         ServingRequestBus bus = ServingRequestBus.getInstance(level);
-        bus.submit(restaurantId, maid);
+        bus.submit(restaurant, maid);
     }
 }

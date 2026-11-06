@@ -1,5 +1,6 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
 import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
@@ -39,9 +40,9 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
 //        this.chefIdField.setBordered(false);
         this.chefIdField.setEditable(true);
         this.chefIdField.setCanLoseFocus(true);
-        String existingId = WaiterLicenseItem.getRestaurantId(this.menu.getItemStack());
-        if (!existingId.isEmpty()) {
-            this.chefIdField.setValue(existingId);
+        RestaurantKey existingKey = WaiterLicenseItem.getRestaurantKey(this.menu.getItemStack());
+        if (!existingKey.isEmpty()) {
+            this.chefIdField.setValue(existingKey.name());
         }
         this.addRenderableWidget(this.chefIdField);
     }

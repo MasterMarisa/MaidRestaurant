@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.BellMenuItem;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,16 +12,17 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record SendBellOrdersMessage(String restaurantId, List<OrderEntry> orders) {
+public record SendBellOrdersMessage(RestaurantKey restaurant, List<OrderEntry> orders) {
     public static void encode(SendBellOrdersMessage message, FriendlyByteBuf buf) {
-        buf.writeUtf(message.restaurantId);
+        buf.writeUUID(message.restaurant.owner());
+        buf.writeUtf(message.restaurant.name());
         buf.writeCollection(message.orders.stream().map(OrderEntry::serializeNBT).toList(), FriendlyByteBuf::writeNbt);
     }
 
     public static SendBellOrdersMessage decode(FriendlyByteBuf buf) {
-        String restaurantId = buf.readUtf();
+        RestaurantKey restaurant = new RestaurantKey(buf.readUUID(), buf.readUtf());
         List<OrderEntry> orders = buf.readList(FriendlyByteBuf::readNbt).stream().map(OrderEntry::fromNBT).toList();
-        return new SendBellOrdersMessage(restaurantId, orders);
+        return new SendBellOrdersMessage(restaurant, orders);
     }
 
     public static void handle(SendBellOrdersMessage message, Supplier<NetworkEvent.Context> context) {
@@ -28,8 +30,8 @@ public record SendBellOrdersMessage(String restaurantId, List<OrderEntry> orders
             ServerPlayer player = context.get().getSender();
             if (player != null) {
                 ItemStack itemInHand = player.getMainHandItem();
-                String restaurantId = BellMenuItem.getRestaurantId(itemInHand);
-                if (itemInHand.is(ModItems.BELL_MENU.get()) && restaurantId.equals(message.restaurantId)) {
+                RestaurantKey restaurant = BellMenuItem.getRestaurantKey(itemInHand);
+                if (itemInHand.is(ModItems.BELL_MENU.get()) && restaurant.equals(message.restaurant)) {
                     BellMenuItem.setOrderEntries(itemInHand, message.orders());
                 }
             }

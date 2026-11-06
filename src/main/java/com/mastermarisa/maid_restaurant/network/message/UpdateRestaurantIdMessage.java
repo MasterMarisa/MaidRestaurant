@@ -1,5 +1,6 @@
 package com.mastermarisa.maid_restaurant.network.message;
 
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
@@ -10,9 +11,9 @@ import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-public record UpdateRestaurantIdMessage(String id) {
+public record UpdateRestaurantIdMessage(String name) {
     public static void encode(UpdateRestaurantIdMessage packet, FriendlyByteBuf buf) {
-        buf.writeUtf(packet.id);
+        buf.writeUtf(packet.name);
     }
 
     public static UpdateRestaurantIdMessage decode(FriendlyByteBuf buf) {
@@ -24,11 +25,12 @@ public record UpdateRestaurantIdMessage(String id) {
             ServerPlayer player = context.get().getSender();
             if (player != null) {
                 ItemStack itemStack = player.getMainHandItem();
+                RestaurantKey restaurant = new RestaurantKey(player.getUUID(), packet.name);
                 if (itemStack.is(ModItems.CHEF_LICENSE.get())) {
-                    ChefLicenseItem.setRestaurantId(itemStack, packet.id);
+                    ChefLicenseItem.setRestaurantKey(itemStack, restaurant);
                 }
                 if (itemStack.is(ModItems.WAITER_LICENSE.get())) {
-                    WaiterLicenseItem.setRestaurantId(itemStack, packet.id);
+                    WaiterLicenseItem.setRestaurantKey(itemStack, restaurant);
                 }
             }
         });

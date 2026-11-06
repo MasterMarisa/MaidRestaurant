@@ -13,6 +13,7 @@ import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.task_data.ChefInformation;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
@@ -95,16 +96,16 @@ public class ChefScheduler {
     }
 
     @Nullable
-    public static String getRestaurantId(EntityMaid maid) {
+    public static RestaurantKey getRestaurantKey(EntityMaid maid) {
         ItemStack license = getChefLicense(maid);
         if (license.isEmpty()) {
             return null;
         }
-        String restaurantId = ChefLicenseItem.getRestaurantId(license);
-        if (restaurantId.isEmpty()) {
+        RestaurantKey restaurant = ChefLicenseItem.getRestaurantKey(license);
+        if (restaurant.isEmpty()) {
             return null;
         }
-        return restaurantId;
+        return restaurant;
     }
 
     /**
@@ -115,14 +116,14 @@ public class ChefScheduler {
      */
     @Nullable
     public static CookingRequest getOrClaimRequest(ServerLevel level, EntityMaid maid) {
-        String restaurantId = getRestaurantId(maid);
-        if (restaurantId == null) {
+        RestaurantKey restaurant = getRestaurantKey(maid);
+        if (restaurant == null) {
             return null;
         }
         CookingRequestBus bus = CookingRequestBus.getInstance(level);
-        CookingRequest request = bus.getClaimed(restaurantId, maid);
+        CookingRequest request = bus.getClaimed(restaurant, maid);
         if (request == null) {
-            request = bus.claim(restaurantId, maid);
+            request = bus.claim(restaurant, maid);
         }
         return request;
     }
@@ -133,21 +134,21 @@ public class ChefScheduler {
      * @param maid  女仆实体
      */
     public static void releaseRequest(ServerLevel level, EntityMaid maid) {
-        String restaurantId = getRestaurantId(maid);
-        if (restaurantId != null) {
-            CookingRequestBus.getInstance(level).release(restaurantId, maid);
+        RestaurantKey restaurant = getRestaurantKey(maid);
+        if (restaurant != null) {
+            CookingRequestBus.getInstance(level).release(restaurant, maid);
         }
     }
 
     public static void submitRequest(ServerLevel level, EntityMaid maid) {
-        String restaurantId = getRestaurantId(maid);
-        if (restaurantId == null) {
+        RestaurantKey restaurant = getRestaurantKey(maid);
+        if (restaurant == null) {
             return;
         }
         CookingRequestBus bus = CookingRequestBus.getInstance(level);
-        CookingRequest request = bus.submit(restaurantId, maid);
+        CookingRequest request = bus.submit(restaurant, maid);
         if (request != null && request.boundRequest != null) {
-            ServingRequestBus.getInstance(level).enqueue(restaurantId, request.boundRequest);
+            ServingRequestBus.getInstance(level).enqueue(restaurant, request.boundRequest);
         }
     }
 

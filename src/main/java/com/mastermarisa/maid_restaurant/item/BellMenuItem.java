@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import net.minecraft.ChatFormatting;
@@ -36,7 +37,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BellMenuItem extends Item {
-    private static final String TAG_RESTAURANT_ID = "restaurant_id";
     private static final String TAG_ORDER_ENTRIES = "order_entries";
 
     public BellMenuItem(Properties properties) { super(properties); }
@@ -101,7 +101,7 @@ public class BellMenuItem extends Item {
                     request.boundRequest = new ServingRequest(root.getIngredient(), order.getCount());
                     request.boundRequest.targets = new ArrayList<>(targets);
                 }
-                CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantId(itemStack), request);
+                CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);
             }
             tag.remove(TAG_ORDER_ENTRIES);
             MutableComponent component = Component.literal("下单成功!").withStyle(ChatFormatting.GREEN);
@@ -110,16 +110,12 @@ public class BellMenuItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    public static String getRestaurantId(ItemStack itemStack) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        if (tag.contains(TAG_RESTAURANT_ID)) {
-            return tag.getString(TAG_RESTAURANT_ID);
-        }
-        return "";
+    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
+        return RestaurantKey.get(itemStack);
     }
 
-    public static void setRestaurantId(ItemStack itemStack, String restaurantId) {
-        itemStack.getOrCreateTag().putString(TAG_RESTAURANT_ID, restaurantId);
+    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key) {
+        RestaurantKey.set(itemStack, key);
     }
 
     public static List<OrderEntry> getOrderEntries(ItemStack itemStack) {
@@ -163,9 +159,9 @@ public class BellMenuItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, level, tooltip, isAdvanced);
-        String restaurantId = getRestaurantId(stack);
-        if (!restaurantId.isEmpty()) {
-            Component component = Component.literal(restaurantId).withStyle(ChatFormatting.GRAY);
+        RestaurantKey restaurant = getRestaurantKey(stack);
+        if (!restaurant.isEmpty()) {
+            Component component = Component.literal(restaurant.name()).withStyle(ChatFormatting.GRAY);
             tooltip.add(component);
         }
     }

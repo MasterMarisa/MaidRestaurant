@@ -4,6 +4,7 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.init.ModItems;
@@ -22,16 +23,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record SendPortableOrdersMessage(String restaurantId, List<OrderEntry> orders) {
+public record SendPortableOrdersMessage(RestaurantKey restaurant, List<OrderEntry> orders) {
     public static void encode(SendPortableOrdersMessage message, FriendlyByteBuf buf) {
-        buf.writeUtf(message.restaurantId);
+        buf.writeUUID(message.restaurant.owner());
+        buf.writeUtf(message.restaurant.name());
         buf.writeCollection(message.orders.stream().map(OrderEntry::serializeNBT).toList(), FriendlyByteBuf::writeNbt);
     }
 
     public static SendPortableOrdersMessage decode(FriendlyByteBuf buf) {
-        String restaurantId = buf.readUtf();
+        RestaurantKey restaurant = new RestaurantKey(buf.readUUID(), buf.readUtf());
         List<OrderEntry> orders = buf.readList(FriendlyByteBuf::readNbt).stream().map(OrderEntry::fromNBT).toList();
-        return new SendPortableOrdersMessage(restaurantId, orders);
+        return new SendPortableOrdersMessage(restaurant, orders);
     }
 
     public static void handle(SendPortableOrdersMessage message, Supplier<NetworkEvent.Context> context) {
@@ -39,7 +41,8 @@ public record SendPortableOrdersMessage(String restaurantId, List<OrderEntry> or
             ServerPlayer player = context.get().getSender();
             if (player != null) {
                 ItemStack itemStack = player.getMainHandItem();
-                if (itemStack.is(ModItems.PORTABLE_MENU.get())) {
+                RestaurantKey restaurant = PortableMenuItem.getRestaurantKey(itemStack);
+                if (itemStack.is(ModItems.PORTABLE_MENU.get()) && restaurant.equals(message.restaurant)) {
                     ServerLevel level = player.serverLevel();
                     List<ServingRequest.Target> targets = PortableMenuItem.getTargets(itemStack);
                     for (OrderEntry entry : message.orders()) {
@@ -50,7 +53,7 @@ public record SendPortableOrdersMessage(String restaurantId, List<OrderEntry> or
                             request.boundRequest = new ServingRequest(root.getIngredient(), entry.getCount());;
                             request.boundRequest.targets = new ArrayList<>(targets);
                         }
-                        CookingRequestBus.getInstance(level).enqueue(message.restaurantId(), request);
+                        CookingRequestBus.getInstance(level).enqueue(restaurant, request);
                     }
                     PortableMenuItem.removeTargets(itemStack);
                     MutableComponent component = Component.literal("下单成功!").withStyle(ChatFormatting.GREEN);

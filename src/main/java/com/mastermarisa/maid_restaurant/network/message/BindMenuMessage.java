@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
@@ -13,14 +14,14 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public record BindMenuMessage(String restaurantId) {
+public record BindMenuMessage(String name) {
     public static void encode(BindMenuMessage message, FriendlyByteBuf buf) {
-        buf.writeUtf(message.restaurantId);
+        buf.writeUtf(message.name);
     }
 
     public static BindMenuMessage decode(FriendlyByteBuf buf) {
-        String restaurantId = buf.readUtf();
-        return new BindMenuMessage(restaurantId);
+        String name = buf.readUtf();
+        return new BindMenuMessage(name);
     }
 
     public static void handle(BindMenuMessage message, Supplier<NetworkEvent.Context> context) {
@@ -31,7 +32,7 @@ public record BindMenuMessage(String restaurantId) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.PORTABLE_MENU.get().getDefaultInstance());
                 Map<Integer, MenuEntry> map = UnboundMenuItem.getEntries(itemInHand);
                 UnboundMenuItem.setEntries(player.getMainHandItem(), map);
-                PortableMenuItem.setRestaurantId(player.getMainHandItem(), message.restaurantId);
+                PortableMenuItem.setRestaurantKey(player.getMainHandItem(), new RestaurantKey(player.getUUID(), message.name));
             }
         });
         context.get().setPacketHandled(true);

@@ -1,9 +1,9 @@
 package com.mastermarisa.maid_restaurant.crafting.recipe;
 
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.init.ModRecipes;
 import com.mastermarisa.maid_restaurant.init.tag.TagMod;
-import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -26,7 +26,7 @@ public class MenuTransformingRecipe extends ShapelessRecipe {
         if (!itemstack.isEmpty()) {
             UnboundMenuItem.setEntries(result, UnboundMenuItem.getEntries(itemstack));
             if (!result.is(ModItems.UNBOUND_MENU.get())) {
-                PortableMenuItem.setRestaurantId(result, PortableMenuItem.getRestaurantId(itemstack));
+                RestaurantKey.set(result, RestaurantKey.get(itemstack));
             }
          }
         return result;

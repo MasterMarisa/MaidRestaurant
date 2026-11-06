@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.menu.RecipeInfo;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.item.BellMenuItem;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
@@ -46,7 +47,7 @@ public class BellMenuScreen extends Screen {
     private final Rectangle orderBtn;
 
     private final int maxPage;
-    private final String restaurantId;
+    private final RestaurantKey restaurant;
     private final Map<Integer, MenuEntry> menuEntries;
     private final OrderEntry[] orders;
     private int currentPage;
@@ -55,7 +56,7 @@ public class BellMenuScreen extends Screen {
         super(Component.empty());
         this.menuEntries = UnboundMenuItem.getEntries(itemStack);
         this.maxPage = Mth.positiveCeilDiv(this.menuEntries.keySet().stream().max(Comparator.comparingInt(a -> a)).orElse(0) + 1, 4);
-        this.restaurantId = BellMenuItem.getRestaurantId(itemStack);
+        this.restaurant = BellMenuItem.getRestaurantKey(itemStack);
         this.orders = new OrderEntry[MAX_ORDER_COUNT];
         this.menuArea = new Rectangle(132, 165);
         this.menuEntryBtns = new Rectangle[4];
@@ -140,7 +141,7 @@ public class BellMenuScreen extends Screen {
         if (this.orders[0] != null) {
             if (this.orderBtn.contains(mouseX, mouseY)) {
                 List<OrderEntry> orderEntryList = Arrays.stream(this.orders).filter(Objects::nonNull).toList();
-                SendBellOrdersMessage message = new SendBellOrdersMessage(restaurantId, orderEntryList);
+                SendBellOrdersMessage message = new SendBellOrdersMessage(this.restaurant, orderEntryList);
                 NetworkHandler.sendToServer(message);
                 MINECRAFT.setScreen(null);
                 return true;

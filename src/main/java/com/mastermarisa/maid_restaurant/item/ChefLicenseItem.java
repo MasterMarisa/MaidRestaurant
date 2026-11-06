@@ -1,5 +1,6 @@
 package com.mastermarisa.maid_restaurant.item;
 
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,7 +20,6 @@ import net.minecraftforge.network.NetworkHooks;
 import javax.annotation.Nullable;
 
 public class ChefLicenseItem extends Item implements MenuProvider {
-    private static final String TAG_RESTAURANT_ID = "restaurant_id";
     private static final String TAG_INVENTORY = "inventory";
 
     public ChefLicenseItem(Properties properties) {
@@ -38,17 +38,12 @@ public class ChefLicenseItem extends Item implements MenuProvider {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-    public static String getRestaurantId(ItemStack itemStack) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        if (tag.contains(TAG_RESTAURANT_ID)) {
-            return tag.getString(TAG_RESTAURANT_ID);
-        }
-        return "";
+    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
+        return RestaurantKey.get(itemStack);
     }
 
-    public static void setRestaurantId(ItemStack itemStack, String id) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        tag.putString(TAG_RESTAURANT_ID, id);
+    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key) {
+        RestaurantKey.set(itemStack, key);
     }
 
     public static ItemStackHandler getInventory(ItemStack stack) {

@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.item;
 import com.mastermarisa.maid_restaurant.client.gui.screen.ExclusiveMenuScreen;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExclusiveMenuItem extends Item {
-    private static final String TAG_RESTAURANT_ID = "restaurant_id";
     private static final String TAG_TARGETS = "targets";
     private static final String TAG_SELECTING_TARGETS = "selecting_targets";
 
@@ -116,16 +116,12 @@ public class ExclusiveMenuItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-    public static String getRestaurantId(ItemStack itemStack) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        if (tag.contains(TAG_RESTAURANT_ID)) {
-            return tag.getString(TAG_RESTAURANT_ID);
-        }
-        return "";
+    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
+        return RestaurantKey.get(itemStack);
     }
 
-    public static void setRestaurantId(ItemStack itemStack, String restaurantId) {
-        itemStack.getOrCreateTag().putString(TAG_RESTAURANT_ID, restaurantId);
+    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key) {
+        RestaurantKey.set(itemStack, key);
     }
 
     public static List<ServingRequest.Target> getTargets(ItemStack itemStack) {
@@ -181,9 +177,9 @@ public class ExclusiveMenuItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, level, tooltip, isAdvanced);
-        String restaurantId = getRestaurantId(stack);
-        if (!restaurantId.isEmpty()) {
-            Component component = Component.literal(restaurantId).withStyle(ChatFormatting.GRAY);
+        RestaurantKey restaurant = getRestaurantKey(stack);
+        if (!restaurant.isEmpty()) {
+            Component component = Component.literal(restaurant.name()).withStyle(ChatFormatting.GRAY);
             tooltip.add(component);
         }
     }

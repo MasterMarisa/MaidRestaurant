@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -15,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extends SavedData {
-    protected final Map<String, RequestPool<T>> pools = new ConcurrentHashMap<>();
+    protected final Map<RestaurantKey, RequestPool<T>> pools = new ConcurrentHashMap<>();
     private final Function<CompoundTag, T> deserializer;
 
     protected RequestBus(Function<CompoundTag, T> deserializer) {
@@ -23,18 +24,18 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
     }
 
     @Nullable
-    public RequestPool<T> pool(String restaurantId) {
-        return pools.get(restaurantId);
+    public RequestPool<T> pool(RestaurantKey restaurant) {
+        return pools.get(restaurant);
     }
 
-    public void enqueue(String restaurantId, T request) {
-        pools.computeIfAbsent(restaurantId, k -> new RequestPool<>(deserializer)).enqueue(request);
+    public void enqueue(RestaurantKey restaurant, T request) {
+        pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request);
         setDirty();
     }
 
     @Nullable
-    public T claim(String restaurantId, EntityMaid maid) {
-        RequestPool<T> pool = pool(restaurantId);
+    public T claim(RestaurantKey restaurant, EntityMaid maid) {
+        RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
         T result = pool.claim(maid);
         if (result != null) setDirty();
@@ -42,47 +43,47 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
     }
 
     @Nullable
-    public T getClaimed(String restaurantId, EntityMaid maid) {
-        RequestPool<T> pool = pool(restaurantId);
+    public T getClaimed(RestaurantKey restaurant, EntityMaid maid) {
+        RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
         return pool.getClaimed(maid);
     }
 
-    public boolean release(String restaurantId, EntityMaid maid) {
-        RequestPool<T> pool = pool(restaurantId);
+    public boolean release(RestaurantKey restaurant, EntityMaid maid) {
+        RequestPool<T> pool = pool(restaurant);
         if (pool == null) return false;
         return pool.release(maid);
     }
 
     @Nullable
-    public T submit(String restaurantId, EntityMaid maid) {
-        RequestPool<T> pool = pool(restaurantId);
+    public T submit(RestaurantKey restaurant, EntityMaid maid) {
+        RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
         T result = pool.submit(maid);
         if (result != null) setDirty();
         return result;
     }
 
-    public void clear(String restaurantId) {
-        RequestPool<T> pool = pool(restaurantId);
+    public void clear(RestaurantKey restaurant) {
+        RequestPool<T> pool = pool(restaurant);
         if (pool == null) return;
         pool.clear();
         setDirty();
     }
 
-    protected abstract boolean isOwnerValid(ServerLevel level, String restaurantId,
+    protected abstract boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant,
                                             T request, UUID owner);
 
-    protected abstract boolean isRequestValid(ServerLevel level, String restaurantId, T request);
+    protected abstract boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, T request);
 
     public void cleanup(ServerLevel level) {
         boolean changed = false;
         for (var e : pools.entrySet()) {
-            String restaurantId = e.getKey();
+            RestaurantKey restaurant = e.getKey();
             RequestPool<T> pool = e.getValue();
             boolean poolChanged = pool.cleanup(
-                    (t, u) -> isOwnerValid(level, restaurantId, t, u),
-                    t -> isRequestValid(level, restaurantId, t)
+                    (t, u) -> isOwnerValid(level, restaurant, t, u),
+                    t -> isRequestValid(level, restaurant, t)
             );
             if (poolChanged) changed = true;
         }
@@ -97,7 +98,8 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         for (var e : pools.entrySet()) {
             if (e.getValue().isEmpty()) continue;
             CompoundTag entryTag = new CompoundTag();
-            entryTag.putString("restaurant_id", e.getKey());
+            entryTag.putUUID("restaurant_owner", e.getKey().owner());
+            entryTag.putString("restaurant_name", e.getKey().name());
             entryTag.put("entry_list", e.getValue().save());
             poolTag.add(entryTag);
         }
@@ -110,10 +112,13 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         ListTag poolTag = tag.getList("pool", Tag.TAG_COMPOUND);
         for (int i = 0; i < poolTag.size(); i++) {
             CompoundTag entryTag = poolTag.getCompound(i);
-            String restaurantId = entryTag.getString("restaurant_id");
+            String name = entryTag.getString("restaurant_name");
+            if (name.isEmpty()) continue;
+            UUID owner = entryTag.hasUUID("restaurant_owner") ? entryTag.getUUID("restaurant_owner") : RestaurantKey.NO_OWNER;
+            RestaurantKey restaurant = new RestaurantKey(owner, name);
             RequestPool<T> pool = new RequestPool<>(deserializer);
             pool.load(entryTag.getList("entry_list", Tag.TAG_COMPOUND));
-            pools.put(restaurantId, pool);
+            pools.put(restaurant, pool);
         }
     }
 }

@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import com.mojang.brigadier.CommandDispatcher;
@@ -31,7 +32,7 @@ public class CommandRegistry {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("cooking_request")
                         .then(Commands.literal("send")
-                                .then(Commands.argument("restaurant_id", StringArgumentType.string())
+                                .then(Commands.argument("restaurant_name", StringArgumentType.string())
                                         .executes(context -> {
                                             Player player = context.getSource().getPlayer();
                                             if (player == null) {
@@ -39,8 +40,8 @@ public class CommandRegistry {
                                                 return 1;
                                             }
                                             ServerLevel level = context.getSource().getLevel();
-                                            String id = StringArgumentType.getString(context, "restaurant_id");
-                                            sendRequest(level, player, id, 1, context);
+                                            String name = StringArgumentType.getString(context, "restaurant_name");
+                                            sendRequest(level, player, name, 1, context);
                                             return 1;
                                         })
                                         .then(Commands.argument("count", IntegerArgumentType.integer(1, 64))
@@ -51,23 +52,28 @@ public class CommandRegistry {
                                                         return 1;
                                                     }
                                                     ServerLevel level = context.getSource().getLevel();
-                                                    String id = StringArgumentType.getString(context, "restaurant_id");
+                                                    String name = StringArgumentType.getString(context, "restaurant_name");
                                                     int count = IntegerArgumentType.getInteger(context, "count");
-                                                    sendRequest(level, player, id, count, context);
+                                                    sendRequest(level, player, name, count, context);
                                                     return 1;
                                                 }))))
                         .then(Commands.literal("clear")
-                                .then(Commands.argument("restaurant_id", StringArgumentType.string())
+                                .then(Commands.argument("restaurant_name", StringArgumentType.string())
                                         .executes(context -> {
+                                            Player player = context.getSource().getPlayer();
+                                            if (player == null) {
+                                                context.getSource().sendFailure(Component.literal("§c此命令只能由玩家执行"));
+                                                return 1;
+                                            }
                                             ServerLevel level = context.getSource().getLevel();
-                                            String id = StringArgumentType.getString(context, "restaurant_id");
-                                            CookingRequestBus.getInstance(level).clear(id);
+                                            String name = StringArgumentType.getString(context, "restaurant_name");
+                                            CookingRequestBus.getInstance(level).clear(new RestaurantKey(player.getUUID(), name));
                                             return 1;
                                         }))))
                 );
     }
 
-    private static void sendRequest(ServerLevel level, Player player, String restaurantId, int count, CommandContext<CommandSourceStack> context) {
+    private static void sendRequest(ServerLevel level, Player player, String name, int count, CommandContext<CommandSourceStack> context) {
         ItemStack itemInHand = player.getMainHandItem();
         if (!itemInHand.is(ModItems.COOKING_GUIDE.get()) || !itemInHand.hasTag()) {
             context.getSource().sendFailure(Component.literal("§c请手持有效的烹饪指南"));
@@ -76,7 +82,7 @@ public class CommandRegistry {
 
         CookingRequest request = new CookingRequest(RecipeNode.fromNBT(CookingGuideItem.getRecipeRoot(itemInHand)));
         request.root.applyCount(LevelRecipeLookup.of(level), count);
-        CookingRequestBus.getInstance(level).enqueue(restaurantId, request);
+        CookingRequestBus.getInstance(level).enqueue(new RestaurantKey(player.getUUID(), name), request);
         context.getSource().sendSuccess(() -> Component.literal("§a成功发送委托！"), true);
     }
 }
