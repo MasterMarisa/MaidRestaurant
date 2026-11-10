@@ -10,6 +10,14 @@ import net.minecraftforge.common.util.INBTSerializable;
 public abstract class AbstractZone implements Iterable<BlockPos>, INBTSerializable<CompoundTag> {
     public abstract boolean contains(BlockPos pos);
 
+    public int size() {
+        int size = 0;
+        for (BlockPos ignored : this) {
+            size++;
+        }
+        return size;
+    }
+
     public static final SerializerRegistry<AbstractZone> REGISTRY = new SerializerRegistry<>();
 
     public static void registerAll() {

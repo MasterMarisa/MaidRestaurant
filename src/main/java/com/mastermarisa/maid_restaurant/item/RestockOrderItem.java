@@ -1,0 +1,178 @@
+package com.mastermarisa.maid_restaurant.item;
+
+import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
+import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.network.NetworkHooks;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.UUID;
+
+public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
+    private static final String TAG_ORDER_ID = "order_id";
+    private static final String TAG_INVENTORY = "inventory";
+    private static final String TAG_COUNT = "count";
+    public static final int SLOT_ZONE = 0;
+    public static final int SLOT_RECIPE = 1;
+    public static final int MAX_COUNT = 4096;
+
+    public RestockOrderItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public ResourceLocation getOrderType() {
+        return RestockOrderProcessor.ID;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResultHolder.fail(stack);
+        }
+        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, this, buf -> buf.writeItem(stack));
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    public static UUID getOrderId(ItemStack itemStack) {
+        CompoundTag tag = itemStack.getOrCreateTag();
+        if (tag.hasUUID(TAG_ORDER_ID)) {
+            return tag.getUUID(TAG_ORDER_ID);
+        }
+        UUID id = UUID.randomUUID();
+        tag.putUUID(TAG_ORDER_ID, id);
+        return id;
+    }
+
+    public static boolean hasOrderId(ItemStack itemStack) {
+        return itemStack.getOrCreateTag().hasUUID(TAG_ORDER_ID);
+    }
+
+    public static int getCount(ItemStack itemStack) {
+        return itemStack.getOrCreateTag().getInt(TAG_COUNT);
+    }
+
+    public static void setCount(ItemStack itemStack, int count) {
+        itemStack.getOrCreateTag().putInt(TAG_COUNT, Mth.clamp(count, 0, MAX_COUNT));
+    }
+
+    @Nullable
+    public static AbstractZone getZone(ItemStack itemStack) {
+        return getZone(getInventory(itemStack));
+    }
+
+    @Nullable
+    public static AbstractZone getZone(ItemStackHandler inventory) {
+        ItemStack definition = inventory.getStackInSlot(SLOT_ZONE);
+        if (definition.getItem() instanceof ZoneDefinitionItem) {
+            return ZoneDefinitionItem.getZone(definition);
+        }
+        return null;
+    }
+
+    @Nullable
+    public static RecipeNode getRecipe(ItemStack itemStack) {
+        return getRecipe(getInventory(itemStack));
+    }
+
+    @Nullable
+    public static ItemStack getTarget(ItemStack itemStack) {
+        return getTarget(getInventory(itemStack));
+    }
+
+    @Nullable
+    public static ItemStack getTarget(ItemStackHandler inventory) {
+        ItemStack guide = inventory.getStackInSlot(SLOT_RECIPE);
+        if (!(guide.getItem() instanceof CookingGuideItem)) {
+            return null;
+        }
+        Ingredient ingredient = CookingGuideItem.getRecipeIngredient(guide);
+        if (ingredient == null) {
+            return null;
+        }
+        ItemStack[] items = ingredient.getItems();
+        return items.length > 0 ? items[0] : null;
+    }
+
+    @Nullable
+    public static RecipeNode getRecipe(ItemStackHandler inventory) {
+        ItemStack guide = inventory.getStackInSlot(SLOT_RECIPE);
+        if (!(guide.getItem() instanceof CookingGuideItem)) {
+            return null;
+        }
+        CompoundTag tag = CookingGuideItem.getRecipeRoot(guide);
+        if (tag.isEmpty()) {
+            return null;
+        }
+        return RecipeNode.fromNBT(tag);
+    }
+
+    public static ItemStackHandler getInventory(ItemStack stack) {
+        ItemStackHandler handler = new ItemStackHandler(2);
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains(TAG_INVENTORY)) {
+            handler.deserializeNBT(tag.getCompound(TAG_INVENTORY));
+        }
+        return handler;
+    }
+
+    public static void setInventory(ItemStack stack, ItemStackHandler handler) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.put(TAG_INVENTORY, handler.serializeNBT());
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.empty();
+    }
+
+    @Override
+    public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
+        return new RestockOrderContainer(id, inv, player.getMainHandItem());
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, level, tooltip, isAdvanced);
+        ItemStackHandler inventory = getInventory(stack);
+        ItemStack target = getTarget(inventory);
+        if (target == null) {
+            tooltip.add(Component.literal("未设置配方").withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            Component value = Component.literal("目标：%s".formatted(target.getHoverName().getString()))
+                    .withStyle(ChatFormatting.GRAY);
+            tooltip.add(value);
+        }
+        tooltip.add(Component.literal("数量：%d".formatted(getCount(stack))).withStyle(ChatFormatting.GRAY));
+        AbstractZone zone = getZone(inventory);
+        if (zone == null) {
+            tooltip.add(Component.literal("未设置区域").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (zone.size() > RestockOrderProcessor.MAX_VOLUME) {
+            Component warning = Component.literal("区域过大：%d 格（上限 %d 格）"
+                    .formatted(zone.size(), RestockOrderProcessor.MAX_VOLUME)).withStyle(ChatFormatting.RED);
+            tooltip.add(warning);
+        }
+    }
+}

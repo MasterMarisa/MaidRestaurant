@@ -30,6 +30,15 @@ public class CombinedZoneWrapper extends AbstractZone {
     }
 
     @Override
+    public int size() {
+        long size = 0;
+        for (AbstractZone zone : zones) {
+            size += zone.size();
+        }
+        return (int) Math.min(size, Integer.MAX_VALUE);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CombinedZoneWrapper other)) return false;

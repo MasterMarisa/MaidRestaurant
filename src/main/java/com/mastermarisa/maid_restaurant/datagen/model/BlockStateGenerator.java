@@ -15,5 +15,6 @@ public class BlockStateGenerator extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         horizontalBlock(ModBlocks.CREATIVE_CRATE.get(), new ModelFile.UncheckedModelFile(modLoc("block/creative_crate")));
+        horizontalBlock(ModBlocks.RESTAURANT_CORE.get(), new ModelFile.UncheckedModelFile(modLoc("block/restaurant_core")));
     }
 }

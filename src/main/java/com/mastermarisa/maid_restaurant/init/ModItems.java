@@ -21,7 +21,9 @@ public interface ModItems {
     RegistryObject<Item> BELL_MENU = ITEMS.register("bell_menu", () -> new BellMenuItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> EXCLUSIVE_MENU = ITEMS.register("exclusive_menu", () -> new ExclusiveMenuItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> RESTAURANT_MANUAL = ITEMS.register("restaurant_manual", () -> new RestaurantManualItem(new Item.Properties().stacksTo(1)));
+    RegistryObject<Item> RESTOCK_ORDER = ITEMS.register("restock_order", () -> new RestockOrderItem(new Item.Properties().stacksTo(1)));
 
     RegistryObject<Item> ORDER_BELL = ITEMS.register("order_bell", () -> new OrderBellItem(ModBlocks.ORDER_BELL.get(), new Item.Properties()));
+    RegistryObject<Item> RESTAURANT_CORE = ITEMS.register("restaurant_core", () -> new BlockItem(ModBlocks.RESTAURANT_CORE.get(), new Item.Properties()));
     RegistryObject<Item> CREATIVE_CRATE = ITEMS.register("creative_crate", () -> new BlockItem(ModBlocks.CREATIVE_CRATE.get(), new Item.Properties()));
 }

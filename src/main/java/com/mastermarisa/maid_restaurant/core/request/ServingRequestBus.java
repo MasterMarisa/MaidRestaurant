@@ -1,6 +1,8 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.api.IMaidStorage;
+import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
@@ -34,6 +36,16 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         return bus;
     }
 
+    public boolean hasSource(ServerLevel level, ServingRequest request) {
+        for (ServingRequest.Source source : request.sources) {
+            IMaidStorage storage = StorageRegistry.tryGetAt(level, source.pos());
+            if (storage != null && storage.count(level, source.pos(), request.dish) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void enqueue(RestaurantKey restaurant, ServingRequest request) {
         super.enqueue(restaurant, request, request.id);
@@ -56,7 +68,13 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
 
     @Override
     protected boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request) {
-        return !request.targets.isEmpty();
+        if (request.count <= 0) {
+            return false;
+        }
+        if (request.targets.isEmpty()) {
+            return false;
+        }
+        return request.sources.isEmpty() || hasSource(level, request);
     }
 
     @Override

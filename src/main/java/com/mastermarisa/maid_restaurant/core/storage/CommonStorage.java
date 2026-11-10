@@ -37,7 +37,9 @@ public class CommonStorage implements IMaidStorage {
         IItemHandler handler = getItemHandler(level,pos);
         if (blockEntity != null && handler != null) {
             List<ItemStack> extracted = InvUtil.extractPartial(handler, amount, ingredient, simulate);
-            blockEntity.setChanged();
+            if (!simulate) {
+                blockEntity.setChanged();
+            }
             return extracted;
         }
         return List.of();
@@ -49,7 +51,9 @@ public class CommonStorage implements IMaidStorage {
         IItemHandler handler = getItemHandler(level,pos);
         if (blockEntity != null && handler != null) {
             ItemStack leftover = ItemHandlerHelper.insertItemStacked(handler, stack, simulate);
-            blockEntity.setChanged();
+            if (!simulate) {
+                blockEntity.setChanged();
+            }
             return leftover;
         }
         return stack;

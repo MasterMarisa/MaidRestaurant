@@ -24,7 +24,9 @@ public interface ModCreativeTabs {
                 output.accept(ModItems.BELL_MENU.get());
                 output.accept(ModItems.EXCLUSIVE_MENU.get());
                 output.accept(ModItems.RESTAURANT_MANUAL.get());
+                output.accept(ModItems.RESTOCK_ORDER.get());
                 output.accept(ModItems.ORDER_BELL.get());
+                output.accept(ModItems.RESTAURANT_CORE.get());
                 output.accept(ModItems.CREATIVE_CRATE.get());
             }).build());
 }

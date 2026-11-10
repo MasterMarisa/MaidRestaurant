@@ -3,7 +3,9 @@ package com.mastermarisa.maid_restaurant.init;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.block.HorizontalDirectionalOnlyBlock;
 import com.mastermarisa.maid_restaurant.block.OrderBellBlock;
+import com.mastermarisa.maid_restaurant.block.RestaurantCoreBlock;
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
+import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,4 +37,13 @@ public interface ModBlocks {
             ));
 
     RegistryObject<BlockEntityType<OrderBellBlockEntity>> ORDER_BELL_BE = BLOCK_ENTITIES.register("order_bell", () -> BlockEntityType.Builder.of(OrderBellBlockEntity::new, ORDER_BELL.get()).build(null));
+
+    RegistryObject<Block> RESTAURANT_CORE = BLOCKS.register("restaurant_core",
+            () -> new RestaurantCoreBlock(
+                    BlockBehaviour.Properties.of()
+                            .sound(SoundType.WOOD)
+                            .strength(4, 10)
+            ));
+
+    RegistryObject<BlockEntityType<RestaurantCoreBlockEntity>> RESTAURANT_CORE_BE = BLOCK_ENTITIES.register("restaurant_core", () -> BlockEntityType.Builder.of(RestaurantCoreBlockEntity::new, RESTAURANT_CORE.get()).build(null));
 }

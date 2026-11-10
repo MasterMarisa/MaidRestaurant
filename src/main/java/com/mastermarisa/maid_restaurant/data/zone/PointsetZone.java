@@ -37,6 +37,11 @@ public class PointsetZone extends AbstractZone {
     }
 
     @Override
+    public int size() {
+        return points.size();
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof PointsetZone other)) return false;

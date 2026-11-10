@@ -8,6 +8,8 @@ import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat;
 import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
+import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
+import com.mastermarisa.maid_restaurant.core.order.SpecialOrderRegistry;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
@@ -23,6 +25,7 @@ public class CommonRegistry {
         event.enqueueWork(CommonRegistry::registerSerializers);
         event.enqueueWork(CommonRegistry::registerCapabilities);
         event.enqueueWork(CommonRegistry::registerStorages);
+        event.enqueueWork(CommonRegistry::registerOrders);
     }
 
     private static void registerSerializers() {
@@ -42,5 +45,9 @@ public class CommonRegistry {
         KaleidoscopeCookeryCompat.registerStorages();
         AE2Compat.registerStorages();
         RSCompat.registerStorages();
+    }
+
+    private static void registerOrders() {
+        SpecialOrderRegistry.register(new RestockOrderProcessor());
     }
 }

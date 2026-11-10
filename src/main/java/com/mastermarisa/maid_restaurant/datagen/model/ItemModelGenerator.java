@@ -25,16 +25,18 @@ public class ItemModelGenerator extends ItemModelProvider {
         basicItem(ModItems.PORTABLE_MENU.get());
         basicItem(ModItems.BELL_MENU.get());
         basicItem(ModItems.EXCLUSIVE_MENU.get());
-        this.singleTexture("restaurant_manual", mcLoc("item/generated"), "layer0", modLoc("item/restaurant_menu"));
+        singleTexture("restaurant_manual", mcLoc("item/generated"), "layer0", modLoc("item/restaurant_menu"));
+        //singleTexture("restock_order", mcLoc("item/generated"), "layer0", modLoc("item/cooking_guide"));
 
         withExistingParent("order_bell", modLoc("block/order_bell"));
         withExistingParent("creative_crate", modLoc("block/creative_crate"));
+        withExistingParent("restaurant_core", modLoc("block/restaurant_core"));
 
         ResourceLocation cookingGuide = ForgeRegistries.ITEMS.getKey(ModItems.COOKING_GUIDE.get());
         if (cookingGuide != null) {
-            ItemModelBuilder noRecipe = this.basicItem(MaidRestaurant.modLoc("cooking_guide_no_recipe"));
-            ItemModelBuilder hasRecipe = this.basicItem(MaidRestaurant.modLoc("cooking_guide_has_recipe"));
-            this.getBuilder(cookingGuide.toString())
+            ItemModelBuilder noRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_no_recipe"));
+            ItemModelBuilder hasRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_has_recipe"));
+            getBuilder(cookingGuide.toString())
                     .override().model(noRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 0.0F).end()
                     .override().model(hasRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 1.0F).end();
         }

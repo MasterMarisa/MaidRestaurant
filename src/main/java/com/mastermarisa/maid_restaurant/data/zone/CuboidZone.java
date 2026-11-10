@@ -56,6 +56,14 @@ public class CuboidZone extends AbstractZone {
     }
 
     @Override
+    public int size() {
+        long dx = (long) max.getX() - min.getX() + 1;
+        long dy = (long) max.getY() - min.getY() + 1;
+        long dz = (long) max.getZ() - min.getZ() + 1;
+        return (int) Math.min(dx * dy * dz, Integer.MAX_VALUE);
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CuboidZone other)) return false;

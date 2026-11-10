@@ -11,6 +11,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.util.INBTSerializable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,12 +19,15 @@ import java.util.UUID;
 
 public class ServingRequest implements INBTSerializable<CompoundTag> {
     private static final String TAG_ID = "id";
+    private static final String TAG_SOURCE = "source";
     private static final String TAG_DISH = "dish";
     private static final String TAG_COUNT = "count";
     private static final String TAG_SOURCES = "sources";
     private static final String TAG_TARGETS = "targets";
 
     public UUID id;
+    @Nullable
+    public UUID source;
     public Ingredient dish;
     public int count;
     public List<Source> sources;
@@ -62,6 +66,9 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID(TAG_ID, this.id);
+        if (this.source != null) {
+            tag.putUUID(TAG_SOURCE, this.source);
+        }
         if (!this.dish.isEmpty()) {
             tag.putString(TAG_DISH, this.dish.toJson().toString());
         }
@@ -87,6 +94,9 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
     public void deserializeNBT(CompoundTag tag) {
         if (tag.hasUUID(TAG_ID)) {
             this.id = tag.getUUID(TAG_ID);
+        }
+        if (tag.hasUUID(TAG_SOURCE)) {
+            this.source = tag.getUUID(TAG_SOURCE);
         }
         if (tag.contains(TAG_DISH)) {
             JsonElement jsonElement = GsonHelper.parse(tag.getString(TAG_DISH));

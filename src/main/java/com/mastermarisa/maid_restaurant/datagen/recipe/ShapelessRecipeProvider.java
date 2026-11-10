@@ -36,6 +36,19 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_book", has(Items.BOOK))
                 .save(consumer);
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.RESTOCK_ORDER.get(), 1)
+                .requires(Items.PAPER)
+                .requires(Items.INK_SAC)
+                .unlockedBy("has_ink_sac", has(Items.INK_SAC))
+                .save(consumer);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.RESTAURANT_CORE.get(), 1)
+                .requires(Items.IRON_INGOT, 2)
+                .requires(Items.CHEST)
+                .requires(Items.PAPER)
+                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .save(consumer);
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CUBOID_ZONE_DEFINITION.get())
                 .requires(Items.PAPER)
                 .requires(Items.LIGHT_BLUE_DYE)

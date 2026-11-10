@@ -11,6 +11,7 @@ import java.util.*;
 public class StorageRegistry {
     private static final Map<ResourceLocation, IMaidStorage> registry = new LinkedHashMap<>();
     private static final List<IMaidStorage> ordered = new ArrayList<>();
+    private static final Collection<IMaidStorage> orderedView = Collections.unmodifiableCollection(ordered);
 
     public static void register(IMaidStorage storage) {
         registry.put(storage.getID(), storage);
@@ -24,7 +25,7 @@ public class StorageRegistry {
     }
 
     public static Collection<IMaidStorage> getAll() {
-        return Collections.unmodifiableCollection(ordered);
+        return orderedView;
     }
 
     public static void clear() {

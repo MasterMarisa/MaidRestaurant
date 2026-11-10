@@ -52,6 +52,18 @@ public class CookingGuideItem extends Item {
         tag.put(TAG_RECIPE_ROOT, root);
     }
 
+    @Nullable
+    public static Ingredient getRecipeIngredient(ItemStack itemStack) {
+        CompoundTag tag = getRecipeRoot(itemStack);
+        if (!tag.contains("ingredient")) {
+            return null;
+        }
+        byte[] bytes = tag.getByteArray("ingredient");
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.wrappedBuffer(bytes));
+        Ingredient ingredient = Ingredient.fromNetwork(buffer);
+        return ingredient.isEmpty() ? null : ingredient;
+    }
+
     public static boolean hasRecipe(ItemStack stack) {
         CompoundTag tag = getRecipeRoot(stack);
         if (tag.isEmpty()) {
