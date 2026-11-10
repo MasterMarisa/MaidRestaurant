@@ -98,8 +98,7 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         for (var e : pools.entrySet()) {
             if (e.getValue().isEmpty()) continue;
             CompoundTag entryTag = new CompoundTag();
-            entryTag.putUUID("restaurant_owner", e.getKey().owner());
-            entryTag.putString("restaurant_name", e.getKey().name());
+            entryTag.put("restaurant", e.getKey().toTag());
             entryTag.put("entry_list", e.getValue().save());
             poolTag.add(entryTag);
         }
@@ -112,10 +111,8 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         ListTag poolTag = tag.getList("pool", Tag.TAG_COMPOUND);
         for (int i = 0; i < poolTag.size(); i++) {
             CompoundTag entryTag = poolTag.getCompound(i);
-            String name = entryTag.getString("restaurant_name");
-            if (name.isEmpty()) continue;
-            UUID owner = entryTag.hasUUID("restaurant_owner") ? entryTag.getUUID("restaurant_owner") : RestaurantKey.NO_OWNER;
-            RestaurantKey restaurant = new RestaurantKey(owner, name);
+            RestaurantKey restaurant = RestaurantKey.fromTag(entryTag.getCompound("restaurant"));
+            if (restaurant.isEmpty()) continue;
             RequestPool<T> pool = new RequestPool<>(deserializer);
             pool.load(entryTag.getList("entry_list", Tag.TAG_COMPOUND));
             pools.put(restaurant, pool);

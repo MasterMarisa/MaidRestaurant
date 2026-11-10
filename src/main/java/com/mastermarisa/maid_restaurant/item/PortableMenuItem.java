@@ -4,6 +4,7 @@ import com.mastermarisa.maid_restaurant.client.gui.screen.PortableMenuScreen;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
 import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -106,8 +107,8 @@ public class PortableMenuItem extends Item {
         return RestaurantKey.get(itemStack);
     }
 
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key) {
-        RestaurantKey.set(itemStack, key);
+    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
+        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     @Override
@@ -127,7 +128,13 @@ public class PortableMenuItem extends Item {
         super.appendHoverText(stack, level, tooltip, isAdvanced);
         RestaurantKey restaurant = getRestaurantKey(stack);
         if (!restaurant.isEmpty()) {
-            Component component = Component.literal(restaurant.name()).withStyle(ChatFormatting.GRAY);
+            String text = restaurant.name();
+            String ownerName = RestaurantKey.getOwnerName(stack);
+            if (!ownerName.isEmpty() && level != null && level.isClientSide()
+                    && !ClientUtil.isLocalPlayer(restaurant.owner())) {
+                text = "%s（%s）".formatted(text, ownerName);
+            }
+            Component component = Component.literal(text).withStyle(ChatFormatting.GRAY);
             tooltip.add(component);
         }
     }

@@ -25,12 +25,13 @@ public record UpdateRestaurantIdMessage(String name) {
             ServerPlayer player = context.get().getSender();
             if (player != null) {
                 ItemStack itemStack = player.getMainHandItem();
+                String ownerName = player.getName().getString();
                 RestaurantKey restaurant = new RestaurantKey(player.getUUID(), packet.name);
                 if (itemStack.is(ModItems.CHEF_LICENSE.get())) {
-                    ChefLicenseItem.setRestaurantKey(itemStack, restaurant);
+                    ChefLicenseItem.setRestaurantKey(itemStack, restaurant, ownerName);
                 }
                 if (itemStack.is(ModItems.WAITER_LICENSE.get())) {
-                    WaiterLicenseItem.setRestaurantKey(itemStack, restaurant);
+                    WaiterLicenseItem.setRestaurantKey(itemStack, restaurant, ownerName);
                 }
             }
         });

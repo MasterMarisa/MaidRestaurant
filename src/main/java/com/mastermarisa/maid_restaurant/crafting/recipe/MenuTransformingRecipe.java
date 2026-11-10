@@ -26,7 +26,7 @@ public class MenuTransformingRecipe extends ShapelessRecipe {
         if (!itemstack.isEmpty()) {
             UnboundMenuItem.setEntries(result, UnboundMenuItem.getEntries(itemstack));
             if (!result.is(ModItems.UNBOUND_MENU.get())) {
-                RestaurantKey.set(result, RestaurantKey.get(itemstack));
+                RestaurantKey.copy(itemstack, result);
             }
          }
         return result;

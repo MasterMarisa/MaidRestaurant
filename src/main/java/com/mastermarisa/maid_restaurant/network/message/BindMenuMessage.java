@@ -32,7 +32,8 @@ public record BindMenuMessage(String name) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.PORTABLE_MENU.get().getDefaultInstance());
                 Map<Integer, MenuEntry> map = UnboundMenuItem.getEntries(itemInHand);
                 UnboundMenuItem.setEntries(player.getMainHandItem(), map);
-                PortableMenuItem.setRestaurantKey(player.getMainHandItem(), new RestaurantKey(player.getUUID(), message.name));
+                PortableMenuItem.setRestaurantKey(player.getMainHandItem(),
+                        new RestaurantKey(player.getUUID(), message.name), player.getName().getString());
             }
         });
         context.get().setPacketHandled(true);

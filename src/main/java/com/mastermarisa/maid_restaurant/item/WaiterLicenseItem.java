@@ -36,8 +36,8 @@ public class WaiterLicenseItem extends Item implements MenuProvider {
         return RestaurantKey.get(itemStack);
     }
 
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key) {
-        RestaurantKey.set(itemStack, key);
+    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
+        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     @Override
