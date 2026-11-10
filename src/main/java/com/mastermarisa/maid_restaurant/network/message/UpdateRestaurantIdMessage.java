@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.network.message;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
+import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +33,9 @@ public record UpdateRestaurantIdMessage(String name) {
                 }
                 if (itemStack.is(ModItems.WAITER_LICENSE.get())) {
                     WaiterLicenseItem.setRestaurantKey(itemStack, restaurant, ownerName);
+                }
+                if (itemStack.is(ModItems.RESTAURANT_MANUAL.get())) {
+                    RestaurantManualItem.setRestaurantKey(itemStack, restaurant, ownerName);
                 }
             }
         });

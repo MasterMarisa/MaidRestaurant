@@ -35,6 +35,11 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
     }
 
     @Override
+    public void enqueue(RestaurantKey restaurant, ServingRequest request) {
+        super.enqueue(restaurant, request, request.id);
+    }
+
+    @Override
     protected boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request, UUID owner) {
         if (!(level.getEntity(owner) instanceof EntityMaid maid)) {
             return false;

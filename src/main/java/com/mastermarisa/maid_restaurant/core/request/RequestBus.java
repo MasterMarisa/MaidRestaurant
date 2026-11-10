@@ -33,6 +33,11 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         setDirty();
     }
 
+    public void enqueue(RestaurantKey restaurant, T request, UUID id) {
+        pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request, id);
+        setDirty();
+    }
+
     @Nullable
     public T claim(RestaurantKey restaurant, EntityMaid maid) {
         RequestPool<T> pool = pool(restaurant);
@@ -69,6 +74,14 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         if (pool == null) return;
         pool.clear();
         setDirty();
+    }
+
+    public boolean cancel(RestaurantKey restaurant, UUID id) {
+        RequestPool<T> pool = pool(restaurant);
+        if (pool == null) return false;
+        boolean removed = pool.remove(id);
+        if (removed) setDirty();
+        return removed;
     }
 
     protected abstract boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant,

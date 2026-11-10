@@ -30,6 +30,12 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_cooking_guide", has(ModItems.COOKING_GUIDE.get()))
                 .save(consumer);
 
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.RESTAURANT_MANUAL.get(), 1)
+                .requires(Items.BOOK)
+                .requires(Items.PAPER)
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(consumer);
+
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CUBOID_ZONE_DEFINITION.get())
                 .requires(Items.PAPER)
                 .requires(Items.LIGHT_BLUE_DYE)

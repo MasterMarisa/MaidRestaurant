@@ -99,7 +99,7 @@ public class BellMenuItem extends Item {
                 CookingRequest request = new CookingRequest(root);
                 request.root.applyCount(LevelRecipeLookup.of(level), order.getCount());
                 if (!targets.isEmpty()) {
-                    request.boundRequest = new ServingRequest(root.getIngredient(), order.getCount());
+                    request.bindRequest(root.getIngredient(), order.getCount());
                     request.boundRequest.targets = new ArrayList<>(targets);
                 }
                 CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);

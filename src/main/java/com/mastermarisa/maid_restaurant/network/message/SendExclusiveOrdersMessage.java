@@ -50,7 +50,7 @@ public record SendExclusiveOrdersMessage(RestaurantKey restaurant, List<OrderEnt
                         CookingRequest request = new CookingRequest(root);
                         request.root.applyCount(LevelRecipeLookup.of(level), entry.getCount());
                         if (!targets.isEmpty()) {
-                            request.boundRequest = new ServingRequest(root.getIngredient(), entry.getCount());;
+                            request.bindRequest(root.getIngredient(), entry.getCount());
                             request.boundRequest.targets = new ArrayList<>(targets);
                         }
                         CookingRequestBus.getInstance(level).enqueue(restaurant, request);
