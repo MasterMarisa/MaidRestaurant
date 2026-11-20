@@ -25,8 +25,8 @@ public class ItemModelGenerator extends ItemModelProvider {
         basicItem(ModItems.PORTABLE_MENU.get());
         basicItem(ModItems.BELL_MENU.get());
         basicItem(ModItems.EXCLUSIVE_MENU.get());
-        singleTexture("restaurant_manual", mcLoc("item/generated"), "layer0", modLoc("item/restaurant_menu"));
-        //singleTexture("restock_order", mcLoc("item/generated"), "layer0", modLoc("item/cooking_guide"));
+        basicItem(ModItems.RESTAURANT_MANUAL.get());
+        basicItem(ModItems.RESTOCK_ORDER.get());
 
         withExistingParent("order_bell", modLoc("block/order_bell"));
         withExistingParent("creative_crate", modLoc("block/creative_crate"));

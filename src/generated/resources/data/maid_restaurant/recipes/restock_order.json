@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:paper"
+      "item": "maid_restaurant:cooking_guide"
     },
     {
       "item": "minecraft:ink_sac"

@@ -42,6 +42,7 @@ public interface ModBlocks {
             () -> new RestaurantCoreBlock(
                     BlockBehaviour.Properties.of()
                             .sound(SoundType.WOOD)
+                            .noOcclusion()
                             .strength(4, 10)
             ));
 

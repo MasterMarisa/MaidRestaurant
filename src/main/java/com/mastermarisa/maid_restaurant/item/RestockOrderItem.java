@@ -164,8 +164,8 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
             Component value = Component.literal("目标：%s".formatted(target.getHoverName().getString()))
                     .withStyle(ChatFormatting.GRAY);
             tooltip.add(value);
+            tooltip.add(Component.literal("数量：%d".formatted(getCount(stack))).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.literal("数量：%d".formatted(getCount(stack))).withStyle(ChatFormatting.GRAY));
         AbstractZone zone = getZone(inventory);
         if (zone == null) {
             tooltip.add(Component.literal("未设置区域").withStyle(ChatFormatting.DARK_GRAY));
