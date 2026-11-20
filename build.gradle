@@ -157,6 +157,9 @@ dependencies {
     // Bakeries
     implementation fg.deobf("curse.maven:bakeries-1191781:8537871")
 
+    // Farmers' Delight
+    implementation fg.deobf("maven.modrinth:R2OftAxM:SiIpcZzM")
+
     // AE2
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:7148487")
     runtimeOnly fg.deobf("curse.maven:guideme-1173950:8204776")
