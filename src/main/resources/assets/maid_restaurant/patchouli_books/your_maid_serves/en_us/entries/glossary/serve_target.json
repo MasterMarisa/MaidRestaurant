@@ -1,0 +1,12 @@
+{
+  "name": "送餐位置",
+  "icon": "maid_restaurant:waiter_license",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)送餐位置$()是位置信息和送餐种类的集合。$(br2)在选取$(#055864)送餐位置$()时，蓝色位置表示对应位置存在$(l:maid_restaurant:glossary/maid_storage)$(#055864)$(n)女仆库存$()$()，会尝试将菜品存入。$(br2)橙色位置表示对应位置不存在$(#055864)女仆库存$()，会尝试将菜品作为方块放置。"
+    }
+  ],
+  "sortnum": 6
+}

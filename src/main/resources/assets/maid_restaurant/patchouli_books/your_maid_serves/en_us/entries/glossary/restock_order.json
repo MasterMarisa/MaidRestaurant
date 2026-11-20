@@ -1,0 +1,18 @@
+{
+  "name": "补货订单",
+  "icon": "maid_restaurant:restock_order",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "maid_restaurant:restock_order",
+      "text": "$(#055864)补货订单$()可以让餐厅把指定$(#055864)区域$()内指定物品的数量维持在指定数量以上。$(br2)主手右键打开编辑界面。左边格子放置$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域定义$()$()，右边格子放置$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()，在输入栏中填入目标数量。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "交给核心",
+      "text": "把写好的$(#055864)补货订单$()放进$(l:maid_restaurant:glossary/restaurant_core)$(#055864)$(n)餐厅核心$()$()的$(#055864)特殊订单$()格。$(br2)核心会统计$(#055864)区域$()内容器里已有多少目标物品，不足的部分生成$(#055864)烹饪委托$()。$(br2)$(#055864)区域$()最大包含128格，指定数量最多为4096，每批最多补货64个。"
+    }
+  ],
+  "sortnum": 11
+}
