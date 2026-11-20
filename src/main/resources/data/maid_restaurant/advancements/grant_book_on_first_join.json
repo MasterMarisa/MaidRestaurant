@@ -1,0 +1,25 @@
+{
+  "type": "forge:conditional",
+  "advancements": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "patchouli"
+        }
+      ],
+      "advancement": {
+        "criteria": {
+          "tick": {
+            "trigger": "maid_restaurant:give_patchouli_book_config"
+          }
+        },
+        "rewards": {
+          "loot": [
+            "maid_restaurant:grant_book_on_first_join"
+          ]
+        }
+      }
+    }
+  ]
+}

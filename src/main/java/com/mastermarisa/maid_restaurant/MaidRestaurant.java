@@ -1,10 +1,12 @@
 package com.mastermarisa.maid_restaurant;
 
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
+import com.mastermarisa.maid_restaurant.config.CommonConfig;
 import com.mastermarisa.maid_restaurant.init.*;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
@@ -28,6 +30,8 @@ public class MaidRestaurant {
         ModCreativeTabs.TABS.register(modEventBus);
         ModRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModTriggers.init();
+        CommonConfig.register(ModLoadingContext.get());
 
         KaleidoscopeCookeryCompat.registerCapabilities();
     }
