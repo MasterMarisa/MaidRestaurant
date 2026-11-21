@@ -77,7 +77,7 @@ public class RecipeSelectOverlay extends UIElement {
         for (int i = 0; i < CATEGORIES; i++) {
             Rectangle categoryFrame = new Rectangle(frame.x - 24, frame.y + i * 22 + 4, 20, 20);
             RecipeType<?> type = i < recipeTypes.size() ? recipeTypes.get(i) : null;
-            this.uiCategories[i] = new UIRecipeCategory(categoryFrame, recipeTypes.get(0), type, this::open);
+            this.uiCategories[i] = new UIRecipeCategory(categoryFrame, recipeTypes.getFirst(), type, this::open);
         }
         this.categoryFrame = new Rectangle(frame.x - 26, frame.y + 2, 24, 22 * CATEGORIES + 2);
     }
@@ -87,7 +87,7 @@ public class RecipeSelectOverlay extends UIElement {
             return;
         }
         if (!recipeTypes.contains(type)) {
-            open(recipeTypes.get(0));
+            open(recipeTypes.getFirst());
             return;
         }
         this.currentIndex = 0;

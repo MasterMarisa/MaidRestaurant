@@ -84,7 +84,7 @@ public class TeapotCapability implements ICookCapability {
                 ResourceLocation teaFluidId = be.getTeaFluidId();
                 if (!teaFluidId.equals(TeapotRecipeSerializer.EMPTY_TEA_FLUID)) {
                     Fluid fluid = BuiltInRegistries.FLUID.get(teaFluidId);
-                    Item bucket = fluid == null ? Items.WATER_BUCKET : fluid.getBucket();
+                    Item bucket = fluid.getBucket();
                     inputs.add(bucket.getDefaultInstance());
                 }
                 ItemStack input = be.getInput().copy();
@@ -98,7 +98,7 @@ public class TeapotCapability implements ICookCapability {
                     ResourceLocation teaFluidId = recipe.teaFluid();
                     if (!teaFluidId.equals(TeapotRecipeSerializer.EMPTY_TEA_FLUID)) {
                         Fluid fluid = BuiltInRegistries.FLUID.get(teaFluidId);
-                        Item bucket = fluid == null ? Items.WATER_BUCKET : fluid.getBucket();
+                        Item bucket = fluid.getBucket();
                         inputs.add(bucket.getDefaultInstance());
                     }
                     inputs.add(recipe.ingredient().getItems()[0].copyWithCount(recipe.ingredientCount()));
@@ -135,7 +135,7 @@ public class TeapotCapability implements ICookCapability {
                     if (extracted.isEmpty()) {
                         return CookResult.INTERRUPTED;
                     }
-                    be.addTeaFluid(level, fakePlayer, extracted.get(0));
+                    be.addTeaFluid(level, fakePlayer, extracted.getFirst());
                     InvUtil.getAllFromInv(fakePlayer.getInventory(), maid);
                     maid.swing(InteractionHand.MAIN_HAND);
                 }
@@ -201,7 +201,7 @@ public class TeapotCapability implements ICookCapability {
     private Ingredient getFluidIngredient(ResourceLocation key) {
         return FLUID_INGREDIENT_MAP.computeIfAbsent(key, k -> {
             Fluid fluid = BuiltInRegistries.FLUID.get(k);
-            Item bucket = fluid == null ? Items.WATER_BUCKET : fluid.getBucket();
+            Item bucket = fluid.getBucket();
             return Ingredient.of(bucket);
         });
     }

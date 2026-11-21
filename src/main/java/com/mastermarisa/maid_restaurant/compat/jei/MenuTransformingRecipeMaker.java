@@ -12,10 +12,6 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class MenuTransformingRecipeMaker {
-    /**
-     * 1.21.1 的 JEI 合成配方类型是 {@code RecipeType<RecipeHolder<CraftingRecipe>>}，
-     * 且原版配方不再自带 id（id 由 {@link RecipeHolder} 携带），因此这里以原 holder 的 id 重建一份普通无序配方。
-     */
     public static List<RecipeHolder<CraftingRecipe>> createRecipes() {
         List<RecipeHolder<CraftingRecipe>> recipes = Lists.newArrayList();
         Level level = Minecraft.getInstance().level;

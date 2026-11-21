@@ -125,7 +125,6 @@ public class RSStorage implements IMaidStorage {
         if (level.getBlockEntity(pos) instanceof AbstractNetworkNodeContainerBlockEntity<?> be) {
             for (InWorldNetworkNodeContainer container : be.getContainerProvider().getContainers()) {
                 NetworkNode node = container.getNode();
-                if (node == null) continue;
                 Network network = node.getNetwork();
                 if (network != null) return network;
             }

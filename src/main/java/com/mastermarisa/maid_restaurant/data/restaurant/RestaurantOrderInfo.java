@@ -11,11 +11,6 @@ import java.util.UUID;
 public record RestaurantOrderInfo(UUID id, Ingredient dish, int count, boolean claimed, int targets) {
     private static final String TAG_DISH = "dish";
 
-    /**
-     * 1.20.1 wrote {@code Ingredient#toNetwork} straight into the buffer. That pair is gone in 1.21.1, so the dish is
-     * sent as its NBT form (the same {@link IngredientUtil} layout the guide item and the recipe tree use). A compound
-     * wrapper is used because {@code FriendlyByteBuf#readNbt} only accepts compound tags.
-     */
     public static void encode(FriendlyByteBuf buf, RestaurantOrderInfo info) {
         buf.writeUUID(info.id);
         CompoundTag dish = new CompoundTag();

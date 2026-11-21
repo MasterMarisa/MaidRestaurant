@@ -127,7 +127,7 @@ public class PotCapability implements ICookCapability {
         if (!state.getValue(PotBlock.HAS_OIL)) {
             List<ItemStack> inputs = InvUtil.extractFull(maidInv, 1, Ingredient.of(TagMod.OIL), false);
             if (!inputs.isEmpty()) {
-                be.onPlaceOil(level, maid, inputs.get(0));
+                be.onPlaceOil(level, maid, inputs.getFirst());
                 maid.swing(InteractionHand.MAIN_HAND);
             }
             return CookResult.PROGRESS;

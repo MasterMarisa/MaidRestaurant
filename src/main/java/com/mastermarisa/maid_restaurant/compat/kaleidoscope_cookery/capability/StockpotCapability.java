@@ -182,7 +182,7 @@ public class StockpotCapability implements ICookCapability {
         List<ItemStack> stacks = InvUtil.extractFull(maidInv, 1, ingredient, false);
         if (stacks.isEmpty()) return CookResult.INTERRUPTED;
 
-        be.addSoupBase(level, maid, stacks.get(0));
+        be.addSoupBase(level, maid, stacks.getFirst());
         maid.swing(InteractionHand.MAIN_HAND);
         return CookResult.PROGRESS;
     }
@@ -231,7 +231,7 @@ public class StockpotCapability implements ICookCapability {
                 be.addIngredient(level, maid, itemStack.copyWithCount(1));
             }
         }
-        be.onLitClick(level, maid, lidItem.get(0));
+        be.onLitClick(level, maid, lidItem.getFirst());
         maid.swing(InteractionHand.MAIN_HAND);
         return CookResult.PROGRESS;
     }
@@ -242,7 +242,7 @@ public class StockpotCapability implements ICookCapability {
             IItemHandler maidInv = maid.getAvailableInv(false);
             List<ItemStack> lidItem = InvUtil.extractFull(maidInv, 1, STOCKPOT_LID.get(), false);
             if (lidItem.isEmpty()) return CookResult.INTERRUPTED;
-            be.onLitClick(level, maid, lidItem.get(0));
+            be.onLitClick(level, maid, lidItem.getFirst());
             maid.swing(InteractionHand.MAIN_HAND);
         }
         return CookResult.PROGRESS;

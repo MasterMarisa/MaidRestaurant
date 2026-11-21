@@ -11,9 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
 
-/**
- * Fires when the player joins and the "give patchouli book" option is enabled in the common config.
- */
 public class GivePatchouliBookConfigTrigger extends SimpleCriterionTrigger<GivePatchouliBookConfigTrigger.Instance> {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("maid_restaurant", "give_patchouli_book_config");
 

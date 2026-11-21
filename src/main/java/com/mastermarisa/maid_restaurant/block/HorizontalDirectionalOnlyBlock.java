@@ -16,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 
-@SuppressWarnings("deprecation")
 public class HorizontalDirectionalOnlyBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<HorizontalDirectionalOnlyBlock> CODEC =
             simpleCodec(properties -> new HorizontalDirectionalOnlyBlock(properties, null));

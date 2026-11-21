@@ -57,8 +57,6 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
 
     @Override
     protected void renderBg(GuiGraphics graphics, float v, int i, int i1) {
-        // 1.21.1: AbstractContainerScreen#renderBackground already dims the world and calls this hook,
-        // calling it again here would recurse.
         graphics.blit(backgroundImage, this.leftPos, this.topPos, 0, 0, 176, 190, 256, 256);
     }
 

@@ -15,10 +15,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 
-/**
- * 1.21.1 recipe serialisers are codec based: {@link #codec()} handles the json/data-pack form and
- * {@link #streamCodec()} the network form.
- */
 public class MenuTransformingRecipeSerializer implements RecipeSerializer<MenuTransformingRecipe> {
     private static final MapCodec<MenuTransformingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.optionalFieldOf("group", "").forGetter(MenuTransformingRecipe::getGroup),

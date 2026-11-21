@@ -97,7 +97,7 @@ public class ChoppingBoardCapability implements ICookCapability {
         if (be.getCurrentCutStack().isEmpty()) {
             List<ItemStack> inputs = InvUtil.extractFull(maidInv, 1, recipe.getIngredient(), false);
             if (!inputs.isEmpty()) {
-                be.onPutItem(level, maid, inputs.get(0));
+                be.onPutItem(level, maid, inputs.getFirst());
                 maid.swing(InteractionHand.MAIN_HAND);
                 return CookResult.PROGRESS;
             }

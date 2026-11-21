@@ -47,7 +47,7 @@ public class FermentationBoxCapability implements ICookCapability {
         List<ItemStack> inputs = new ArrayList<>();
         FermentationBoxRecipe recipe = (FermentationBoxRecipe) node.getRecipe(LevelRecipeLookup.of(level));
         if (recipe != null && level.getBlockEntity(pos) instanceof FermentationBoxBlockEntity be) {
-            Ingredient ingredient = recipe.getIngredients().get(0);
+            Ingredient ingredient = recipe.getIngredients().getFirst();
             ItemStack result = recipe.getResultItem(level.registryAccess());
             for (int i = 0; i < 6; i++) {
                 ItemStack stack = be.getItem(i);
@@ -87,7 +87,7 @@ public class FermentationBoxCapability implements ICookCapability {
         int freeSlots = 0;
 
         IItemHandler maidInv = maid.getAvailableInv(false);
-        Ingredient ingredient = recipe.getIngredients().get(0);
+        Ingredient ingredient = recipe.getIngredients().getFirst();
         ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
         for (int i = 0; i < 6; i++) {
             ItemStack stack = be.getItem(i);
@@ -154,9 +154,9 @@ public class FermentationBoxCapability implements ICookCapability {
         if (items.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack result = items.get(0).split(1);
-        if (items.get(0).isEmpty()) {
-            items.remove(0);
+        ItemStack result = items.getFirst().split(1);
+        if (items.getFirst().isEmpty()) {
+            items.removeFirst();
         }
         return result;
     }

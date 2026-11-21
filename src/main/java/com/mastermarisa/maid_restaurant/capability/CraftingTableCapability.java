@@ -120,7 +120,7 @@ public class CraftingTableCapability implements ICookCapability {
             height = shaped.getHeight();
         } else {
             int size = ingredients.size();
-            width = Math.min(3, Math.max(1, size));
+            width = Math.clamp(size, 1, 3);
             height = Math.max(1, (size + width - 1) / width);
         }
 

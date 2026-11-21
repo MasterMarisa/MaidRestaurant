@@ -184,7 +184,7 @@ public class RecipeNode implements TagSerializable {
             tmp = tmp.parent;
         }
 
-        int required = calculateCountByParent(world, nodes.get(nodes.size() - 1), 0);
+        int required = calculateCountByParent(world, nodes.getLast(), 0);
         for (int i = nodes.size() - 2; i >= 0 && required > 0; i--) {
             required = calculateCountByParent(world, nodes.get(i), required);
         }

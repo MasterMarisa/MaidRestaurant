@@ -89,7 +89,7 @@ public class SteamerCapability implements ICookCapability {
             return CookResult.INTERRUPTED;
         }
 
-        BlockPos top = steamers.get(steamers.size() - 1).getBlockPos();
+        BlockPos top = steamers.getLast().getBlockPos();
         BlockState state = level.getBlockState(top);
         BlockState above = level.getBlockState(top.above());
         if (!state.getValue(SteamerBlock.HAS_LID) && !above.is(ModBlocks.STEAMER.get())) {
@@ -186,9 +186,9 @@ public class SteamerCapability implements ICookCapability {
         if (items.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack result = items.get(0).split(1);
-        if (items.get(0).isEmpty()) {
-            items.remove(0);
+        ItemStack result = items.getFirst().split(1);
+        if (items.getFirst().isEmpty()) {
+            items.removeFirst();
         }
         return result;
     }

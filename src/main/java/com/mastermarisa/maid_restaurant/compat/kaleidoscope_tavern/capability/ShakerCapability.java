@@ -132,7 +132,7 @@ public class ShakerCapability implements ICookCapability {
 
         for (var ingredient : recipe.getIngredients()) {
             if (index >= 3 || ingredient.isEmpty()) continue;
-            ItemStack stack = InvUtil.extractFull(maidInv, 1, ingredient, false).get(0);
+            ItemStack stack = InvUtil.extractFull(maidInv, 1, ingredient, false).getFirst();
             items.setStackInSlot(index++, stack);
         }
         ShakerItem.setStorage(itemInHand, items);

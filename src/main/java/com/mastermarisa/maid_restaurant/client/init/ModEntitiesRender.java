@@ -6,9 +6,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(
-        value = {Dist.CLIENT}
-)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class ModEntitiesRender {
     public ModEntitiesRender() {
     }

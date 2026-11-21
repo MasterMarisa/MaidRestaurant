@@ -222,7 +222,7 @@ public class CookingPotCapability implements ICookCapability {
                 pot.setChanged();
                 return CookResult.INTERRUPTED;
             }
-            inventory.setStackInSlot(slot, extracted.get(0).copyWithCount(1));
+            inventory.setStackInSlot(slot, extracted.getFirst().copyWithCount(1));
             slot++;
         }
 

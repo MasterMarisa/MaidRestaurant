@@ -24,6 +24,6 @@ public interface ISupplySource {
     @Nullable
     default SupplyTarget findFirst(Ingredient ingredient) {
         List<SupplyTarget> targets = find(ingredient, Integer.MAX_VALUE);
-        return targets.isEmpty() ? null : targets.get(0);
+        return targets.isEmpty() ? null : targets.getFirst();
     }
 }

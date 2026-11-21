@@ -140,7 +140,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
                 return limit;
             }
         }
-        return (int) Math.min(total, Integer.MAX_VALUE);
+        return (int) total;
     }
 
     private static List<ServingRequest.Target> findTargets(ServerLevel level, List<Container> containers,

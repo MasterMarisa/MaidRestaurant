@@ -28,10 +28,6 @@ public class ClientSetup {
         event.enqueueWork(() -> ItemProperties.register(ModItems.COOKING_GUIDE.get(), CookingGuideItem.HAS_RECIPE_PROPERTY, CookingGuideItem::getTexture));
     }
 
-    /**
-     * 1.21.1: {@link net.minecraft.client.gui.screens.MenuScreens#register} is private now, screens are registered
-     * through the NeoForge mod bus event instead.
-     */
     @SubscribeEvent
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ChefLicenseContainer.TYPE, ChefLicenseScreen::new);

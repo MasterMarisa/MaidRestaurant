@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.core.request;
 
 import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
 import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
-import com.google.gson.JsonElement;
 import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,12 +51,12 @@ public class ServingRequest implements TagSerializable {
     }
 
     public Source getFirstSource() {
-        return this.sources.get(0);
+        return this.sources.getFirst();
     }
 
-    public Source removeFirstSource() {
+    public @Nullable Source removeFirstSource() {
         if (!this.sources.isEmpty()) {
-            return this.sources.remove(0);
+            return this.sources.removeFirst();
         }
         return null;
     }
