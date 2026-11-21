@@ -88,6 +88,10 @@ public class RecipeCacheBuilder {
         return INGREDIENT_STACK_MAP.getOrDefault(resourceLocation, List.of());
     }
 
+    public static boolean isBuilt() {
+        return !INGREDIENT_STACK_MAP.isEmpty();
+    }
+
     @Nullable
     public static IngredientStack findStack(ResourceLocation recipeId, Ingredient ingredient) {
         for (var stack : getIngredientStacks(recipeId)) {
