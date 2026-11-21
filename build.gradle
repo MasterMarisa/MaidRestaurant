@@ -1,28 +1,12 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.137'
     id 'idea'
-}
-
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
+    id 'net.neoforged.moddev' version '2.0.141'
 }
 
 version = mod_version
 group = mod_group_id
-
-repositories.clear()
-repositories {
-    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
-    maven { url = "https://maven.createmod.net" }
-    maven {url = "https://maven.aliyun.com/repository/public"}
-    maven {url = "https://libraries.minecraft.net/"}
-    maven {url = "https://neoforged.forgecdn.net/releases"}
-    maven {url = "https://neoforged.forgecdn.net/mojang-meta"}
-    maven {url = "https://cursemaven.com"}
-}
-
 base {
     archivesName = mod_id
 }
@@ -31,41 +15,44 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
     version = project.neo_version
-
     parchment {
         mappingsVersion = project.parchment_mappings_version
         minecraftVersion = project.parchment_minecraft_version
     }
-
-     accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
-
     runs {
         client {
             client()
-
+            gameDirectory = project.file('run/client')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         server {
             server()
+            gameDirectory = project.file('run/server')
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
+            gameDirectory = project.file('run/gameTestServer')
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
             data()
-
-            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+            gameDirectory = project.file('run/data')
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
         }
 
         configureEach {
+            jvmArguments = [
+                    '-XX:+IgnoreUnrecognizedVMOptions',
+                    '-XX:+AllowEnhancedClassRedefinition'
+            ]
             systemProperty 'forge.logging.markers', 'REGISTRIES'
-
             logLevel = org.slf4j.event.Level.DEBUG
         }
     }
@@ -77,39 +64,113 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
+repositories {
+    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    maven { url = "https://maven.createmod.net" }
+    maven {
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+        }
+    }
+    maven {
+        name = "ModMaven"
+        url = "https://modmaven.dev"
+        content {
+            includeGroup "mezz.jei"
+        }
+    }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+    maven {
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
+    maven {
+        url "https://maven.latvian.dev/releases"
+        content {
+            includeGroup "dev.latvian.mods"
+            includeGroup "dev.latvian.apps"
+        }
+    }
+    maven {
+        url = "https://maven.architectury.dev"
+        content {
+            includeGroup "dev.architectury"
+        }
+    }
+    maven {
+        url 'https://jitpack.io'
+        content {
+            includeGroup "com.github.rtyley"
+        }
+    }
+    maven {
+        name = "TerraformersMC"
+        url = "https://maven.terraformersmc.com/"
+    }
 }
 
 dependencies {
-    implementation "curse.maven:touhou-little-maid-355044:7510722"
-    implementation "curse.maven:kaleidoscope-cookery-1309203:7473813"
-    implementation "curse.maven:farmers-delight-398521:6917256"
-    implementation "curse.maven:patchouli-306770:6842247"
-    implementation "curse.maven:bakeries-1191781:7656518"
-    implementation "curse.maven:create-328085:7178775"
-    implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
-    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${flywheel_minecraft_version}:${flywheel_version}")
-    compileOnly "curse.maven:irisshaders-455508:6661598"
+    // JEI
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.21.0.247"
+    runtimeOnly "mezz.jei:jei-1.21.1-neoforge:19.21.0.247"
+
+    // Touhou Little Maid
+    implementation "maven.modrinth:R0bDWFAW:tXG1TkGx"
+
+    // Kaleidoscope
+    implementation "maven.modrinth:v17FatAc:g8w0b2ly"
+    implementation "maven.modrinth:r9RZvhiJ:W9ILsQt7"
+
+    // Patchouli
+    runtimeOnly "maven.modrinth:nU0bVIaL:BIogJv2D"
+
+    // Bakeries
+    implementation "maven.modrinth:ZugnklTp:BdnWrv5w"
+
+    // Farmers' Delight
+    implementation "maven.modrinth:R2OftAxM:XTVZDOol"
+
+    // AE2
+    implementation "maven.modrinth:XxWD5pD3:7Ac6mXbf"
+    runtimeOnly "maven.modrinth:Ck4E7v7R:QeYKsstN"
+
+    // RS
+    implementation "maven.modrinth:KDvYkUg3:lHHiI26k"
 }
 
-var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+tasks.named('processResources', ProcessResources).configure {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
     ]
     inputs.properties replaceProperties
-    expand replaceProperties
-    from "src/main/templates"
-    into "build/generated/sources/modMetadata"
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
 }
 
 publishing {
@@ -127,6 +188,18 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '20000']
+    options.fork = true
+    options.forkOptions.jvmArgs = ['-Duser.language=en', '-Duser.country=US']
+}
+
+// Helper for the 1.21.1 port: dump the compile classpath so javac can be run directly for fast iteration.
+tasks.register('dumpCompileClasspath') {
+    def out = layout.buildDirectory.file('compileClasspath.txt')
+    def cp = sourceSets.main.compileClasspath
+    doLast {
+        out.get().asFile.text = cp.asPath
+    }
 }
 
 idea {
