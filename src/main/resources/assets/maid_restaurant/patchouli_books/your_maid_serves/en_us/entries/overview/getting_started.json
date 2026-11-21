@@ -1,0 +1,16 @@
+{
+  "name": "From Scratch",
+  "icon": "minecraft:compass",
+  "category": "maid_restaurant:overview",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "To build a restaurant from scratch, learn these first:$(br2)$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$()$(br)Mark the $(#055864)work area$(), $(#055864)storage area$() and $(#055864)prep area$().$(br2)$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$()$(br)Write down the dishes to make.$(br2)$(l:maid_restaurant:glossary/licenses)$(#055864)$(n)Licenses$()$()$(br)Bind the maid to the restaurant."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:maid_restaurant:overview/menu_binding)$(#055864)$(n)Menu Binding$()$()$(br)Bind recipes into a $(#055864)menu$().$(br2)$(l:maid_restaurant:glossary/menu)$(#055864)$(n)Menus$()$()$(br)Place orders through the $(#055864)menu$().$(br2)$(l:maid_restaurant:overview/ordering_and_serving)$(#055864)$(n)Ordering & Serving$()$()$(br)After ordering, the $(#055864)Chef$() cooks and the $(#055864)Waiter$() delivers."
+    }
+  ],
+  "sortnum": 0
+}

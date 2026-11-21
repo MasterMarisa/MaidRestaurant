@@ -1,0 +1,22 @@
+{
+  "name": "Menu Binding",
+  "icon": "maid_restaurant:unbound_menu",
+  "category": "maid_restaurant:overview",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "maid_restaurant:unbound_menu",
+      "text": "$(#055864)Menus$() record a restaurant's dishes. Craft an $(#055864)Unbound Menu$() and bind recipes into it.$(br2)Bind a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() with recipes into the $(#055864)menu$(), then bind the restaurant. Only then can it be used to order.$(br2)See $(l:maid_restaurant:glossary/menu)$(#055864)$(n)Menus$()$() for the three forms."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Binding a Menu",
+      "text": "Right-click while holding it to open the editor.$(br2)Click an empty slot on the right, then the $(#055864)$(bold)+$()$() on the clipboard on the left.$(br2)Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When the recipes are bound, click the quill on the right side of the $(#055864)menu$(), enter the restaurant name, and confirm. The $(#055864)Unbound Menu$() becomes a $(#055864)Portable Menu$()."
+    }
+  ],
+  "sortnum": 1
+}

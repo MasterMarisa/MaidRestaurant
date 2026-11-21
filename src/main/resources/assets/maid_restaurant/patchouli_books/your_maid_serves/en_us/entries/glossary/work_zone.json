@@ -1,0 +1,16 @@
+{
+  "name": "Work Areas",
+  "icon": "minecraft:crafting_table",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)Work areas$() include the $(#055864)work area$(), $(#055864)storage area$() and $(#055864)prep area$().$(br2)$(#055864)Work area$(): where work blocks (pot, stockpot, steamer...) are."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)Storage area$(): where container blocks are; the $(#055864)Chef$() takes ingredients from blocks in this $(#055864)area$().$(br2)$(#055864)Prep area$(): after cooking, the maid stores finished dishes in containers here."
+    }
+  ],
+  "sortnum": 2
+}

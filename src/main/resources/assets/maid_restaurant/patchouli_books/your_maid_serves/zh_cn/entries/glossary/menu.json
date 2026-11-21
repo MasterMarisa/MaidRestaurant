@@ -1,0 +1,30 @@
+{
+  "name": "菜单",
+  "icon": "maid_restaurant:portable_menu",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)菜单$()是用于点单的物品。$(br2)任意$(#055864)菜单$()可以和$(#055864)点餐铃$()或羽毛合成，变成$(#055864)点餐铃菜单$()或$(#055864)专属菜单$()，也可单独合成拆回$(#055864)未装订的菜单$()。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "便携菜单",
+      "item": "maid_restaurant:portable_menu",
+      "text": "通过$(l:maid_restaurant:overview/menu_binding)$(#055864)$(n)菜单装订$()$()获取。$(br2)$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)送餐位置$()$()临时记录在$(#055864)菜单$()上，手持$(#055864)菜单$()右键方块选中、取消选中位置，下单后清空。$(br2)适合随手点单、位置经常变动的场合。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "点餐铃菜单",
+      "item": "maid_restaurant:bell_menu",
+      "text": "与$(l:maid_restaurant:glossary/order_bell)$(#055864)$(n)点餐铃$()$()合成。$(br2)在界面里选好菜并发送，再对$(#055864)点餐铃$()右键提交订单；$(#055864)送餐位置$()由$(#055864)点餐铃$()记录。$(br2)适合固定餐位的场合，$(#055864)菜单$()只负责选菜。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "专属菜单",
+      "item": "maid_restaurant:exclusive_menu",
+      "text": "与羽毛合成。$(br2)在界面里进入选择模式后可以选择$(#055864)送餐位置$()，蹲下使用保存，数据会一直保存在$(#055864)菜单$()上。$(br2)适合有固定包间或餐桌的场合。"
+    }
+  ],
+  "sortnum": 7
+}

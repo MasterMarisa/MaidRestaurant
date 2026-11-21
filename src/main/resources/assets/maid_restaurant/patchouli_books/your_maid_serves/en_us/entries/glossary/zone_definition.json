@@ -1,0 +1,24 @@
+{
+  "name": "Zone Definition",
+  "icon": "maid_restaurant:pointset_zone_definition",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(#055864)zone$() is a set of block positions. A maid cannot tell where the kitchen is; she only searches for usable blocks inside the given $(#055864)zone$().$(br2)$(#055864)Zone definitions$() are items that record a $(#055864)zone$(). Most places in the mod that need a $(#055864)zone$() use one."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Cuboid Zone Definition",
+      "item": "maid_restaurant:cuboid_zone_definition",
+      "text": "Mark a rectangular kitchen or storage room in one go.$(br2)It records $(bold)every position$() between two opposite corners, air included. Keep it tight to reduce the cost of scanning the $(#055864)zone$()."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Point-Set Zone Definition",
+      "item": "maid_restaurant:pointset_zone_definition",
+      "text": "Record only the positions you need; pick them one by one. Good for irregular kitchens."
+    }
+  ],
+  "sortnum": 0
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Restaurant Manual",
+  "icon": "maid_restaurant:restaurant_manual",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Restaurant Manual",
+      "item": "maid_restaurant:restaurant_manual",
+      "text": "Show the $(#055864)cooking orders$() and $(#055864)serving orders$() of their restaurant."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Viewing & Editing",
+      "text": "Right-click to open. If no restaurant is bound, the binding screen opens; enter the restaurant name. The manual has two tabs, $(#055864)Cooking Orders$() and $(#055864)Serving Orders$(), showing dish, quantity and status (queued / in progress)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The restaurant owner can click the cross on the right to cancel an order. Cancelling a $(#055864)cooking order$() also cancels its $(#055864)serving order$().$(br2)Orders from a $(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)Restock Order$()$() also appear here."
+    }
+  ],
+  "sortnum": 9
+}

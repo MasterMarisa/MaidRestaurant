@@ -1,0 +1,32 @@
+{
+  "name": "Ordering & Serving",
+  "icon": "minecraft:cake",
+  "category": "maid_restaurant:overview",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An order goes through three stages: choose dishes in the $(l:maid_restaurant:glossary/menu)$(#055864)$(n)menu$()$() and place the order; the $(#055864)Chef$() cooks by the $(#055864)demand tree$() and stores the dishes in the $(#055864)prep area$(); the $(#055864)Waiter$() delivers them to the $(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)serving spots$()$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Ordering",
+      "text": "Right-click to open the $(#055864)menu$(). Pick dishes on the right to add them to the order; up to 7 rows. Scroll over a row to change its quantity (1–64)."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Submitting",
+      "text": "The $(#055864)Portable Menu$() and $(#055864)Exclusive Menu$() order immediately from the button at the bottom left.$(br2)The $(#055864)Bell Menu$() must then be submitted by right-clicking an $(#055864)Order Bell$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Cooking & Prep",
+      "text": "The $(#055864)Chef$() takes ingredients from the $(#055864)storage area$() by the $(#055864)demand tree$(), cooks, and puts the finished dishes into containers in the $(#055864)prep area$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Serving",
+      "text": "The $(#055864)Waiter$() takes dishes from the $(#055864)prep area$() and delivers them to the $(#055864)serving spot$() recorded at order time.$(br2)Orders without a recorded spot do not create a serving order; the dish stays in the $(#055864)prep area$()."
+    }
+  ],
+  "sortnum": 2
+}

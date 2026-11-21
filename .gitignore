@@ -22,3 +22,23 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Gradle / NeoForge dev workspace
+.gradle/
+build/
+run/
+run-data/
+.gradle-user/
+src/generated/resources/.cache/
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Local working notes (the shared contract doc for the porting workers)
+docs/PORTING-NOTES.md

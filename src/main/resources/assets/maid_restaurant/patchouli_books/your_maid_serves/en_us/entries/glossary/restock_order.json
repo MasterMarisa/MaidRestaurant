@@ -1,0 +1,23 @@
+{
+  "name": "Restock Order",
+  "icon": "maid_restaurant:restock_order",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "maid_restaurant:restock_order",
+      "text": "$(#055864)Restock Orders$() keep a chosen item in a chosen $(#055864)area$() above a target amount."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Writing an Order",
+      "text": "Right-click to open the editor. Put a $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$() in the left slot and a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() in the right slot, then enter the target amount."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Giving It to a Core",
+      "text": "Put the finished $(#055864)Restock Order$() into a $(#055864)special order$() slot of a $(l:maid_restaurant:glossary/restaurant_core)$(#055864)$(n)Restaurant Core$()$().$(br2)The core counts the target item in containers inside the $(#055864)area$() and creates $(#055864)cooking orders$() for the shortfall.$(br2)An $(#055864)area$() holds up to 128 blocks; the target can be up to 4096, and each batch restocks at most 64."
+    }
+  ],
+  "sortnum": 11
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Creative Crate",
+  "icon": "maid_restaurant:creative_crate",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Creative Crate",
+      "item": "maid_restaurant:creative_crate",
+      "text": "$(#055864)Creative Crates$() are $(l:maid_restaurant:glossary/maid_storage)$(#055864)$(n)Maid Storage$()$() blocks with infinite inventory. Useful for testing."
+    }
+  ],
+  "sortnum": 5
+}

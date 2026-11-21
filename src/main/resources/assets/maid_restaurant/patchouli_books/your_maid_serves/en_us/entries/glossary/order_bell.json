@@ -1,0 +1,14 @@
+{
+  "name": "Order Bell",
+  "icon": "maid_restaurant:order_bell",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Order Bell",
+      "item": "maid_restaurant:order_bell",
+      "text": "Record fixed $(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)serving spots$()$().$(br2)Right-click a block while holding the bell to select or deselect spots; sneak-right-click to place it. Look at a placed bell while holding the bell to view the recorded spots."
+    }
+  ],
+  "sortnum": 8
+}

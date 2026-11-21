@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "maid_restaurant:cooking_guide"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "maid_restaurant:restaurant_core"
+  }
+}

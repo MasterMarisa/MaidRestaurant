@@ -1,0 +1,149 @@
+package com.mastermarisa.maid_restaurant.core.request;
+
+import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
+import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.google.gson.JsonElement;
+import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.crafting.Ingredient;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class ServingRequest implements TagSerializable {
+    private static final String TAG_ID = "id";
+    private static final String TAG_SOURCE = "source";
+    private static final String TAG_DISH = "dish";
+    private static final String TAG_COUNT = "count";
+    private static final String TAG_SOURCES = "sources";
+    private static final String TAG_TARGETS = "targets";
+
+    public UUID id;
+    @Nullable
+    public UUID source;
+    public Ingredient dish;
+    public int count;
+    public List<Source> sources;
+    public List<Target> targets;
+
+    public ServingRequest() {
+        this.id = UUID.randomUUID();
+        this.sources = new ArrayList<>();
+        this.targets = new ArrayList<>();
+    }
+
+    public ServingRequest(UUID id, Ingredient dish, int count) {
+        this.id = id;
+        this.dish = dish;
+        this.count = count;
+        this.sources = new ArrayList<>();
+        this.targets = new ArrayList<>();
+    }
+
+    public boolean hasSources() {
+        return !this.sources.isEmpty();
+    }
+
+    public Source getFirstSource() {
+        return this.sources.get(0);
+    }
+
+    public Source removeFirstSource() {
+        if (!this.sources.isEmpty()) {
+            return this.sources.remove(0);
+        }
+        return null;
+    }
+
+    
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID(TAG_ID, this.id);
+        if (this.source != null) {
+            tag.putUUID(TAG_SOURCE, this.source);
+        }
+        if (!this.dish.isEmpty()) {
+            tag.put(TAG_DISH, IngredientUtil.toTag(this.dish));
+        }
+        tag.putInt(TAG_COUNT, this.count);
+        if (!this.sources.isEmpty()) {
+            ListTag listTag = new ListTag();
+            for (var source : sources) {
+                listTag.add(CodecUtil.serialize(source, Source.CODEC));
+            }
+            tag.put(TAG_SOURCES, listTag);
+        }
+        if (!this.targets.isEmpty()) {
+            ListTag listTag = new ListTag();
+            for (var target : targets) {
+                listTag.add(CodecUtil.serialize(target, Target.CODEC));
+            }
+            tag.put(TAG_TARGETS, listTag);
+        }
+        return tag;
+    }
+
+    
+    public void deserializeNBT(CompoundTag tag) {
+        if (tag.hasUUID(TAG_ID)) {
+            this.id = tag.getUUID(TAG_ID);
+        }
+        if (tag.hasUUID(TAG_SOURCE)) {
+            this.source = tag.getUUID(TAG_SOURCE);
+        }
+        if (tag.contains(TAG_DISH)) {
+            this.dish = IngredientUtil.fromTag(tag.getList(TAG_DISH, Tag.TAG_COMPOUND));
+        } else {
+            this.dish = Ingredient.EMPTY;
+        }
+        if (tag.contains(TAG_COUNT)) {
+            this.count = tag.getInt(TAG_COUNT);
+        }
+        if (tag.contains(TAG_SOURCES)) {
+            this.sources.clear();
+            ListTag listTag = tag.getList(TAG_SOURCES, Tag.TAG_COMPOUND);
+            for (int i = 0; i < listTag.size(); i++) {
+                this.sources.add(CodecUtil.deserialize(listTag.getCompound(i), Source.CODEC));
+            }
+        }
+        if (tag.contains(TAG_TARGETS)) {
+            this.targets.clear();
+            ListTag listTag = tag.getList(TAG_TARGETS, Tag.TAG_COMPOUND);
+            for (int i = 0; i < listTag.size(); i++) {
+                this.targets.add(CodecUtil.deserialize(listTag.getCompound(i), Target.CODEC));
+            }
+        }
+    }
+
+    public static ServingRequest fromNBT(CompoundTag tag) {
+        ServingRequest request = new ServingRequest();
+        request.deserializeNBT(tag);
+        return request;
+    }
+
+    public record Source(BlockPos pos, int count) {
+        public static final Codec<Source> CODEC = RecordCodecBuilder.create(instance ->
+            instance.group(
+                    BlockPos.CODEC.fieldOf("pos").forGetter(Source::pos),
+                    Codec.INT.fieldOf("count").forGetter(Source::count)
+            ).apply(instance, Source::new)
+        );
+    }
+
+    public record Target(BlockPos pos, int type) {
+        public static final Codec<Target> CODEC = RecordCodecBuilder.create(instance ->
+            instance.group(
+                    BlockPos.CODEC.fieldOf("pos").forGetter(Target::pos),
+                    Codec.INT.fieldOf("type").forGetter(Target::type)
+            ).apply(instance, Target::new)
+        );
+    }
+}

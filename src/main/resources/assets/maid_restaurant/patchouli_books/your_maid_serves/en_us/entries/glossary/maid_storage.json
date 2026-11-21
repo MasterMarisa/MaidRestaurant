@@ -1,0 +1,16 @@
+{
+  "name": "Maid Storage",
+  "icon": "minecraft:chest",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)Maid Storage$() is a type of container block that maids can interact with. Currently it includes:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)All blocks using the NeoForge Capability.$(br)$(li)Kaleidoscope Cookery: fruit basket and table.$(br)$(li)Applied Energistics 2 terminals.$(br)$(li)Refined Storage terminals."
+    }
+  ],
+  "sortnum": 4
+}

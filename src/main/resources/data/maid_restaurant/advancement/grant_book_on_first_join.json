@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "patchouli"
+    }
+  ],
+  "criteria": {
+    "tick": {
+      "trigger": "maid_restaurant:give_patchouli_book_config"
+    }
+  },
+  "rewards": {
+    "loot": [
+      "maid_restaurant:grant_book_on_first_join"
+    ]
+  }
+}

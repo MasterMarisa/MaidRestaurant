@@ -1,0 +1,12 @@
+{
+  "name": "Serving Spots",
+  "icon": "maid_restaurant:waiter_license",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(#055864)serving spot$() combines a position with a delivery type.$(br2)When selecting a $(#055864)serving spot$(), a blue position means a $(l:maid_restaurant:glossary/maid_storage)$(#055864)$(n)Maid Storage$()$() exists there and the dish will be inserted.$(br2)An orange position means no $(#055864)Maid Storage$() exists there; the dish will be placed as a block."
+    }
+  ],
+  "sortnum": 6
+}

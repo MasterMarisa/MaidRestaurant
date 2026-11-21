@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,waterlogged=false": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 90
+    },
+    "facing=east,waterlogged=true": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 90
+    },
+    "facing=north,waterlogged=false": {
+      "model": "maid_restaurant:block/order_bell"
+    },
+    "facing=north,waterlogged=true": {
+      "model": "maid_restaurant:block/order_bell"
+    },
+    "facing=south,waterlogged=false": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 180
+    },
+    "facing=south,waterlogged=true": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 180
+    },
+    "facing=west,waterlogged=false": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 270
+    },
+    "facing=west,waterlogged=true": {
+      "model": "maid_restaurant:block/order_bell",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Restaurant Core",
+  "icon": "maid_restaurant:restaurant_core",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "Restaurant Core",
+      "item": "maid_restaurant:restaurant_core",
+      "text": "Restaurant Cores process $(#055864)special orders$().$(br2)Right-click to open. Enter the restaurant name at the top; the 12 slots below hold $(#055864)special orders$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Processing Orders",
+      "text": "Once bound, the core processes the 12 slots in turn at 20 ticks per slot. Currently the only $(#055864)special order$() is the $(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)Restock Order$()$(). Put one in a slot and the core keeps restocking."
+    }
+  ],
+  "sortnum": 10
+}

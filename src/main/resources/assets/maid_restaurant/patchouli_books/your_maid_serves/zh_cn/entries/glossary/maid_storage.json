@@ -1,0 +1,12 @@
+{
+  "name": "女仆库存",
+  "icon": "minecraft:chest",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)女仆库存$()是一类能被女仆交互的容器方块。目前，$(#055864)女仆库存$()包括：$(br)$(li)所有使用NeoForge Capability的方块。$(br)$(li)森罗物语：厨房的果篮、桌子。$(br)$(li)应用能源2的终端。$(br)$(li)精致存储的终端。"
+    }
+  ],
+  "sortnum": 4
+}

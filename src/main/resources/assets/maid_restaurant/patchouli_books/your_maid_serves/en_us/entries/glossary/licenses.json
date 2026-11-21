@@ -1,0 +1,28 @@
+{
+  "name": "Licenses",
+  "icon": "maid_restaurant:chef_license",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)Licenses$() are trinkets that define a maid's role in the restaurant. They only work when equipped.$(br2)The $(#055864)Chef License$() makes her a $(#055864)Chef$(); the $(#055864)Waiter License$() makes her a $(#055864)Waiter$(). Her job must also be set to the matching profession."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Chef License",
+      "item": "maid_restaurant:chef_license",
+      "text": "Right-click to open the editor; enter the maid's restaurant name at the top."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The screen has 3 groups of 4 slots, 12 in total, marked $(#055864)work area$(), $(#055864)storage area$() and $(#055864)prep area$().$(br2)Place $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$() items in the matching slots to define the maid's $(#055864)work areas$()."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "Waiter License",
+      "item": "maid_restaurant:waiter_license",
+      "text": "Right-click to open the editor; enter the maid's restaurant name at the top."
+    }
+  ],
+  "sortnum": 3
+}
