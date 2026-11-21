@@ -57,7 +57,7 @@ public class BellMenuItem extends Item {
         if (tag.contains(TAG_ORDER_ENTRIES)) {
             if (player instanceof ServerPlayer serverPlayer) {
                 tag.remove(TAG_ORDER_ENTRIES);
-                MutableComponent component = Component.literal("请对点餐铃使用!").withStyle(ChatFormatting.RED);
+                MutableComponent component = Component.translatable("message.maid_restaurant.use_on_bell").withStyle(ChatFormatting.RED);
                 serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(component));
             }
             return InteractionResultHolder.fail(stack);
@@ -85,7 +85,7 @@ public class BellMenuItem extends Item {
         if (!(level.getBlockEntity(pos) instanceof OrderBellBlockEntity be)) {
             if (context.getPlayer() instanceof ServerPlayer player) {
                 tag.remove(TAG_ORDER_ENTRIES);
-                MutableComponent component = Component.literal("请对点餐铃使用!").withStyle(ChatFormatting.RED);
+                MutableComponent component = Component.translatable("message.maid_restaurant.use_on_bell").withStyle(ChatFormatting.RED);
                 player.connection.send(new ClientboundSetActionBarTextPacket(component));
             }
             return InteractionResult.FAIL;
@@ -105,7 +105,7 @@ public class BellMenuItem extends Item {
                 CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);
             }
             tag.remove(TAG_ORDER_ENTRIES);
-            MutableComponent component = Component.literal("下单成功!").withStyle(ChatFormatting.GREEN);
+            MutableComponent component = Component.translatable("message.maid_restaurant.order_success").withStyle(ChatFormatting.GREEN);
             player.connection.send(new ClientboundSetActionBarTextPacket(component));
         }
         return InteractionResult.SUCCESS;

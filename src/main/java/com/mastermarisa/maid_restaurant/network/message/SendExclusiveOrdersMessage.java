@@ -55,7 +55,7 @@ public record SendExclusiveOrdersMessage(RestaurantKey restaurant, List<OrderEnt
                         }
                         CookingRequestBus.getInstance(level).enqueue(restaurant, request);
                     }
-                    MutableComponent component = Component.literal("下单成功!").withStyle(ChatFormatting.GREEN);
+                    MutableComponent component = Component.translatable("message.maid_restaurant.order_success").withStyle(ChatFormatting.GREEN);
                     player.connection.send(new ClientboundSetActionBarTextPacket(component));
                 }
             }

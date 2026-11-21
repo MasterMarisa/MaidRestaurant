@@ -76,7 +76,7 @@ public class RestaurantManualBindingScreen extends Screen {
         graphics.fill(centerX - PANEL_WIDTH / 2, centerY - PANEL_HEIGHT / 2,
                 centerX + PANEL_WIDTH / 2, centerY + PANEL_HEIGHT / 2, BACKGROUND.getRGB());
 
-        Component title = Component.literal("为手册绑定餐厅").withStyle(ChatFormatting.BOLD);
+        Component title = Component.translatable("gui.maid_restaurant.bind_manual").withStyle(ChatFormatting.BOLD);
         graphics.drawString(FONT, title, centerX - FONT.width(title) / 2, centerY - 24, LINE.getRGB(), false);
 
         graphics.fill(this.nameBox.getX() - 2, this.nameBox.getY() + 12, this.nameBox.getX() + 142, this.nameBox.getY() + 13, LINE.getRGB());

@@ -14,6 +14,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +37,7 @@ public class CommandRegistry {
                                         .executes(context -> {
                                             Player player = context.getSource().getPlayer();
                                             if (player == null) {
-                                                context.getSource().sendFailure(Component.literal("§c此命令只能由玩家执行"));
+                                                context.getSource().sendFailure(Component.translatable("command.maid_restaurant.player_only").withStyle(ChatFormatting.RED));
                                                 return 1;
                                             }
                                             ServerLevel level = context.getSource().getLevel();
@@ -48,7 +49,7 @@ public class CommandRegistry {
                                                 .executes(context -> {
                                                     Player player = context.getSource().getPlayer();
                                                     if (player == null) {
-                                                        context.getSource().sendFailure(Component.literal("§c此命令只能由玩家执行"));
+                                                        context.getSource().sendFailure(Component.translatable("command.maid_restaurant.player_only").withStyle(ChatFormatting.RED));
                                                         return 1;
                                                     }
                                                     ServerLevel level = context.getSource().getLevel();
@@ -62,7 +63,7 @@ public class CommandRegistry {
                                         .executes(context -> {
                                             Player player = context.getSource().getPlayer();
                                             if (player == null) {
-                                                context.getSource().sendFailure(Component.literal("§c此命令只能由玩家执行"));
+                                                context.getSource().sendFailure(Component.translatable("command.maid_restaurant.player_only").withStyle(ChatFormatting.RED));
                                                 return 1;
                                             }
                                             ServerLevel level = context.getSource().getLevel();
@@ -76,13 +77,13 @@ public class CommandRegistry {
     private static void sendRequest(ServerLevel level, Player player, String name, int count, CommandContext<CommandSourceStack> context) {
         ItemStack itemInHand = player.getMainHandItem();
         if (!itemInHand.is(ModItems.COOKING_GUIDE.get()) || !itemInHand.hasTag()) {
-            context.getSource().sendFailure(Component.literal("§c请手持有效的烹饪指南"));
+            context.getSource().sendFailure(Component.translatable("command.maid_restaurant.invalid_guide").withStyle(ChatFormatting.RED));
             return;
         }
 
         CookingRequest request = new CookingRequest(RecipeNode.fromNBT(CookingGuideItem.getRecipeRoot(itemInHand)));
         request.root.applyCount(LevelRecipeLookup.of(level), count);
         CookingRequestBus.getInstance(level).enqueue(new RestaurantKey(player.getUUID(), name), request);
-        context.getSource().sendSuccess(() -> Component.literal("§a成功发送委托！"), true);
+        context.getSource().sendSuccess(() -> Component.translatable("command.maid_restaurant.request_sent").withStyle(ChatFormatting.GREEN), true);
     }
 }

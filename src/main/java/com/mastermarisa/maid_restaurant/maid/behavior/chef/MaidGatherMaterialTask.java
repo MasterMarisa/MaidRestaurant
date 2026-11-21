@@ -165,8 +165,8 @@ public class MaidGatherMaterialTask extends MaidCheckRateTask {
     private void complainMissing(EntityMaid maid, ExecutionNode node, Ingredient ingredient) {
         if (!node.isLeaf()) return;
 
-        ChatBubbleUtil.setTextChatBubble(maid, Component.literal(
-                "主人,我缺少" + ingredient.getItems()[0].getDisplayName().getString() + "!"));
+        ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
+                "message.maid_restaurant.missing_item", ingredient.getItems()[0].getDisplayName()));
     }
 
     @Nullable

@@ -58,7 +58,7 @@ public class ExclusiveMenuItem extends Item {
             if (!level.isClientSide()) {
                 setSelectingTargets(stack, false);
                 if (player instanceof ServerPlayer serverPlayer) {
-                    Component message = Component.literal("位置已保存!").withStyle(ChatFormatting.GREEN);
+                    Component message = Component.translatable("message.maid_restaurant.position_saved").withStyle(ChatFormatting.GREEN);
                     serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(message));
                 }
             }
@@ -107,8 +107,8 @@ public class ExclusiveMenuItem extends Item {
                 if (!save) {
                     setTargets(stack, List.of());
                 }
-                Component message = save ? Component.literal("位置已保存!").withStyle(ChatFormatting.GREEN)
-                        : Component.literal("请在潜行时使用以保存!").withStyle(ChatFormatting.RED);
+                Component message = save ? Component.translatable("message.maid_restaurant.position_saved").withStyle(ChatFormatting.GREEN)
+                        : Component.translatable("message.maid_restaurant.sneak_to_save").withStyle(ChatFormatting.RED);
                 serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(message));
             }
             return save ? InteractionResultHolder.success(stack) : InteractionResultHolder.fail(stack);

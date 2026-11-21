@@ -97,15 +97,15 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, Component.literal("补货订单").withStyle(ChatFormatting.BOLD), 8, 6, LINE.getRGB(), false);
-        graphics.drawString(this.font, "区域", 26, 20, LINE.getRGB(), false);
-        graphics.drawString(this.font, "配方", 52, 20, LINE.getRGB(), false);
-        graphics.drawString(this.font, "数量", 92, 20, LINE.getRGB(), false);
+        graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.restock_order").withStyle(ChatFormatting.BOLD), 8, 6, LINE.getRGB(), false);
+        graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.area"), 26, 20, LINE.getRGB(), false);
+        graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.recipe"), 52, 20, LINE.getRGB(), false);
+        graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.amount"), 92, 20, LINE.getRGB(), false);
         if (this.targetName != null) {
-            graphics.drawString(this.font, "目标：" + this.targetName, 8, 62, LINE.getRGB(), false);
+            graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.target", this.targetName), 8, 62, LINE.getRGB(), false);
         }
         if (this.zoneTooLarge) {
-            graphics.drawString(this.font, Component.literal("区域过大，请缩小选区"), 8, 72, 0xFF5555, false);
+            graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.zone_too_large"), 8, 72, 0xFF5555, false);
         }
     }
 

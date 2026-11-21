@@ -125,14 +125,14 @@ public class RestaurantManualScreen extends Screen {
                     top + 6, GRAY.getRGB(), false);
         }
 
-        this.renderTab(graphics, this.cookingTab, "烹饪委托", this.page == PAGE_COOKING, mouseX, mouseY);
-        this.renderTab(graphics, this.servingTab, "上菜委托", this.page == PAGE_SERVING, mouseX, mouseY);
+        this.renderTab(graphics, this.cookingTab, Component.translatable("gui.maid_restaurant.tab.cooking"), this.page == PAGE_COOKING, mouseX, mouseY);
+        this.renderTab(graphics, this.servingTab, Component.translatable("gui.maid_restaurant.tab.serving"), this.page == PAGE_SERVING, mouseX, mouseY);
 
         List<RestaurantOrderInfo> orders = this.currentOrders();
         int hoveredIndex = this.hoveredRow(mouseX, mouseY);
         graphics.enableScissor(this.listArea.x, this.listArea.y, this.listArea.x + this.listArea.width, this.listArea.y + this.listArea.height);
         if (orders.isEmpty()) {
-            Component empty = Component.literal("暂无委托");
+            Component empty = Component.translatable("gui.maid_restaurant.no_orders");
             graphics.drawString(FONT, empty, this.listArea.x + (this.listArea.width - FONT.width(empty)) / 2,
                     this.listArea.y + this.listArea.height / 2 - 4, GRAY.getRGB(), false);
         } else {
@@ -195,7 +195,7 @@ public class RestaurantManualScreen extends Screen {
         return false;
     }
 
-    private void renderTab(GuiGraphics graphics, Rectangle tab, String label, boolean selected, int mouseX, int mouseY) {
+    private void renderTab(GuiGraphics graphics, Rectangle tab, Component label, boolean selected, int mouseX, int mouseY) {
         int color = selected ? TAB_ACTIVE.getRGB() : tab.contains(mouseX, mouseY) ? TAB_HOVERED.getRGB() : TAB_INACTIVE.getRGB();
         graphics.fill(tab.x, tab.y, tab.x + tab.width, tab.y + tab.height, color);
         if (selected) {
@@ -214,10 +214,10 @@ public class RestaurantManualScreen extends Screen {
         if (!dish.isEmpty()) {
             graphics.renderItem(dish, x + 2, rowY + 1);
         }
-        Component name = dish.isEmpty() ? Component.literal("未知菜品") : dish.getHoverName();
+        Component name = dish.isEmpty() ? Component.translatable("gui.maid_restaurant.unknown_dish") : dish.getHoverName();
         graphics.drawString(FONT, name, x + 22, rowY + 5, LINE.getRGB(), false);
         graphics.drawString(FONT, Component.literal("x%d".formatted(info.count())), x + 120, rowY + 5, LINE.getRGB(), false);
-        Component status = Component.literal(info.claimed() ? "进行中" : "排队中");
+        Component status = Component.translatable(info.claimed() ? "gui.maid_restaurant.status.claimed" : "gui.maid_restaurant.status.queued");
         graphics.drawString(FONT, status, x + 146, rowY + 5, info.claimed() ? CLAIMED.getRGB() : GRAY.getRGB(), false);
         if (this.owner) {
             Rectangle frame = this.cancelFrame(rowY);
@@ -232,14 +232,14 @@ public class RestaurantManualScreen extends Screen {
     private void renderRowTooltip(GuiGraphics graphics, RestaurantOrderInfo info, int mouseX, int mouseY) {
         List<Component> tooltip = new ArrayList<>();
         ItemStack dish = getDish(info);
-        tooltip.add(dish.isEmpty() ? Component.literal("未知菜品") : dish.getHoverName());
+        tooltip.add(dish.isEmpty() ? Component.translatable("gui.maid_restaurant.unknown_dish") : dish.getHoverName());
         tooltip.add(Component.literal("x%d".formatted(info.count())).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal(info.claimed() ? "进行中" : "排队中").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(info.claimed() ? "gui.maid_restaurant.status.claimed" : "gui.maid_restaurant.status.queued").withStyle(ChatFormatting.GRAY));
         if (this.page == PAGE_SERVING) {
-            tooltip.add(Component.literal("上菜目标 %d 处".formatted(info.targets())).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("gui.maid_restaurant.serving_targets", info.targets()).withStyle(ChatFormatting.GRAY));
         }
         if (this.owner) {
-            tooltip.add(Component.literal("点击右侧叉号取消").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("gui.maid_restaurant.click_cross_to_cancel").withStyle(ChatFormatting.DARK_GRAY));
         }
         graphics.renderComponentTooltip(FONT, tooltip, mouseX, mouseY);
     }

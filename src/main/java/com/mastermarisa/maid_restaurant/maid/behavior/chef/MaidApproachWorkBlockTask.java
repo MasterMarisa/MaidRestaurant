@@ -73,8 +73,8 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
         if (workPos == null) workPos = capability.searchWorkBlock(level, zone, maid);
 
         if (workPos == null) {
-            ChatBubbleUtil.setTextChatBubble(maid, Component.literal(
-                    "主人,我找不到空闲的" + capability.getIcon().getDisplayName().getString() + "方块!"));
+            ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
+                    "message.maid_restaurant.no_free_block", capability.getIcon().getDisplayName()));
             return;
         }
 

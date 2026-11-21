@@ -97,8 +97,8 @@ public class RestaurantCoreScreen extends AbstractContainerScreen<RestaurantCore
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, "餐厅名称", 8, 7, LINE.getRGB(), false);
-        Component label = Component.literal("特殊订单").withStyle(ChatFormatting.BOLD);
+        graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.restaurant_name"), 8, 7, LINE.getRGB(), false);
+        Component label = Component.translatable("gui.maid_restaurant.special_orders").withStyle(ChatFormatting.BOLD);
         graphics.drawString(this.font, label, 70 + (78 - this.font.width(label)) / 2, 20, LINE.getRGB(), false);
     }
 

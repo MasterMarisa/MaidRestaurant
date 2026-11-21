@@ -159,19 +159,19 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
         ItemStackHandler inventory = getInventory(stack);
         ItemStack target = getTarget(inventory);
         if (target == null) {
-            tooltip.add(Component.literal("未设置配方").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.maid_restaurant.no_recipe").withStyle(ChatFormatting.DARK_GRAY));
         } else {
-            Component value = Component.literal("目标：%s".formatted(target.getHoverName().getString()))
+            Component value = Component.translatable("tooltip.maid_restaurant.target", target.getHoverName())
                     .withStyle(ChatFormatting.GRAY);
             tooltip.add(value);
-            tooltip.add(Component.literal("数量：%d".formatted(getCount(stack))).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.maid_restaurant.count", getCount(stack)).withStyle(ChatFormatting.GRAY));
         }
         AbstractZone zone = getZone(inventory);
         if (zone == null) {
-            tooltip.add(Component.literal("未设置区域").withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.translatable("tooltip.maid_restaurant.no_zone").withStyle(ChatFormatting.DARK_GRAY));
         } else if (zone.size() > RestockOrderProcessor.MAX_VOLUME) {
-            Component warning = Component.literal("区域过大：%d 格（上限 %d 格）"
-                    .formatted(zone.size(), RestockOrderProcessor.MAX_VOLUME)).withStyle(ChatFormatting.RED);
+            Component warning = Component.translatable("tooltip.maid_restaurant.zone_too_large",
+                    zone.size(), RestockOrderProcessor.MAX_VOLUME).withStyle(ChatFormatting.RED);
             tooltip.add(warning);
         }
     }

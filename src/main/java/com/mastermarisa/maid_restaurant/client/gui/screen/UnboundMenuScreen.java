@@ -205,7 +205,7 @@ public class UnboundMenuScreen extends Screen {
 
         if (this.editingEntry == null) {
             CLIP_BOARD.renderCentered(graphics, getScreenCenterX() - 100, getScreenCenterY() - 5);
-            Component text = Component.literal("请选择需要编辑的条目").withStyle(ChatFormatting.BOLD);
+            Component text = Component.translatable("gui.maid_restaurant.select_entry").withStyle(ChatFormatting.BOLD);
             graphics.drawString(font, text, getScreenCenterX() - 100 - font.width(text) / 2, getScreenCenterY(), LINE.getRGB(), false);
         } else {
             if (this.editingEntry.getRoot() == null) {
@@ -215,9 +215,9 @@ public class UnboundMenuScreen extends Screen {
                 CLIP_BOARD.renderCentered(graphics, getScreenCenterX() - 100, getScreenCenterY() - 5);
                 int x = getScreenCenterX() - 164;
                 int y = getScreenCenterY() - 67;
-                Component text = Component.literal("菜品").withStyle(ChatFormatting.BOLD);
-                Component text1 = Component.literal("烹饪方式").withStyle(ChatFormatting.BOLD);
-                Component text2 = Component.literal("材料").withStyle(ChatFormatting.BOLD);
+                Component text = Component.translatable("gui.maid_restaurant.dish").withStyle(ChatFormatting.BOLD);
+                Component text1 = Component.translatable("gui.maid_restaurant.cooking_method").withStyle(ChatFormatting.BOLD);
+                Component text2 = Component.translatable("gui.maid_restaurant.ingredients").withStyle(ChatFormatting.BOLD);
                 RecipeInfo info = this.editingEntry.getInfo();
 
                 graphics.drawString(font, text, x, y, LINE.getRGB(), false);

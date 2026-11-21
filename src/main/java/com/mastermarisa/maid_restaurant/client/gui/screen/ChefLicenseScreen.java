@@ -21,9 +21,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContainer> {
     private static final ResourceLocation backgroundImage = MaidRestaurant.modLoc("textures/gui/chef_license.png");
-    private static final Component workZoneLabel = Component.literal("工作区").withStyle(ChatFormatting.BOLD);
-    private static final Component storageZoneLabel = Component.literal("储存区").withStyle(ChatFormatting.BOLD);
-    private static final Component prepZoneLabel = Component.literal("备餐区").withStyle(ChatFormatting.BOLD);
+    private static final Component workZoneLabel = Component.translatable("gui.maid_restaurant.zone.work").withStyle(ChatFormatting.BOLD);
+    private static final Component storageZoneLabel = Component.translatable("gui.maid_restaurant.zone.storage").withStyle(ChatFormatting.BOLD);
+    private static final Component prepZoneLabel = Component.translatable("gui.maid_restaurant.zone.prep").withStyle(ChatFormatting.BOLD);
 
     private EditBox chefIdField;
 

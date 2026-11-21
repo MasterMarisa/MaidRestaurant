@@ -48,13 +48,13 @@ public class CuboidZoneDefinitionItem extends ZoneDefinitionItem {
 
         if (tempVertex.equals(pos)) {
             clearTempVertex(stack);
-            player.sendSystemMessage(Component.literal("§c顶点重叠!"));
+            player.sendSystemMessage(Component.translatable("message.maid_restaurant.vertex_overlap").withStyle(net.minecraft.ChatFormatting.RED));
             return InteractionResult.SUCCESS;
         }
 
         if (tempVertex.distSqr(pos) > 102400) {
             clearTempVertex(stack);
-            player.sendSystemMessage(Component.literal("§c选区过大!"));
+            player.sendSystemMessage(Component.translatable("message.maid_restaurant.selection_too_large").withStyle(net.minecraft.ChatFormatting.RED));
             return InteractionResult.SUCCESS;
         }
 
