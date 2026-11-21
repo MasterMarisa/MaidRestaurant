@@ -1,26 +1,31 @@
 {
-  "name": "点单与送餐",
+  "name": "Ordering & Serving",
   "icon": "minecraft:cake",
   "category": "maid_restaurant:overview",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "一次点单会经过三部分流程：$(br)$(li)在$(l:maid_restaurant:glossary/menu)$(#055864)$(n)菜单$()$()里选菜、下单。$(br)$(li)$(#055864)主厨$()按$(#055864)需求树$()做菜，把成品放进$(#055864)备餐区$()的容器。$(br)$(li)$(#055864)侍者$()从$(#055864)备餐区$()取菜，送到$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)送餐位置$()$()。"
+      "text": "An order goes through three stages: choose dishes in the $(l:maid_restaurant:glossary/menu)$(#055864)$(n)menu$()$() and place the order; the $(#055864)Chef$() cooks by the $(#055864)demand tree$() and stores the dishes in the $(#055864)prep area$(); the $(#055864)Waiter$() delivers them to the $(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)serving spots$()$()."
     },
     {
       "type": "patchouli:text",
-      "title": "点单",
-      "text": "右键打开$(#055864)菜单$()。选择右侧菜品加入订单，最多选择7行，在订单行上滚动滚轮以调整份数（1–64）。$(br2)点击左下角的按钮时，$(#055864)便携菜单$()和$(#055864)专属菜单$()会直接下单，$(#055864)点餐铃菜单$()还需对$(#055864)点餐铃$()右键提交。"
+      "title": "Ordering",
+      "text": "Right-click to open the $(#055864)menu$(). Pick dishes on the right to add them to the order; up to 7 rows. Scroll over a row to change its quantity (1–64)."
     },
     {
       "type": "patchouli:text",
-      "title": "做菜与备餐",
-      "text": "$(#055864)主厨$()接到订单后，会根据$(#055864)需求树$()从$(#055864)储存区$()取料，产出成品，再把成品放进$(#055864)备餐区$()的容器。"
+      "title": "Submitting",
+      "text": "The $(#055864)Portable Menu$() and $(#055864)Exclusive Menu$() order immediately from the button at the bottom left.$(br2)The $(#055864)Bell Menu$() must then be submitted by right-clicking an $(#055864)Order Bell$()."
     },
     {
       "type": "patchouli:text",
-      "title": "送餐",
-      "text": "$(#055864)侍者$()从$(#055864)备餐区$()取走菜，送到下单时记录的$(#055864)送餐位置$()。$(br2)没有记录位置的订单不会生成送餐委托，菜会留在$(#055864)备餐区$()。"
+      "title": "Cooking & Prep",
+      "text": "The $(#055864)Chef$() takes ingredients from the $(#055864)storage area$() by the $(#055864)demand tree$(), cooks, and puts the finished dishes into containers in the $(#055864)prep area$()."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Serving",
+      "text": "The $(#055864)Waiter$() takes dishes from the $(#055864)prep area$() and delivers them to the $(#055864)serving spot$() recorded at order time.$(br2)Orders without a recorded spot do not create a serving order; the dish stays in the $(#055864)prep area$()."
     }
   ],
   "sortnum": 2

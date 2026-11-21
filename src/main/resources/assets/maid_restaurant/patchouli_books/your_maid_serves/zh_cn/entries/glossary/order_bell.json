@@ -1,0 +1,14 @@
+{
+  "name": "点餐铃",
+  "icon": "maid_restaurant:order_bell",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "title": "点餐铃",
+      "item": "maid_restaurant:order_bell",
+      "text": "$(#055864)点餐铃$()记录固定的$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)送餐位置$()$()。$(br2)手持$(#055864)点餐铃$()右键方块选中、取消选中位置，选好后潜行右键放置。$(br2)手持$(#055864)点餐铃$()看向已放置的铃，可以查看它记录的位置。"
+    }
+  ],
+  "sortnum": 8
+}

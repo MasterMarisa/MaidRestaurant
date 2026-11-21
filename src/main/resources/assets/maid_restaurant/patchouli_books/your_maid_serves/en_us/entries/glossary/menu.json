@@ -1,29 +1,41 @@
 {
-  "name": "菜单",
+  "name": "Menus",
   "icon": "maid_restaurant:portable_menu",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(#055864)菜单$()是用于点单的物品。$(br2)任意$(#055864)菜单$()可以和$(#055864)点餐铃$()或羽毛合成，变成$(#055864)点餐铃菜单$()或$(#055864)专属菜单$()，也可单独合成拆回$(#055864)未装订的菜单$()。"
+      "text": "A $(#055864)menu$() is used to place orders.$(br2)Any $(#055864)menu$() can be crafted with an $(#055864)Order Bell$() or a feather to become a $(#055864)Bell Menu$() or $(#055864)Exclusive Menu$(); it can also be crafted alone to turn back into an $(#055864)Unbound Menu$()."
     },
     {
       "type": "patchouli:spotlight",
-      "title": "便携菜单",
+      "title": "Portable Menu",
       "item": "maid_restaurant:portable_menu",
-      "text": "通过$(l:maid_restaurant:overview/menu_binding)$(#055864)$(n)菜单装订$()$()获取。$(br2)$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)送餐位置$()$()临时记录在$(#055864)菜单$()上，手持$(#055864)菜单$()右键方块选中、取消选中位置，下单后清空。$(br2)适合随手点单、位置经常变动的场合。"
+      "text": "Obtained through $(l:maid_restaurant:overview/menu_binding)$(#055864)$(n)Menu Binding$()$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)Serving spots$()$() are stored temporarily on the $(#055864)menu$(): right-click a block while holding it to select or deselect spots. They are cleared after ordering. Good for quick orders and places where the delivery spot changes often."
     },
     {
       "type": "patchouli:spotlight",
-      "title": "点餐铃菜单",
+      "title": "Bell Menu",
       "item": "maid_restaurant:bell_menu",
-      "text": "与$(l:maid_restaurant:glossary/order_bell)$(#055864)$(n)点餐铃$()$()合成。$(br2)在界面里选好菜并发送，再对$(#055864)点餐铃$()右键提交订单；$(#055864)送餐位置$()由$(#055864)点餐铃$()记录。$(br2)适合固定餐位的场合，$(#055864)菜单$()只负责选菜。"
+      "text": "Craft with an $(l:maid_restaurant:glossary/order_bell)$(#055864)$(n)Order Bell$()$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose dishes in the screen and send them, then right-click the $(#055864)Order Bell$() to submit the order. The $(#055864)serving spot$() is recorded by the $(#055864)Order Bell$(). Good for fixed seats; the $(#055864)menu$() only selects dishes."
     },
     {
       "type": "patchouli:spotlight",
-      "title": "专属菜单",
+      "title": "Exclusive Menu",
       "item": "maid_restaurant:exclusive_menu",
-      "text": "与羽毛合成。$(br2)在界面里进入选择模式后可以选择$(#055864)送餐位置$()，蹲下使用保存，数据会一直保存在$(#055864)菜单$()上。$(br2)适合有固定包间或餐桌的场合。"
+      "text": "Craft with a feather."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Enter selection mode in the screen to choose $(#055864)serving spots$(), then sneak-use to save. The data stays on the $(#055864)menu$(). Good for private rooms or fixed tables."
     }
   ],
   "sortnum": 7

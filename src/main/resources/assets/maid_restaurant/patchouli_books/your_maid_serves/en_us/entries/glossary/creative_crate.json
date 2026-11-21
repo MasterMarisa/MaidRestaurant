@@ -1,13 +1,13 @@
 {
-  "name": "创造板条箱",
+  "name": "Creative Crate",
   "icon": "maid_restaurant:creative_crate",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "创造板条箱",
+      "title": "Creative Crate",
       "item": "maid_restaurant:creative_crate",
-      "text": "$(#055864)创造板条箱$()是无限库存的$(l:maid_restaurant:glossary/maid_storage)$(#055864)$(n)女仆库存$()$()方块。$(br2)适合测试或创造模式使用。"
+      "text": "$(#055864)Creative Crates$() are $(l:maid_restaurant:glossary/maid_storage)$(#055864)$(n)Maid Storage$()$() blocks with infinite inventory. Useful for testing."
     }
   ],
   "sortnum": 5

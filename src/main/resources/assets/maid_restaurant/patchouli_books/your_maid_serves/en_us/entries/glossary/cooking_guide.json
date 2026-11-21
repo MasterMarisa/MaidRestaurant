@@ -1,17 +1,25 @@
 {
-  "name": "烹饪指南",
+  "name": "Cooking Guide",
   "icon": "maid_restaurant:cooking_guide",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:spotlight",
       "item": "maid_restaurant:cooking_guide",
-      "text": "$(#055864)烹饪指南$()是用于记录烹饪途径的物品，其中储存着一棵$(#055864)需求树$()。$(br2)以树的局部为例，父节点是需求，子节点是材料，边则是产出成品的途径。女仆在面对缺口时，会优先尝试从库存获取，否则则从子树合成，如此层层展开。"
+      "text": "The $(#055864)Cooking Guide$() records cooking routes as a $(#055864)demand tree$().$(br2)A parent node is a demand; child nodes are ingredients; edges are the routes that produce the dish."
     },
     {
       "type": "patchouli:text",
-      "title": "编辑需求树",
-      "text": "主手右键打开编辑界面。点左上角的 $(#055864)$(bold)+$()$() 选择成品，左侧可切换烹饪设备，选中配方后材料会自动列出。$(br2)材料本身有配方时，行尾会出现 $(#055864)$(bold)+$()$()，点它即可展开子配方。$(br2)点 $(#055864)$(bold)-$()$() 可清除该节点的展开，根节点的 $(#055864)$(bold)-$()$() 会清空整本$(#055864)指南$()。"
+      "text": "When the maid faces a shortage, she first tries the storage. If that fails, she crafts from the subtree, expanding level by level."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Editing the Demand Tree",
+      "text": "Right-click to open the editor. Click $(#055864)$(bold)+$()$() at the top left to choose a dish. Switch cooking equipment on the left; the ingredients of the selected recipe are listed automatically.$(br2)If an ingredient has its own recipe, a $(#055864)$(bold)+$()$() appears at the end of its row; click it to expand the sub-recipe."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Click $(#055864)$(bold)-$()$() to collapse a node; the root's $(#055864)$(bold)-$()$() clears the whole $(#055864)guide$()."
     }
   ],
   "sortnum": 1

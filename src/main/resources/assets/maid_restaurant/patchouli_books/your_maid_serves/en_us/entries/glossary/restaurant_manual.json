@@ -1,18 +1,22 @@
 {
-  "name": "餐厅手册",
+  "name": "Restaurant Manual",
   "icon": "maid_restaurant:restaurant_manual",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "餐厅手册",
+      "title": "Restaurant Manual",
       "item": "maid_restaurant:restaurant_manual",
-      "text": "$(#055864)餐厅手册$()用来查看对应餐厅的$(#055864)烹饪委托$()和$(#055864)上菜委托$()。$(br2)主手右键打开界面。没有绑定餐厅时，会打开绑定界面，填入餐厅名称以绑定餐厅。"
+      "text": "Show the $(#055864)cooking orders$() and $(#055864)serving orders$() of their restaurant."
     },
     {
       "type": "patchouli:text",
-      "title": "查看与编辑",
-      "text": "手册分$(#055864)烹饪委托$()和$(#055864)上菜委托$()两页，显示菜品、份数和状态（排队中/进行中）。$(br2)餐厅主人可以点击右侧的叉号取消对应委托。取消$(#055864)烹饪委托$()时会连同对应的$(#055864)上菜委托$()一起取消。$(br2)$(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)补货订单$()$()产生的委托也会出现在这里。"
+      "title": "Viewing & Editing",
+      "text": "Right-click to open. If no restaurant is bound, the binding screen opens; enter the restaurant name. The manual has two tabs, $(#055864)Cooking Orders$() and $(#055864)Serving Orders$(), showing dish, quantity and status (queued / in progress)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The restaurant owner can click the cross on the right to cancel an order. Cancelling a $(#055864)cooking order$() also cancels its $(#055864)serving order$().$(br2)Orders from a $(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)Restock Order$()$() also appear here."
     }
   ],
   "sortnum": 9

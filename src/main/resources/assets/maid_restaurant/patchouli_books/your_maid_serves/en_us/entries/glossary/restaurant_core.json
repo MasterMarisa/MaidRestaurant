@@ -1,18 +1,18 @@
 {
-  "name": "餐厅核心",
+  "name": "Restaurant Core",
   "icon": "maid_restaurant:restaurant_core",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "title": "餐厅核心",
+      "title": "Restaurant Core",
       "item": "maid_restaurant:restaurant_core",
-      "text": "$(#055864)餐厅核心$()是处理$(#055864)特殊订单$()的方块。$(br2)右键打开界面，在上方填入餐厅名称，下方的 12 个格子用来放$(#055864)特殊订单$()。"
+      "text": "Restaurant Cores process $(#055864)special orders$().$(br2)Right-click to open. Enter the restaurant name at the top; the 12 slots below hold $(#055864)special orders$()."
     },
     {
       "type": "patchouli:text",
-      "title": "处理订单",
-      "text": "绑定餐厅后，核心会以20tick/格的速度轮流处理12个格子。$(br2)目前的$(#055864)特殊订单$()只有$(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)补货订单$()$()一种。把$(#055864)补货订单$()放进格子，核心就会按订单持续补货。"
+      "title": "Processing Orders",
+      "text": "Once bound, the core processes the 12 slots in turn at 20 ticks per slot. Currently the only $(#055864)special order$() is the $(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)Restock Order$()$(). Put one in a slot and the core keeps restocking."
     }
   ],
   "sortnum": 10

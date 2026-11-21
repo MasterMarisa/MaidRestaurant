@@ -1,12 +1,12 @@
 {
-  "name": "女仆奉上!",
-  "landing_text": "欢迎来到女仆餐厅!",
+  "name": "book.maid_restaurant.your_maid_serves.name",
+  "landing_text": "book.maid_restaurant.your_maid_serves.landing_text",
   "version": 1,
   "creative_tab": "maid_restaurant:main",
   "use_resource_pack": true,
   "model": "maid_restaurant:your_maid_serves",
   "show_progress":false,
-  "i18n": true,
+  "i18n": false,
   "book_texture": "patchouli:textures/gui/book_cyan.png",
   "text_color": "5A5766",
   "header_color": "48435C"

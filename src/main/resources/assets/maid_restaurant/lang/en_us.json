@@ -1,4 +1,7 @@
 {
+  "book.maid_restaurant.your_maid_serves.name" : "Your Maid Serves!",
+  "book.maid_restaurant.your_maid_serves.landing_text" : "Welcome to the Maid Restaurant!",
+
   "item.maid_restaurant.chef_license" : "Chef License",
   "item.maid_restaurant.waiter_license" : "Waiter License",
   "item.maid_restaurant.cuboid_zone_definition" : "Cuboid Zone Definition",

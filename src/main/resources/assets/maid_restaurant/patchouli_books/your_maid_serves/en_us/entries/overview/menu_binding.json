@@ -1,17 +1,21 @@
 {
-  "name": "菜单装订",
+  "name": "Menu Binding",
   "icon": "maid_restaurant:unbound_menu",
   "category": "maid_restaurant:overview",
   "pages": [
     {
       "type": "patchouli:spotlight",
       "item": "maid_restaurant:unbound_menu",
-      "text": "$(#055864)菜单$()记录餐厅能做的菜。$(br2)合成$(#055864)未装订的菜单$()，将$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()里的菜谱装订进去，再绑定餐厅，才能用来点单。"
+      "text": "$(#055864)Menus$() record a restaurant's dishes. Craft an $(#055864)Unbound Menu$() and bind recipes into it.$(br2)Bind a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() with recipes into the $(#055864)menu$(), then bind the restaurant. Only then can it be used to order.$(br2)See $(l:maid_restaurant:glossary/menu)$(#055864)$(n)Menus$()$() for the three forms."
     },
     {
       "type": "patchouli:text",
-      "title": "装订菜单",
-      "text": "主手右键打开编辑界面。$(br2)点击右侧的空位，再点左侧剪贴板上的 $(#055864)$(bold)+$()$()，从背包里选一本写好菜谱的$(#055864)烹饪指南$()，给菜起名后，点铅笔保存。每页 4 道，滚动翻页。$(br2)完成菜谱装订后，点击$(#055864)菜单$()右侧的羽毛笔，填入餐厅名称，点勾确认，$(#055864)未装订的菜单$()会变成$(#055864)便携菜单$()。$(br2)三种形态的用法见$(l:maid_restaurant:glossary/menu)$(#055864)$(n)菜单$()$()。"
+      "title": "Binding a Menu",
+      "text": "Right-click while holding it to open the editor.$(br2)Click an empty slot on the right, then the $(#055864)$(bold)+$()$() on the clipboard on the left.$(br2)Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When the recipes are bound, click the quill on the right side of the $(#055864)menu$(), enter the restaurant name, and confirm. The $(#055864)Unbound Menu$() becomes a $(#055864)Portable Menu$()."
     }
   ],
   "sortnum": 1

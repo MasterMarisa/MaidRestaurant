@@ -1,17 +1,22 @@
 {
-  "name": "补货订单",
+  "name": "Restock Order",
   "icon": "maid_restaurant:restock_order",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:spotlight",
       "item": "maid_restaurant:restock_order",
-      "text": "$(#055864)补货订单$()可以让餐厅把指定$(#055864)区域$()内指定物品的数量维持在指定数量以上。$(br2)主手右键打开编辑界面。左边格子放置$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域定义$()$()，右边格子放置$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()，在输入栏中填入目标数量。"
+      "text": "$(#055864)Restock Orders$() keep a chosen item in a chosen $(#055864)area$() above a target amount."
     },
     {
       "type": "patchouli:text",
-      "title": "交给核心",
-      "text": "把写好的$(#055864)补货订单$()放进$(l:maid_restaurant:glossary/restaurant_core)$(#055864)$(n)餐厅核心$()$()的$(#055864)特殊订单$()格。$(br2)核心会统计$(#055864)区域$()内容器里已有多少目标物品，不足的部分生成$(#055864)烹饪委托$()。$(br2)$(#055864)区域$()最大包含128格，指定数量最多为4096，每批最多补货64个。"
+      "title": "Writing an Order",
+      "text": "Right-click to open the editor. Put a $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$() in the left slot and a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() in the right slot, then enter the target amount."
+    },
+    {
+      "type": "patchouli:text",
+      "title": "Giving It to a Core",
+      "text": "Put the finished $(#055864)Restock Order$() into a $(#055864)special order$() slot of a $(l:maid_restaurant:glossary/restaurant_core)$(#055864)$(n)Restaurant Core$()$().$(br2)The core counts the target item in containers inside the $(#055864)area$() and creates $(#055864)cooking orders$() for the shortfall.$(br2)An $(#055864)area$() holds up to 128 blocks; the target can be up to 4096, and each batch restocks at most 64."
     }
   ],
   "sortnum": 11

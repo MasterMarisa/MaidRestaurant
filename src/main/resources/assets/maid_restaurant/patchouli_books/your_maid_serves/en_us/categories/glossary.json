@@ -1,6 +1,6 @@
 {
-  "name": "术语表",
-  "description": "专有名词解释与物品介绍",
+  "name": "Glossary",
+  "description": "Terms and item explanations",
   "icon": "minecraft:writable_book",
   "sortnum": 1
 }

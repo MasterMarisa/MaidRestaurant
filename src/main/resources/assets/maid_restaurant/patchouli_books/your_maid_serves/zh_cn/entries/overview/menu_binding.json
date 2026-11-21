@@ -1,0 +1,18 @@
+{
+  "name": "菜单装订",
+  "icon": "maid_restaurant:unbound_menu",
+  "category": "maid_restaurant:overview",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "maid_restaurant:unbound_menu",
+      "text": "$(#055864)菜单$()记录餐厅能做的菜。$(br2)合成$(#055864)未装订的菜单$()，将$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()里的菜谱装订进去，再绑定餐厅，才能用来点单。"
+    },
+    {
+      "type": "patchouli:text",
+      "title": "装订菜单",
+      "text": "主手右键打开编辑界面。$(br2)点击右侧的空位，再点左侧剪贴板上的 $(#055864)$(bold)+$()$()，从背包里选一本写好菜谱的$(#055864)烹饪指南$()，给菜起名后，点铅笔保存。每页 4 道，滚动翻页。$(br2)完成菜谱装订后，点击$(#055864)菜单$()右侧的羽毛笔，填入餐厅名称，点勾确认，$(#055864)未装订的菜单$()会变成$(#055864)便携菜单$()。$(br2)三种形态的用法见$(l:maid_restaurant:glossary/menu)$(#055864)$(n)菜单$()$()。"
+    }
+  ],
+  "sortnum": 1
+}

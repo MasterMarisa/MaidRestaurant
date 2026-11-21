@@ -1,0 +1,24 @@
+{
+  "name": "执照",
+  "icon": "maid_restaurant:chef_license",
+  "category": "maid_restaurant:glossary",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(#055864)执照$()是一类决定女仆在餐厅里的职责的饰品，装备后才会生效。$(br2)$(#055864)厨师执照$()对应$(#055864)主厨$()，$(#055864)侍者执照$()对应$(#055864)侍者$()，女仆的任务也要设成对应职业。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "厨师执照",
+      "item": "maid_restaurant:chef_license",
+      "text": "主手右键打开编辑界面。在上方的输入框中填入女仆工作的餐厅名。$(br2)界面中有每组4个，3组共12个格子，分为$(#055864)工作区$()、$(#055864)储存区$()和$(#055864)备餐区$()，通过在对应位置放入$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域定义$()$()可以划定女仆的$(#055864)工作区域$()。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "title": "侍者执照",
+      "item": "maid_restaurant:waiter_license",
+      "text": "主手右键打开编辑界面。在上方的输入框中填入女仆工作的餐厅名。"
+    }
+  ],
+  "sortnum": 3
+}

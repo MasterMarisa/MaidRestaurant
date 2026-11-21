@@ -1,11 +1,15 @@
 {
-  "name": "女仆库存",
+  "name": "Maid Storage",
   "icon": "minecraft:chest",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(#055864)女仆库存$()是一类能被女仆交互的容器方块。目前，$(#055864)女仆库存$()包括：$(br)$(li)所有使用Forge Capability的方块。$(br)$(li)森罗物语：厨房的果篮、桌子。$(br)$(li)应用能源2的终端。$(br)$(li)精致存储的终端。"
+      "text": "$(#055864)Maid Storage$() is a type of container block that maids can interact with. Currently it includes:"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)All blocks using the Forge Capability.$(br)$(li)Kaleidoscope Cookery: fruit basket and table.$(br)$(li)Applied Energistics 2 terminals.$(br)$(li)Refined Storage terminals."
     }
   ],
   "sortnum": 4
