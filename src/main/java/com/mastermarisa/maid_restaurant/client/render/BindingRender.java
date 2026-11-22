@@ -18,10 +18,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID)
+@Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, value = Dist.CLIENT)
 public class BindingRender {
     private static final ResourceLocation EMPTY_TEXTURE = MaidRestaurant.modLoc("textures/white.png");
-    private static BlockPos cache = null;
 
     @SubscribeEvent
     public static void onRender(RenderLevelStageEvent event) {
@@ -38,10 +37,6 @@ public class BindingRender {
             Vec3 position = event.getCamera().getPosition().reverse();
 
             BlockPos target = ClientUtil.getTargetedBlock();
-            if (target != null) {
-                cache = target;
-            }
-
             CuboidZoneRenderer.render(poseStack, consumer, position, target);
             PointsetZoneRenderer.render(poseStack, consumer, position, target);
             OrderBellRender.render(poseStack, consumer, position, target);
