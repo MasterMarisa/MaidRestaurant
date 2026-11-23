@@ -33,6 +33,7 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, CancelRestaurantOrderMessage.class, CancelRestaurantOrderMessage::encode, CancelRestaurantOrderMessage::decode, CancelRestaurantOrderMessage::handle);
         CHANNEL.registerMessage(packetId++, SetCoreRestaurantMessage.class, SetCoreRestaurantMessage::encode, SetCoreRestaurantMessage::decode, SetCoreRestaurantMessage::handle);
         CHANNEL.registerMessage(packetId++, SetRestockOrderCountMessage.class, SetRestockOrderCountMessage::encode, SetRestockOrderCountMessage::decode, SetRestockOrderCountMessage::handle);
+        CHANNEL.registerMessage(packetId++, RecipeCacheMessage.class, RecipeCacheMessage::encode, RecipeCacheMessage::decode, RecipeCacheMessage::handle);
     }
 
     public static void sendToClientPlayer(Object message, Player player) {
