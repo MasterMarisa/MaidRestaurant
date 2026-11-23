@@ -14,7 +14,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 public class RecipeCacheHandler {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
-        if (!RecipeCacheBuilder.isBuilt()) {
+        if (RecipeCacheBuilder.isEmpty()) {
             build(event.getServer(), event.getServer().registryAccess());
         }
     }

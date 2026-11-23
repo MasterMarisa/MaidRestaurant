@@ -11,9 +11,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-/**
- * All mod packets. 1.20.1 registered them on a {@code SimpleChannel}; 1.21.1 registers typed payloads on the mod bus.
- */
 @EventBusSubscriber(modid = MaidRestaurant.MOD_ID)
 public class NetworkHandler {
     private static final String PROTOCOL_VERSION = "1.0.0";
@@ -39,6 +36,7 @@ public class NetworkHandler {
 
         // server -> client
         registrar.playToClient(RestaurantOrdersMessage.TYPE, RestaurantOrdersMessage.STREAM_CODEC, RestaurantOrdersMessage::handle);
+        registrar.playToClient(RecipeCacheMessage.TYPE, RecipeCacheMessage.STREAM_CODEC, RecipeCacheMessage::handle);
     }
 
     public static void sendToClientPlayer(ModPacket message, Player player) {

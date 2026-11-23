@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.datagen;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.datagen.loottable.LootTableGenerator;
 import com.mastermarisa.maid_restaurant.datagen.model.BlockModelGenerator;
 import com.mastermarisa.maid_restaurant.datagen.model.BlockStateGenerator;
 import com.mastermarisa.maid_restaurant.datagen.model.ItemModelGenerator;
@@ -21,12 +22,11 @@ public class DataGenerators {
         var helper = event.getExistingFileHelper();
         var pack = generator.getPackOutput();
 
-        // 1.21.1 NeoForge wires the block/item tag pair through the event so the item provider
-        // can copy block tags; both providers must share the same lookup provider.
         event.createBlockAndItemTags(
                 (output, lookupProvider) -> new TagBlock(output, lookupProvider, helper),
                 (output, lookupProvider, blockTags) -> new TagItem(output, lookupProvider, blockTags, helper));
 
+        generator.addProvider(event.includeServer(), new LootTableGenerator(pack, registries));
         generator.addProvider(event.includeServer(), new ModRecipeGenerator(pack, registries));
         generator.addProvider(event.includeClient(), new BlockModelGenerator(pack, helper));
         generator.addProvider(event.includeClient(), new BlockStateGenerator(pack, helper));
