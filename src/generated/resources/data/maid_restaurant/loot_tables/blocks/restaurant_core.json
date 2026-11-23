@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "maid_restaurant:restaurant_core"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "maid_restaurant:blocks/restaurant_core"
+}

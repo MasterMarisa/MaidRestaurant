@@ -78,6 +78,11 @@ public class RecipeCacheBuilder {
         MaidRestaurant.LOGGER.info("Successfully Loaded Recipe Cache With %d Entries.".formatted(MATCHED_RECIPE_MAP.size()));
     }
 
+    public static void clearCache() {
+        INGREDIENT_STACK_MAP.clear();
+        MATCHED_RECIPE_MAP.clear();
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static List<Recipe<?>> getAllRecipesFor(RecipeManager recipeManager, RecipeType<?> recipeType) {
         return (List<Recipe<?>>) recipeManager.getAllRecipesFor((RecipeType) recipeType);
