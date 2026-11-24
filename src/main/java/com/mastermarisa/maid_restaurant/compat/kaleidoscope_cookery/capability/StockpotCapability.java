@@ -83,7 +83,7 @@ public class StockpotCapability implements ICookCapability {
         ResourceLocation soupBaseId = ((StockpotRecipe) recipe).soupBase();
         Ingredient ingredient = stack.getIngredient();
         if (soupBaseId.equals(ModSoupBases.WATER)) {
-            if (IngredientUtil.equals(ingredient, SOUP_BASE_MAP.get(soupBaseId))) {
+            if (IngredientUtil.equals(ingredient, getSoupBaseIngredient(soupBaseId))) {
                 ItemStack result = recipe.getResultItem(registries);
                 int multiplier = (int) Math.ceil((double) output / result.getCount());
                 return multiplier >= 2 ? 2 : 1;
@@ -285,12 +285,19 @@ public class StockpotCapability implements ICookCapability {
 
     private Ingredient getSoupBaseIngredient(ResourceLocation id) {
         return SOUP_BASE_MAP.computeIfAbsent(id, k -> {
-            List<ItemStack> itemStacks = new ArrayList<>();
             ISoupBase soupBase = SoupBaseManager.getSoupBase(id);
+            if (soupBase == null) {
+                return Ingredient.EMPTY;
+            }
+
+            List<ItemStack> itemStacks = new ArrayList<>();
             for (var item : BuiltInRegistries.ITEM) {
                 if (soupBase.isSoupBase(item.getDefaultInstance())) {
                     itemStacks.add(item.getDefaultInstance());
                 }
+            }
+            if (itemStacks.isEmpty()) {
+                return Ingredient.EMPTY;
             }
             return Ingredient.of(itemStacks.stream());
         });

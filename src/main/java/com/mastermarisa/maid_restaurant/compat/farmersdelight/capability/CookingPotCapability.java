@@ -66,8 +66,9 @@ public class CookingPotCapability implements ICookCapability {
     public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
         ItemStack container = ((CookingPotRecipe) recipe).getOutputContainer();
         if (!container.isEmpty()) {
-            Ingredient cached = CONTAINER_INGREDIENTS.get(container.getItem());
-            if (cached != null && IngredientUtil.equals(stack.getIngredient(), cached)) {
+            Ingredient cached = CONTAINER_INGREDIENTS.computeIfAbsent(container.getItem(),
+                    item -> Ingredient.of(container.copyWithCount(1)));
+            if (IngredientUtil.equals(stack.getIngredient(), cached)) {
                 return output;
             }
         }
