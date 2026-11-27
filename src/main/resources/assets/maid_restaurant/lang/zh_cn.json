@@ -34,6 +34,7 @@
   "kaleidoscope_cookery.cook_capability.chopping_board.name" : "菜板",
   "kaleidoscope_tavern.cook_capability.shaker.name" : "雪克杯",
   "bakeries.cook_capability.dough_crafting_table.name" : "面胚制作台",
+  "bakeries.cook_capability.flour_sieve.name" : "面粉筛",
   "bakeries.cook_capability.blender.name" : "搅拌机",
   "bakeries.cook_capability.fermentation_box.name" : "醒发箱",
   "bakeries.cook_capability.oven.name" : "烤箱",

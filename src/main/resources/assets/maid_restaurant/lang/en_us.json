@@ -34,6 +34,7 @@
   "kaleidoscope_cookery.cook_capability.chopping_board.name" : "Chopping Board",
   "kaleidoscope_tavern.cook_capability.shaker.name" : "Shaker",
   "bakeries.cook_capability.dough_crafting_table.name" : "Dough Crafting Table",
+  "bakeries.cook_capability.flour_sieve.name" : "Flour Sieve",
   "bakeries.cook_capability.blender.name" : "Blender",
   "bakeries.cook_capability.fermentation_box.name" : "Fermentation Box",
   "bakeries.cook_capability.oven.name" : "Oven",
