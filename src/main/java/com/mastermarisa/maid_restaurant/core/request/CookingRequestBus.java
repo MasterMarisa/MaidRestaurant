@@ -34,7 +34,6 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         return bus;
     }
 
-    @Override
     public void enqueue(RestaurantKey restaurant, CookingRequest request) {
         super.enqueue(restaurant, request, request.id);
     }

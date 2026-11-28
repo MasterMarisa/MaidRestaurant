@@ -41,7 +41,6 @@ public class BindingRender {
             PointsetZoneRenderer.render(poseStack, consumer, position, target);
             OrderBellRender.render(poseStack, consumer, position, target);
             PortableMenuRender.render(poseStack, consumer, position, target);
-            ExclusiveMenuRender.render(poseStack, consumer, position, target);
         }
     }
 }

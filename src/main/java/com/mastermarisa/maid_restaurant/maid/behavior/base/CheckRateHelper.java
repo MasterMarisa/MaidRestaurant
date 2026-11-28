@@ -32,6 +32,10 @@ public class CheckRateHelper {
         subMap.put(key, tick);
     }
 
+    public static void clear(UUID uuid) {
+        map.remove(uuid);
+    }
+
     static {
         map = new ConcurrentHashMap<>();
     }

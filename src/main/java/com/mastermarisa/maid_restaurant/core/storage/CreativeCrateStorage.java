@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.core.storage;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.init.ModBlocks;
-import com.mastermarisa.maid_restaurant.init.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -17,11 +16,6 @@ public class CreativeCrateStorage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() {
-        return ModItems.CREATIVE_CRATE.get().getDefaultInstance();
-    }
 
     @Override
     public int getPriority() {

@@ -245,7 +245,7 @@ public class ChefScheduler {
             return List.of();
         }
 
-        if (capability.isValidWorkBlock(level, cache.getPos()) && zone.contains(cache.getPos())) {
+        if (capability.isValidWorkBlock(level, cache.getPos())) {
             return capability.getExistedInputs(level, cache.getPos(), node.getRecipeNode());
         }
         return List.of();

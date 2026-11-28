@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.compat.rs.storage;
 
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
-import com.refinedmods.refinedstorage.RSItems;
 import com.refinedmods.refinedstorage.api.network.INetwork;
 import com.refinedmods.refinedstorage.api.network.node.INetworkNode;
 import com.refinedmods.refinedstorage.api.network.node.INetworkNodeManager;
@@ -12,7 +11,6 @@ import com.refinedmods.refinedstorage.apiimpl.API;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -30,9 +28,6 @@ public class RSStorage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() { return RSItems.GRID.get(DyeColor.GRAY).get().getDefaultInstance(); }
 
     @Override
     public boolean isValid(Level level, BlockPos pos) {

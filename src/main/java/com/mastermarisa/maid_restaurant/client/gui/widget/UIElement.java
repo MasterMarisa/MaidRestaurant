@@ -59,12 +59,6 @@ public abstract class UIElement {
         children.add(element);
     }
 
-    public void removeChild(UIElement element){
-        children.remove(element);
-    }
-
-    public void clearChildren() { children.clear(); }
-
     public boolean hasTooltip(){ return !this.tooltip.isEmpty();}
 
     public final int getCenterX() {

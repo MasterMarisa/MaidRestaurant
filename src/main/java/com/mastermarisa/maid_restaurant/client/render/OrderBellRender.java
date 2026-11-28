@@ -55,12 +55,12 @@ public class OrderBellRender {
                     consumer,
                     new AABB(target.pos()).move(cameraOffset),
                     0.075F,
-                    target.type() == 0 ? BLUE : ORANGE
+                    target.type() == ServingRequest.Kind.STORAGE ? BLUE : ORANGE
             );
         }
 
         if (pos != null && !isBlock) {
-            int type = StorageRegistry.tryGetAt(level, pos) != null ? 0 : 1;
+            boolean storage = StorageRegistry.tryGetAt(level, pos) != null;
             Vec3 selector = SELECTOR_CACHE.lerpTo(pos.getCenter(), SELECTOR_TRANSITION_SPEED);
             AABB aabb = new AABB(
                     selector.x - 0.5,
@@ -75,7 +75,7 @@ public class OrderBellRender {
                     consumer,
                     aabb.move(cameraOffset),
                     0.075F,
-                    type == 0 ? BLUE : ORANGE
+                    storage ? BLUE : ORANGE
             );
         }
     }

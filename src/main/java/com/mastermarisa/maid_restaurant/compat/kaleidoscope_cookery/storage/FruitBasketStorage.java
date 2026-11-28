@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration.FruitBasketBlockEntity;
-import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.uitls.InvUtil;
@@ -23,11 +22,6 @@ public class FruitBasketStorage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() {
-        return ModItems.FRUIT_BASKET.get().getDefaultInstance();
-    }
 
     @Override
     public boolean isValid(Level level, BlockPos pos) {

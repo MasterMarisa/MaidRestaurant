@@ -3,8 +3,6 @@ package com.mastermarisa.maid_restaurant.uitls;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -41,41 +39,6 @@ public class InvUtil {
      */
     public static int findSlot(IItemHandler handler, Ingredient ingredient) {
         return findSlot(handler, ingredient, 0, handler.getSlots());
-    }
-
-    /**
-     * 在 [start, end) 区间内查找所有匹配 ingredient 的槽位索引。
-     * <p>
-     * 返回 {@link IntList}，避免自动装箱开销。调用方用
-     * {@code for (int i = 0; i < slots.size(); i++) int slot = slots.getInt(i);}
-     * 遍历。
-     */
-    public static IntList findSlots(IItemHandler handler, Ingredient ingredient, int start, int end) {
-        IntList slots = new IntArrayList();
-        int limit = Math.min(handler.getSlots(), end);
-        for (int i = start; i < limit; ++i) {
-            ItemStack stack = handler.getStackInSlot(i);
-            if (ingredient.test(stack)) slots.add(i);
-        }
-        return slots;
-    }
-
-    /**
-     * 查找所有匹配 ingredient 的槽位索引。
-     * <p>
-     * 返回 {@link IntList}，避免自动装箱开销。调用方用
-     * {@code for (int i = 0; i < slots.size(); i++) int slot = slots.getInt(i);}
-     * 遍历。
-     */
-    public static IntList findSlots(IItemHandler handler, Ingredient ingredient) {
-        return findSlots(handler, ingredient, 0, handler.getSlots());
-    }
-
-    /**
-     * handler 内是否存在任意匹配 ingredient 的物品。
-     */
-    public static boolean isStackIn(IItemHandler handler, Ingredient ingredient) {
-        return findSlot(handler, ingredient) != -1;
     }
 
     /**
@@ -119,38 +82,6 @@ public class InvUtil {
             }
         }
         return false;
-    }
-
-    /**
-     * 列表中匹配 ingredient 的物品是否达到 count 个。
-     */
-    public static boolean contains(List<ItemStack> items, Ingredient ingredient, int count) {
-        if (count <= 0) return true;
-        int sum = 0;
-        for (ItemStack stack : items) {
-            if (ingredient.test(stack)) {
-                sum += stack.getCount();
-                if (sum >= count) return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * handler 与列表合并计数，是否达到 count 个。
-     */
-    public static boolean contains(IItemHandler handler, List<ItemStack> itemStacks,
-                                   Ingredient ingredient, int count) {
-        if (count <= 0) return true;
-        int sum = 0;
-        for (int i = 0; i < handler.getSlots(); i++) {
-            ItemStack stack = handler.getStackInSlot(i);
-            if (ingredient.test(stack)) {
-                sum += stack.getCount();
-                if (sum >= count) return true;
-            }
-        }
-        return contains(itemStacks, ingredient, count - sum);
     }
 
     /**

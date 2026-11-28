@@ -34,20 +34,4 @@ public class CapabilityRegistry {
     public static Collection<ICookCapability> getAll() {
         return Collections.unmodifiableCollection(registry.values());
     }
-
-    public static int size() {
-        return registry.size();
-    }
-
-    public static boolean contains(ResourceLocation id) {
-        return registry.containsKey(id);
-    }
-
-    public static boolean contains(RecipeType<?> type) {
-        return typeMap.containsKey(type);
-    }
-
-    public static void clear() {
-        registry.clear();
-    }
 }

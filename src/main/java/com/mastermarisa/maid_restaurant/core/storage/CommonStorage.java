@@ -6,7 +6,6 @@ import com.mastermarisa.maid_restaurant.uitls.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,9 +21,6 @@ public class CommonStorage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() { return Items.CHEST.getDefaultInstance(); }
 
     @Override
     public boolean isValid(Level level, BlockPos pos) {

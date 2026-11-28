@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant;
 
-import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
 import com.mastermarisa.maid_restaurant.config.CommonConfig;
 import com.mastermarisa.maid_restaurant.init.*;
 import com.mojang.logging.LogUtils;
@@ -32,7 +31,5 @@ public class MaidRestaurant {
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModTriggers.init();
         CommonConfig.register(ModLoadingContext.get());
-
-        KaleidoscopeCookeryCompat.registerCapabilities();
     }
 }

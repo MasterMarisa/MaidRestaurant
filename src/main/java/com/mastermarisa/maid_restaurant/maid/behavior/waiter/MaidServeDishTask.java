@@ -135,9 +135,9 @@ public class MaidServeDishTask extends MaidCheckRateTask {
             return;
         }
 
-        if (target.type() == 0) {
+        if (target.type() == ServingRequest.Kind.STORAGE) {
             insertIntoStorage(level, pos, request, toInsert);
-        } else if (target.type() == 1) {
+        } else {
             placeBlockAt(level, maid, pos, request, toInsert);
         }
 
@@ -187,11 +187,10 @@ public class MaidServeDishTask extends MaidCheckRateTask {
                 });
     }
 
-    private boolean isValidTarget(ServerLevel level, BlockPos pos, int type, ItemStack dish) {
+    private boolean isValidTarget(ServerLevel level, BlockPos pos, ServingRequest.Kind type, ItemStack dish) {
         return switch (type) {
-            case 0 -> StorageRegistry.tryGetAt(level, pos) != null;
-            case 1 -> level.getBlockState(pos).canBeReplaced() && dish.getItem() instanceof BlockItem;
-            default -> true;
+            case STORAGE -> StorageRegistry.tryGetAt(level, pos) != null;
+            case PLACE_BLOCK -> level.getBlockState(pos).canBeReplaced() && dish.getItem() instanceof BlockItem;
         };
     }
 

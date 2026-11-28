@@ -11,10 +11,6 @@ import java.util.Map;
 public abstract class MaidTickRateTask extends Behavior<EntityMaid> {
     protected int ticksRemain;
 
-    public MaidTickRateTask(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, int duration){
-        super(entryCondition, duration);
-    }
-
     public MaidTickRateTask(Map<MemoryModuleType<?>, MemoryStatus> entryCondition){
         super(entryCondition);
     }
@@ -29,6 +25,4 @@ public abstract class MaidTickRateTask extends Behavior<EntityMaid> {
     }
 
     protected abstract int getInterval(ServerLevel level, EntityMaid maid);
-
-    public void setTicksRemain(int ticksRemain) { this.ticksRemain = ticksRemain; }
 }

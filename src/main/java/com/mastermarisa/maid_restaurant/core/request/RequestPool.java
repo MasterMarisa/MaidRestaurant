@@ -22,10 +22,6 @@ public class RequestPool<T extends INBTSerializable<CompoundTag>> {
         this.deserializer = deserializer;
     }
 
-    public void enqueue(T request) {
-        entries.add(new Entry(request, UUID.randomUUID()));
-    }
-
     public void enqueue(T request, UUID id) {
         entries.add(new Entry(request, id));
     }

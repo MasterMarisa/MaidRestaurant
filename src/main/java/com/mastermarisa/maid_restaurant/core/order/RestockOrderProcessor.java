@@ -153,7 +153,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         ItemStack sample = items[0].copyWithCount(1);
         for (Container container : containers) {
             if (container.storage().insert(level, container.pos(), sample, true).isEmpty()) {
-                targets.add(new ServingRequest.Target(container.pos(), 0));
+                targets.add(new ServingRequest.Target(container.pos(), ServingRequest.Kind.STORAGE));
                 if (targets.size() >= MAX_TARGETS) {
                     break;
                 }

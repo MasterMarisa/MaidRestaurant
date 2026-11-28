@@ -116,10 +116,6 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
         return this.cachedIngredient;
     }
 
-    public IngredientStack getOutputAsStack() {
-        return new IngredientStack(ingredient, count);
-    }
-
     public boolean isEmpty() { return ingredient.isEmpty(); }
 
     public boolean isLeaf() {

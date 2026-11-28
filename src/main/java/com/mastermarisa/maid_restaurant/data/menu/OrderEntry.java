@@ -21,10 +21,6 @@ public class OrderEntry implements INBTSerializable<CompoundTag> {
         this.count = count;
     }
 
-    public void setEntry(MenuEntry entry) {
-        this.entry = entry;
-    }
-
     public int getCount() {
         return this.count;
     }

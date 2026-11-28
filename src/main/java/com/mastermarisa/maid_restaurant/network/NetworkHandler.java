@@ -26,8 +26,6 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, BindMenuMessage.class, BindMenuMessage::encode, BindMenuMessage::decode, BindMenuMessage::handle);
         CHANNEL.registerMessage(packetId++, SendPortableOrdersMessage.class, SendPortableOrdersMessage::encode, SendPortableOrdersMessage::decode, SendPortableOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, SendBellOrdersMessage.class, SendBellOrdersMessage::encode, SendBellOrdersMessage::decode, SendBellOrdersMessage::handle);
-        CHANNEL.registerMessage(packetId++, SendExclusiveOrdersMessage.class, SendExclusiveOrdersMessage::encode, SendExclusiveOrdersMessage::decode, SendExclusiveOrdersMessage::handle);
-        CHANNEL.registerMessage(packetId++, StartSelectTargetsMessage.class, StartSelectTargetsMessage::encode, StartSelectTargetsMessage::decode, StartSelectTargetsMessage::handle);
         CHANNEL.registerMessage(packetId++, RequestRestaurantOrdersMessage.class, RequestRestaurantOrdersMessage::encode, RequestRestaurantOrdersMessage::decode, RequestRestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, RestaurantOrdersMessage.class, RestaurantOrdersMessage::encode, RestaurantOrdersMessage::decode, RestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, CancelRestaurantOrderMessage.class, CancelRestaurantOrderMessage::encode, CancelRestaurantOrderMessage::decode, CancelRestaurantOrderMessage::handle);

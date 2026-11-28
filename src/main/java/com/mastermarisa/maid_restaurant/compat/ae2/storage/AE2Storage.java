@@ -9,7 +9,6 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 import appeng.blockentity.networking.CableBusBlockEntity;
-import appeng.core.definitions.AEItems;
 import appeng.parts.reporting.AbstractTerminalPart;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
@@ -35,9 +34,6 @@ public class AE2Storage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() { return AEItems.ITEM_CELL_256K.stack(); }
 
     @Override
     public boolean isValid(Level level, BlockPos pos) {

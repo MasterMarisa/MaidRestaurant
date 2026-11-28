@@ -11,12 +11,12 @@ import java.util.*;
 public class CombinedZoneWrapper extends AbstractZone {
     private final List<AbstractZone> zones;
 
-    public CombinedZoneWrapper(List<AbstractZone> zones) {
-        this.zones = new ArrayList<>(zones);
+    public CombinedZoneWrapper() {
+        this.zones = new ArrayList<>();
     }
 
-    public CombinedZoneWrapper(AbstractZone... zones) {
-        this.zones = new ArrayList<>(Arrays.asList(zones));
+    public CombinedZoneWrapper(List<AbstractZone> zones) {
+        this.zones = new ArrayList<>(zones);
     }
 
     @Override

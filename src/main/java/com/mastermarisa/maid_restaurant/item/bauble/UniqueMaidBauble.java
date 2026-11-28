@@ -12,10 +12,13 @@ public interface UniqueMaidBauble extends IMaidBauble {
     default void onPutOn(EntityMaid maid, ItemStack baubleItem) {
         BaubleItemHandler maidBauble = maid.getMaidBauble();
         for (int i = 0; i < maidBauble.getSlots(); i++) {
-            if (maidBauble.getBaubleInSlot(i) instanceof ChefLicenseBauble
+            if (maidBauble.getBaubleInSlot(i) instanceof UniqueMaidBauble
                     && maidBauble.getStackInSlot(i) != baubleItem) {
                 Level level = maid.level();
                 ItemStack toDrop = maidBauble.extractItem(i, 1, false);
+                if (toDrop.isEmpty()) {
+                    continue;
+                }
                 ItemEntity entity = new ItemEntity(level, maid.getX(), maid.getY(), maid.getZ(), toDrop);
                 entity.setDefaultPickUpDelay();
                 level.addFreshEntity(entity);

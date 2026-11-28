@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.client.gui.screen.PortableMenuScreen;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
@@ -58,8 +57,7 @@ public class PortableMenuItem extends Item {
             }
         }
         if (!removed) {
-            int type = StorageRegistry.tryGetAt(level, pos) != null ? 0 : 1;
-            targets.add(new ServingRequest.Target(pos, type));
+            targets.add(new ServingRequest.Target(pos, ServingRequest.Target.kindAt(level, pos)));
         }
 
         setTargets(stack, targets);

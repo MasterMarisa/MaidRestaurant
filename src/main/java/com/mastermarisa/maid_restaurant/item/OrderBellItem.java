@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
 import net.minecraft.core.BlockPos;
@@ -62,8 +61,7 @@ public class OrderBellItem extends BlockItem {
             }
         }
         if (!removed) {
-            int type = StorageRegistry.tryGetAt(level, pos) != null ? 0 : 1;
-            targets.add(new ServingRequest.Target(pos, type));
+            targets.add(new ServingRequest.Target(pos, ServingRequest.Target.kindAt(level, pos)));
         }
         setTargets(stack, targets);
 

@@ -28,11 +28,6 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         return pools.get(restaurant);
     }
 
-    public void enqueue(RestaurantKey restaurant, T request) {
-        pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request);
-        setDirty();
-    }
-
     public void enqueue(RestaurantKey restaurant, T request, UUID id) {
         pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request, id);
         setDirty();

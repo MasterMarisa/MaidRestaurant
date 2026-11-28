@@ -24,7 +24,6 @@ public class ItemModelGenerator extends ItemModelProvider {
         basicItem(ModItems.UNBOUND_MENU.get());
         basicItem(ModItems.PORTABLE_MENU.get());
         basicItem(ModItems.BELL_MENU.get());
-        basicItem(ModItems.EXCLUSIVE_MENU.get());
         basicItem(ModItems.RESTAURANT_MANUAL.get());
         basicItem(ModItems.RESTOCK_ORDER.get());
 
