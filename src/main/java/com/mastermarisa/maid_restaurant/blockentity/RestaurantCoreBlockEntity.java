@@ -14,9 +14,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class RestaurantCoreBlockEntity extends BaseBlockEntity {
     private static final String TAG_INVENTORY = "inventory";
     private static final String TAG_RESTAURANT = "restaurant";
+    private static final String TAG_OWNER = "owner";
     public static final int SLOT_COUNT = 12;
     private static final int PROCESS_INTERVAL = 20;
     private static final int CYCLE = PROCESS_INTERVAL * SLOT_COUNT;
@@ -35,6 +38,8 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
 
     @Nullable
     private RestaurantKey restaurant;
+    @Nullable
+    private UUID owner;
     private final int phase;
 
     public RestaurantCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -77,8 +82,14 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         return this.restaurant;
     }
 
-    public void setRestaurant(@Nullable RestaurantKey restaurant) {
+    @Nullable
+    public UUID getOwner() {
+        return this.owner;
+    }
+
+    public void setRestaurant(@Nullable RestaurantKey restaurant, @Nullable UUID owner) {
         this.restaurant = restaurant;
+        this.owner = owner;
         this.refresh();
     }
 
@@ -87,6 +98,9 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         CompoundTag tag = new CompoundTag();
         if (this.restaurant != null) {
             tag.put(TAG_RESTAURANT, this.restaurant.toTag());
+            if (this.owner != null) {
+                tag.putUUID(TAG_OWNER, this.owner);
+            }
         }
         return tag;
     }
@@ -109,6 +123,9 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         tag.put(TAG_INVENTORY, this.inventory.serializeNBT());
         if (this.restaurant != null) {
             tag.put(TAG_RESTAURANT, this.restaurant.toTag());
+            if (this.owner != null) {
+                tag.putUUID(TAG_OWNER, this.owner);
+            }
         }
     }
 
@@ -121,6 +138,7 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         if (tag.contains(TAG_RESTAURANT)) {
             RestaurantKey restaurant = RestaurantKey.fromTag(tag.getCompound(TAG_RESTAURANT));
             this.restaurant = restaurant.isEmpty() ? null : restaurant;
+            this.owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         }
     }
 }

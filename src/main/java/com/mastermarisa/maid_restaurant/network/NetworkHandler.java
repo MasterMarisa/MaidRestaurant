@@ -14,12 +14,12 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.2.0";
+    private static final String PROTOCOL_VERSION = "1.4.0";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(MaidRestaurant.modLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
     public static void init() {
-        CHANNEL.registerMessage(packetId++, UpdateRestaurantIdMessage.class, UpdateRestaurantIdMessage::encode, UpdateRestaurantIdMessage::decode, UpdateRestaurantIdMessage::handle);
+        CHANNEL.registerMessage(packetId++, BindRestaurantMessage.class, BindRestaurantMessage::encode, BindRestaurantMessage::decode, BindRestaurantMessage::handle);
         CHANNEL.registerMessage(packetId++, SaveRecipeTreeMessage.class, SaveRecipeTreeMessage::encode, SaveRecipeTreeMessage::decode, SaveRecipeTreeMessage::handle);
         CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Remove.class, UpdateUnboundMenuMessage.Remove::encode, UpdateUnboundMenuMessage.Remove::decode, UpdateUnboundMenuMessage.Remove::handle);
         CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Update.class, UpdateUnboundMenuMessage.Update::encode, UpdateUnboundMenuMessage.Update::decode, UpdateUnboundMenuMessage.Update::handle);
@@ -28,9 +28,10 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, RequestRestaurantOrdersMessage.class, RequestRestaurantOrdersMessage::encode, RequestRestaurantOrdersMessage::decode, RequestRestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, RestaurantOrdersMessage.class, RestaurantOrdersMessage::encode, RestaurantOrdersMessage::decode, RestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, CancelRestaurantOrderMessage.class, CancelRestaurantOrderMessage::encode, CancelRestaurantOrderMessage::decode, CancelRestaurantOrderMessage::handle);
-        CHANNEL.registerMessage(packetId++, SetCoreRestaurantMessage.class, SetCoreRestaurantMessage::encode, SetCoreRestaurantMessage::decode, SetCoreRestaurantMessage::handle);
         CHANNEL.registerMessage(packetId++, SetRestockOrderCountMessage.class, SetRestockOrderCountMessage::encode, SetRestockOrderCountMessage::decode, SetRestockOrderCountMessage::handle);
         CHANNEL.registerMessage(packetId++, RecipeCacheMessage.class, RecipeCacheMessage::encode, RecipeCacheMessage::decode, RecipeCacheMessage::handle);
+        CHANNEL.registerMessage(packetId++, RestaurantActionMessage.class, RestaurantActionMessage::encode, RestaurantActionMessage::decode, RestaurantActionMessage::handle);
+        CHANNEL.registerMessage(packetId++, RestaurantListMessage.class, RestaurantListMessage::encode, RestaurantListMessage::decode, RestaurantListMessage::handle);
     }
 
     public static void sendToClientPlayer(Object message, Player player) {

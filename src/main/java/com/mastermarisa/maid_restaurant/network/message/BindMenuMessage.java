@@ -12,16 +12,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 
-public record BindMenuMessage(String name) {
+public record BindMenuMessage(UUID restaurant) {
     public static void encode(BindMenuMessage message, FriendlyByteBuf buf) {
-        buf.writeUtf(message.name);
+        buf.writeUUID(message.restaurant);
     }
 
     public static BindMenuMessage decode(FriendlyByteBuf buf) {
-        String name = buf.readUtf();
-        return new BindMenuMessage(name);
+        return new BindMenuMessage(buf.readUUID());
     }
 
     public static void handle(BindMenuMessage message, Supplier<NetworkEvent.Context> context) {
@@ -30,20 +30,20 @@ public record BindMenuMessage(String name) {
             if (player == null || !player.getMainHandItem().is(ModItems.UNBOUND_MENU.get())) {
                 return;
             }
-            if (message.name.trim().isEmpty()) {
+            RestaurantRegistry registry = RestaurantRegistry.of(player);
+            if (!registry.isOwner(message.restaurant, player.getUUID())) {
+                player.displayClientMessage(RestaurantRegistry.failMessage(RestaurantRegistry.Fail.NOT_OWNER), true);
                 return;
             }
-            RestaurantRegistry.Result result = RestaurantRegistry.of(player)
-                    .findOrCreate(player.getUUID(), message.name);
-            if (!result.isSuccess()) {
-                player.displayClientMessage(RestaurantRegistry.failMessage(result.fail()), true);
+            RestaurantRegistry.Entry entry = registry.find(message.restaurant);
+            if (entry == null) {
                 return;
             }
             ItemStack itemInHand = player.getMainHandItem();
             player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.PORTABLE_MENU.get().getDefaultInstance());
             Map<Integer, MenuEntry> map = UnboundMenuItem.getEntries(itemInHand);
             UnboundMenuItem.setEntries(player.getMainHandItem(), map);
-            RestaurantKey.set(player.getMainHandItem(), result.entry().asKey(),
+            RestaurantKey.set(player.getMainHandItem(), entry.asKey(),
                     player.getUUID(), player.getName().getString());
         });
         context.get().setPacketHandled(true);

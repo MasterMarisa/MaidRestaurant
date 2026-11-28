@@ -34,7 +34,7 @@ public class RestaurantCoreContainer extends AbstractContainerMenu {
                 ? this.blockEntity.getInventory() : new ItemStackHandler(RestaurantCoreBlockEntity.SLOT_COUNT);
         for (int i = 0; i < RestaurantCoreBlockEntity.SLOT_COUNT; i++) {
             this.addSlot(new SlotItemHandler(inventory, i,
-                    70 + (i % 4) * 20, 30 + (i / 4) * 20) {
+                    70 + (i % 4) * 21, 38 + (i / 4) * 21) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return stack.getItem() instanceof SpecialOrderItem;
@@ -44,9 +44,9 @@ public class RestaurantCoreContainer extends AbstractContainerMenu {
 
         for (int si = 0; si < 3; ++si)
             for (int sj = 0; sj < 9; ++sj)
-                this.addSlot(new Slot(playerInv, sj + (si + 1) * 9, 29 + sj * 18, 108 + si * 18));
+                this.addSlot(new Slot(playerInv, sj + (si + 1) * 9, 22 + sj * 20, 112 + si * 20));
         for (int si = 0; si < 9; ++si)
-            this.addSlot(new Slot(playerInv, si, 29 + si * 18, 166));
+            this.addSlot(new Slot(playerInv, si, 22 + si * 20, 174));
     }
 
     public RestaurantCoreContainer(int id, Inventory playerInv, FriendlyByteBuf extraData) {

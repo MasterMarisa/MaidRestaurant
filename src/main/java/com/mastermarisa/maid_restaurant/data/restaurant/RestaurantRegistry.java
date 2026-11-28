@@ -72,16 +72,21 @@ public final class RestaurantRegistry extends SavedData {
         return get(player.server);
     }
 
-    public static Component failMessage(Fail fail) {
-        MutableComponent message = switch (fail) {
-            case EMPTY -> Component.translatable("message.maid_restaurant.restaurant.empty");
-            case TOO_LONG -> Component.translatable("message.maid_restaurant.restaurant.too_long");
-            case DUPLICATE -> Component.translatable("message.maid_restaurant.restaurant.duplicate");
-            case LIMIT -> Component.translatable("message.maid_restaurant.restaurant.limit");
-            case NOT_OWNER -> Component.translatable("message.maid_restaurant.restaurant.not_owner");
-            case NOT_FOUND -> Component.translatable("message.maid_restaurant.restaurant.not_found");
-            case NONE -> Component.empty();
+    public static String failKey(Fail fail) {
+        return switch (fail) {
+            case EMPTY -> "message.maid_restaurant.restaurant.empty";
+            case TOO_LONG -> "message.maid_restaurant.restaurant.too_long";
+            case DUPLICATE -> "message.maid_restaurant.restaurant.duplicate";
+            case LIMIT -> "message.maid_restaurant.restaurant.limit";
+            case NOT_OWNER -> "message.maid_restaurant.restaurant.not_owner";
+            case NOT_FOUND -> "message.maid_restaurant.restaurant.not_found";
+            case NONE -> "";
         };
+    }
+
+    public static Component failMessage(Fail fail) {
+        String key = failKey(fail);
+        MutableComponent message = key.isEmpty() ? Component.empty() : Component.translatable(key);
         return message.withStyle(ChatFormatting.RED);
     }
 
