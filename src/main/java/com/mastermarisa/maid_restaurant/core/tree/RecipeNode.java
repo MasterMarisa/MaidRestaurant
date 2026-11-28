@@ -2,15 +2,18 @@ package com.mastermarisa.maid_restaurant.core.tree;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.world.IRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
+import com.mastermarisa.maid_restaurant.uitls.InvUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.common.util.INBTSerializable;
@@ -37,6 +40,10 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
     private IngredientStack cachedIngredient;
     @Nullable
     private Recipe<?> cachedRecipe;
+
+    private Progress progress = Progress.PENDING;
+    @Nullable
+    private Resolution resolution;
 
     public RecipeNode() {
         this.ingredient = Ingredient.EMPTY;
@@ -85,6 +92,23 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
 
     public List<RecipeNode> getChildren() {
         return children;
+    }
+
+    public Progress getProgress() {
+        return progress;
+    }
+
+    public void setProgress(Progress progress) {
+        this.progress = progress;
+    }
+
+    @Nullable
+    public Resolution getResolution() {
+        return resolution;
+    }
+
+    public void setResolution(@Nullable Resolution resolution) {
+        this.resolution = resolution;
     }
 
     @Nullable
@@ -140,6 +164,21 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
         child.parent = this;
     }
 
+    @Nullable
+    public RecipeNode findNode(Progress target) {
+        if (this.progress == target) {
+            return this;
+        }
+
+        for (RecipeNode child : children) {
+            RecipeNode found = child.findNode(target);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     /**
      * 设置节点需求的输出物品数,并据此推导更新子树的配方倍率
      * @param recipes 配方查询端口
@@ -168,6 +207,29 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
         }
     }
 
+    public int required(WorldContext world, int parentCount, List<ItemStack> inPlace) {
+        int required;
+        if (this.parent == null) {
+            required = Math.max(0, getCount() - world.items().held(getIngredient()));
+        } else if (parentCount <= 0) {
+            return 0;
+        } else {
+            Recipe<?> recipe = this.parent.getRecipe(world.recipes());
+            ICookCapability capability = this.parent.getCapability();
+            IngredientStack stack = getCachedIngredient();
+            if (recipe == null || capability == null || stack == null) {
+                return 0;
+            }
+            int needed = capability.getIngredientCount(recipe, parentCount, stack, world.recipes().registries());
+            required = Math.max(0, needed - world.items().held(getIngredient()));
+        }
+
+        if (required > 0 && !inPlace.isEmpty()) {
+            required -= InvUtil.count(inPlace, getIngredient());
+        }
+        return Math.max(0, required);
+    }
+
     /**
      * 根据上层节点的状态计算该节点缺少的材料数量,注意其中已计入 {@link WorldContext} 报告的已就绪物品数
      * @param world 只读世界上下文(物品就绪量 + 配方查询)
@@ -181,9 +243,9 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
             tmp = tmp.parent;
         }
 
-        int required = calculateCountByParent(world, nodes.get(nodes.size() - 1), 0);
+        int required = nodes.get(nodes.size() - 1).required(world, 0, List.of());
         for (int i = nodes.size() - 2; i >= 0 && required > 0; i--) {
-            required = calculateCountByParent(world, nodes.get(i), required);
+            required = nodes.get(i).required(world, required, List.of());
         }
 
         return required;
@@ -191,33 +253,6 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
 
     public boolean isFinished(WorldContext world) {
         return calculateCount(world) <= 0;
-    }
-
-    public static int calculateCountByParent(WorldContext world, RecipeNode node, int parentCount) {
-        if (node.getParent() == null) {
-            int count = world.items().held(node.getIngredient());
-            return Math.max(0, node.getCount() - count);
-        }
-
-        if (parentCount <= 0) {
-            return 0;
-        }
-
-        RecipeNode parent = node.getParent();
-        Recipe<?> recipe = parent.getRecipe(world.recipes());
-        if (recipe == null) {
-            return 0;
-        }
-
-        ICookCapability capability = parent.getCapability();
-        IngredientStack stack = node.getCachedIngredient();
-        if (capability == null || stack == null) {
-            return 0;
-        }
-
-        int required = capability.getIngredientCount(recipe, parentCount, stack, world.recipes().registries());
-        int count = world.items().held(node.getIngredient());
-        return Math.max(0, required - count);
     }
 
     @Override

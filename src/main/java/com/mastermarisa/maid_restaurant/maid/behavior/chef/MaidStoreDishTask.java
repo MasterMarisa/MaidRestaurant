@@ -5,7 +5,7 @@ import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
@@ -44,7 +44,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
         return request != null && holdsDish(maid, request.root);
     }
 
-    private static boolean holdsDish(EntityMaid maid, ExecutionNode node) {
+    private static boolean holdsDish(EntityMaid maid, RecipeNode node) {
         return InvUtil.contains(maid.getAvailableInv(false), node.getIngredient(), node.getCount());
     }
 
@@ -53,7 +53,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
         CookingRequest request = ChefScheduler.getOrClaimRequest(level, maid);
         if (request == null || !holdsDish(maid, request.root)) return;
 
-        ExecutionNode node = request.root;
+        RecipeNode node = request.root;
         IItemHandler maidInv = maid.getAvailableInv(false);
         List<ItemStack> results = InvUtil.extractFull(maidInv, node.getCount(),
                 node.getIngredient(), true);
@@ -91,7 +91,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
     private void storeDish(ServerLevel level, EntityMaid maid, BlockPos pos, CookingRequest request) {
         maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
 
-        ExecutionNode node = request.root;
+        RecipeNode node = request.root;
         IItemHandler maidInv = maid.getAvailableInv(false);
         List<ItemStack> results = InvUtil.extractPartial(maidInv, node.getCount(),
                 node.getIngredient(), true);

@@ -5,8 +5,8 @@ import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
@@ -32,7 +32,7 @@ import java.util.WeakHashMap;
 public class MaidGatherMaterialTask extends MaidMoveToTask {
     public static final String UID = "GatherMaterial";
 
-    private final Map<EntityMaid, ExecutionNode> pendingNode = new WeakHashMap<>();
+    private final Map<EntityMaid, RecipeNode> pendingNode = new WeakHashMap<>();
 
     public MaidGatherMaterialTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
         super(maxInterval, movementSpeed, closeEnoughDist);
@@ -62,7 +62,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
 
     @Override
     protected void start(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.get(maid);
+        RecipeNode node = pendingNode.get(maid);
         if (node == null) return;
 
         Ingredient ingredient = node.getIngredient();
@@ -93,7 +93,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.remove(maid);
+        RecipeNode node = pendingNode.remove(maid);
         BlockPos target = getTargetPos(maid);
 
         if (node != null && target != null && isCloseEnough(maid, target)
@@ -104,12 +104,12 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
         super.stop(level, maid, gameTime);
     }
 
-    private void take(ServerLevel level, EntityMaid maid, BlockPos pos, ExecutionNode node) {
+    private void take(ServerLevel level, EntityMaid maid, BlockPos pos, RecipeNode node) {
         maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
         try {
             IItemHandler maidInv = maid.getAvailableInv(false);
             WorldContext world = new WorldContext(MaidWorldView.of(maidInv), LevelRecipeLookup.of(level));
-            int count = node.calculateRequiredCount(world);
+            int count = node.calculateCount(world);
             if (count > 0) {
                 List<ItemStack> existed = ChefScheduler.getExistedInputs(level, maid, node.getParent());
                 count -= InvUtil.count(existed, node.getIngredient());
@@ -132,7 +132,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
         }
     }
 
-    private void complainMissing(EntityMaid maid, ExecutionNode node, Ingredient ingredient) {
+    private void complainMissing(EntityMaid maid, RecipeNode node, Ingredient ingredient) {
         if (!node.isLeaf()) return;
 
         ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(

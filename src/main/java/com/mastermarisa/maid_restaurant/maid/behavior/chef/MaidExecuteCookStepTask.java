@@ -4,8 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.ImmutableMap;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.capability.CookResult;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
@@ -35,7 +35,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
-        ExecutionNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
+        RecipeNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
         if (node == null) return false;
 
         BlockPos pos = MemoryUtil.getTargetPos(maid);
@@ -76,13 +76,13 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
 
         if (!shouldTick(level, maid, gameTime)) return;
 
-        ExecutionNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
+        RecipeNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
         if (node == null) return;
 
         ICookCapability capability = node.getCapability();
         if (capability == null) return;
 
-        CookResult result = capability.cookTick(level, maid, pos, node.getRecipeNode());
+        CookResult result = capability.cookTick(level, maid, pos, node);
         CheckRateHelper.setRemainingTicks(maid.getUUID(), MaidApproachWorkBlockTask.UID, 5);
 
         switch (result) {
@@ -107,7 +107,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         }
         MemoryUtil.removeTarget(maid);
 
-        ExecutionNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
+        RecipeNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
         if (node != null) {
             node.setProgress(Progress.PENDING);
         }
@@ -118,7 +118,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
 
     @Override
     protected int getInterval(ServerLevel level, EntityMaid maid) {
-        ExecutionNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
+        RecipeNode node = ChefScheduler.findNode(level, maid, Progress.EXECUTING);
         if (node == null) return DEFAULT_INTERVAL;
         ICookCapability capability = node.getCapability();
         return capability != null ? capability.getTickInterval() : DEFAULT_INTERVAL;

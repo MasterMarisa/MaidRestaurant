@@ -8,8 +8,8 @@ import com.mastermarisa.maid_restaurant.core.plan.*;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.task_data.ChefInformation;
@@ -160,7 +160,7 @@ public class ChefScheduler {
             return null;
         }
 
-        ExecutionNode root = request.root;
+        RecipeNode root = request.root;
         WorldContext world = WorldContext.of(maid, level);
         PlanInput input = new PlanInput(0, world, List.of(), getExistedInputs(level, maid, root),
                 MaidSupplySource.of(level, maid));
@@ -175,7 +175,7 @@ public class ChefScheduler {
      * @return 第一个匹配的节点
      */
     @Nullable
-    public static ExecutionNode findNode(ServerLevel level, EntityMaid maid, Progress progress) {
+    public static RecipeNode findNode(ServerLevel level, EntityMaid maid, Progress progress) {
         CookingRequest request = getOrClaimRequest(level, maid);
         if (request == null) {
             return null;
@@ -188,7 +188,7 @@ public class ChefScheduler {
      * @param required 本节点已算好的缺口
      */
     @Nullable
-    private static PlanAction search(ServerLevel level, EntityMaid maid, ExecutionNode node,
+    private static PlanAction search(ServerLevel level, EntityMaid maid, RecipeNode node,
                                      WorldContext world, PlanInput input, int required) {
         Resolution plan = NodePlanner.resolve(node, input, required);
         node.setResolution(plan);
@@ -198,13 +198,16 @@ public class ChefScheduler {
                 return new PlanAction(node, plan);
             }
 
-            List<ExecutionNode> children = node.getChildren();
+            List<RecipeNode> children = node.getChildren();
             List<Need> needs = craft.children();
             for (int i = 0; i < children.size(); i++) {
-                ExecutionNode child = children.get(i);
+                int childNeed = needs.get(i).amount();
+                if (childNeed <= 0) continue;
+
+                RecipeNode child = children.get(i);
                 PlanInput childInput = new PlanInput(craft.need().amount(), world,
                         input.childrenInPlace(), getExistedInputs(level, maid, child), input.supply());
-                PlanAction action = search(level, maid, child, world, childInput, needs.get(i).amount());
+                PlanAction action = search(level, maid, child, world, childInput, childNeed);
                 if (action != null) {
                     return action;
                 }
@@ -222,7 +225,7 @@ public class ChefScheduler {
         return new PlanAction(node, plan);
     }
 
-    public static List<ItemStack> getExistedInputs(ServerLevel level, EntityMaid maid, @Nullable ExecutionNode node) {
+    public static List<ItemStack> getExistedInputs(ServerLevel level, EntityMaid maid, @Nullable RecipeNode node) {
         if (node == null || node.isLeaf()) {
             return List.of();
         }
@@ -243,7 +246,7 @@ public class ChefScheduler {
         }
 
         if (capability.isValidWorkBlock(level, cache.getPos())) {
-            return capability.getExistedInputs(level, cache.getPos(), node.getRecipeNode());
+            return capability.getExistedInputs(level, cache.getPos(), node);
         }
         return List.of();
     }

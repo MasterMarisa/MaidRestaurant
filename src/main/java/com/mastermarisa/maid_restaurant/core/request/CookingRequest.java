@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -18,7 +17,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
     public UUID id;
     @Nullable
     public UUID source;
-    public ExecutionNode root;
+    public RecipeNode root;
     @Nullable
     public ServingRequest boundRequest;
 
@@ -28,7 +27,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
 
     public CookingRequest(RecipeNode recipeRoot) {
         this.id = UUID.randomUUID();
-        this.root = ExecutionNode.fromRecipeTree(recipeRoot);
+        this.root = recipeRoot;
     }
 
     public ServingRequest bindRequest(Ingredient dish, int count) {
@@ -44,7 +43,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
         if (this.source != null) {
             tag.putUUID(TAG_SOURCE, this.source);
         }
-        tag.put(TAG_ROOT, this.root.getRecipeNode().serializeNBT());
+        tag.put(TAG_ROOT, this.root.serializeNBT());
         if (this.boundRequest != null) {
             tag.put(TAG_BOUND_REQUEST, this.boundRequest.serializeNBT());
         }
@@ -60,8 +59,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
             this.source = tag.getUUID(TAG_SOURCE);
         }
         if (tag.contains(TAG_ROOT)) {
-            RecipeNode recipeRoot = RecipeNode.fromNBT(tag.getCompound(TAG_ROOT));
-            this.root = ExecutionNode.fromRecipeTree(recipeRoot);
+            this.root = RecipeNode.fromNBT(tag.getCompound(TAG_ROOT));
         }
         if (tag.contains(TAG_BOUND_REQUEST)) {
             this.boundRequest = ServingRequest.fromNBT(tag.getCompound(TAG_BOUND_REQUEST));

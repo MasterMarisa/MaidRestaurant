@@ -4,8 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
@@ -25,7 +25,7 @@ import java.util.WeakHashMap;
 public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     public static final String UID = "ApproachWorkBlock";
 
-    private final Map<EntityMaid, ExecutionNode> pendingNode = new WeakHashMap<>();
+    private final Map<EntityMaid, RecipeNode> pendingNode = new WeakHashMap<>();
 
     public MaidApproachWorkBlockTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
         super(maxInterval, movementSpeed, closeEnoughDist);
@@ -59,7 +59,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
 
     @Override
     protected void start(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.get(maid);
+        RecipeNode node = pendingNode.get(maid);
         if (node == null) return;
 
         ICookCapability capability = node.getCapability();
@@ -95,7 +95,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.remove(maid);
+        RecipeNode node = pendingNode.remove(maid);
         BlockPos target = getTargetPos(maid);
         if (node != null && target != null && isCloseEnough(maid, target)) {
             onReached(level, maid, target, node);
@@ -104,7 +104,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         super.stop(level, maid, gameTime);
     }
 
-    private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, ExecutionNode node) {
+    private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, RecipeNode node) {
         if (BlockUsageUtil.isUsed(pos)) return;
 
         ICookCapability capability = node.getCapability();
@@ -119,7 +119,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     }
 
     @Nullable
-    private BlockPos getCachedPos(ServerLevel level, EntityMaid maid, ExecutionNode node) {
+    private BlockPos getCachedPos(ServerLevel level, EntityMaid maid, RecipeNode node) {
         WorkBlockCache cache = maid.getData(ModTaskDataKeys.WORK_BLOCK_CACHE);
         ICookCapability capability = node.getCapability();
         if (cache == null || capability == null) return null;
