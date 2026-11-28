@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskChef;
 import com.mastermarisa.maid_restaurant.uitls.ChefScheduler;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +49,7 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurant.equals(ChefLicenseItem.getRestaurantKey(itemStack));
+        return restaurant.equals(RestaurantKey.get(itemStack));
     }
 
     @Override

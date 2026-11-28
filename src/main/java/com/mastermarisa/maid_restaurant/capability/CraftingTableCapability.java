@@ -4,7 +4,6 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
-import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.uitls.InvUtil;
 import net.minecraft.core.BlockPos;
@@ -89,7 +88,7 @@ public class CraftingTableCapability implements ICookCapability {
             return CookResult.INTERRUPTED;
         }
 
-        return node.calculateCount(new WorldContext(MaidWorldView.of(maid), LevelRecipeLookup.of(level))) <= 0 ? CookResult.DONE :CookResult.PROGRESS;
+        return node.isFinished(WorldContext.of(maid, level)) ? CookResult.DONE : CookResult.PROGRESS;
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +28,7 @@ public record RequestRestaurantOrdersMessage() {
             if (!itemStack.is(ModItems.RESTAURANT_MANUAL.get())) {
                 return;
             }
-            RestaurantKey restaurant = RestaurantManualItem.getRestaurantKey(itemStack);
+            RestaurantKey restaurant = RestaurantKey.get(itemStack);
             if (restaurant.isEmpty()) {
                 return;
             }

@@ -9,7 +9,6 @@ import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -76,7 +75,6 @@ public class BellMenuItem extends Item {
             return InteractionResult.FAIL;
         }
 
-
         CompoundTag tag = itemStack.getOrCreateTag();
         if (!tag.contains(TAG_ORDER_ENTRIES)) {
             return InteractionResult.PASS;
@@ -104,21 +102,13 @@ public class BellMenuItem extends Item {
                         request.boundRequest.targets = new ArrayList<>(targets);
                     }
                 }
-                CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);
+                CookingRequestBus.getInstance((ServerLevel) level).enqueue(RestaurantKey.get(itemStack), request);
             }
             tag.remove(TAG_ORDER_ENTRIES);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success").withStyle(ChatFormatting.GREEN);
             player.connection.send(new ClientboundSetActionBarTextPacket(component));
         }
         return InteractionResult.SUCCESS;
-    }
-
-    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
-        return RestaurantKey.get(itemStack);
-    }
-
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
-        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     public static List<OrderEntry> getOrderEntries(ItemStack itemStack) {
@@ -162,16 +152,6 @@ public class BellMenuItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, level, tooltip, isAdvanced);
-        RestaurantKey restaurant = getRestaurantKey(stack);
-        if (!restaurant.isEmpty()) {
-            String text = restaurant.name();
-            String ownerName = RestaurantKey.getOwnerName(stack);
-            if (!ownerName.isEmpty() && level != null && level.isClientSide()
-                    && !ClientUtil.isLocalPlayer(restaurant.owner())) {
-                text = "%s（%s）".formatted(text, ownerName);
-            }
-            Component component = Component.literal(text).withStyle(ChatFormatting.GRAY);
-            tooltip.add(component);
-        }
+        RestaurantKey.appendTooltip(stack, level, tooltip);
     }
 }

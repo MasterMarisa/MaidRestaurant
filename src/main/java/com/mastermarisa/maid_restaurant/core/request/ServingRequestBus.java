@@ -4,7 +4,6 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
 import com.mastermarisa.maid_restaurant.uitls.WaiterScheduler;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +61,7 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurant.equals(WaiterLicenseItem.getRestaurantKey(itemStack));
+        return restaurant.equals(RestaurantKey.get(itemStack));
     }
 
     @Override

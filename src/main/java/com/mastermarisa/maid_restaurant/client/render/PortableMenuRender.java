@@ -3,7 +3,7 @@ package com.mastermarisa.maid_restaurant.client.render;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
+import com.mastermarisa.maid_restaurant.item.ServingTargets;
 import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -40,7 +40,7 @@ public class PortableMenuRender {
             return;
         }
 
-        List<ServingRequest.Target> targets = PortableMenuItem.getTargets(itemInHand);
+        List<ServingRequest.Target> targets = ServingTargets.get(itemInHand);
         for (ServingRequest.Target target : targets) {
             RenderUtil.renderThickAABB(
                     poseStack,

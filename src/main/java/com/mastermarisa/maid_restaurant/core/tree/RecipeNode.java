@@ -189,6 +189,10 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
         return required;
     }
 
+    public boolean isFinished(WorldContext world) {
+        return calculateCount(world) <= 0;
+    }
+
     public static int calculateCountByParent(WorldContext world, RecipeNode node, int parentCount) {
         if (node.getParent() == null) {
             int count = world.items().held(node.getIngredient());

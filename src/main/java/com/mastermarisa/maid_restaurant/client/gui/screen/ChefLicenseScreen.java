@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
-import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.UpdateRestaurantIdMessage;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -48,7 +47,7 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
         this.chefIdField.setBordered(false);
         this.chefIdField.setEditable(true);
         this.chefIdField.setCanLoseFocus(true);
-        RestaurantKey existingKey = ChefLicenseItem.getRestaurantKey(this.menu.getLicense());
+        RestaurantKey existingKey = RestaurantKey.get(this.menu.getLicense());
         if (!existingKey.isEmpty()) {
             this.chefIdField.setValue(existingKey.name());
         }

@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantOrderInfo;
-import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.CancelRestaurantOrderMessage;
 import com.mastermarisa.maid_restaurant.network.message.RequestRestaurantOrdersMessage;
@@ -62,7 +61,7 @@ public class RestaurantManualScreen extends Screen {
 
     public RestaurantManualScreen(ItemStack itemStack) {
         super(Component.empty());
-        this.restaurant = RestaurantManualItem.getRestaurantKey(itemStack);
+        this.restaurant = RestaurantKey.get(itemStack);
         this.ownerName = RestaurantKey.getOwnerName(itemStack);
         this.owner = !this.restaurant.isEmpty() && ClientUtil.isLocalPlayer(this.restaurant.owner());
         this.cooking = new ArrayList<>();

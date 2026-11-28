@@ -2,12 +2,8 @@ package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -20,12 +16,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class OrderBellItem extends BlockItem {
-    private static final String TAG_TARGETS = "targets";
-
     public OrderBellItem(Block block, Properties properties) {
         super(block, properties);
     }
@@ -50,7 +43,7 @@ public class OrderBellItem extends BlockItem {
             pos = pos.relative(direction);
         }
 
-        List<ServingRequest.Target> targets = getTargets(stack);
+        List<ServingRequest.Target> targets = ServingTargets.get(stack);
         boolean removed = false;
         for (int i = 0; i < targets.size(); i++) {
             ServingRequest.Target target = targets.get(i);
@@ -63,7 +56,7 @@ public class OrderBellItem extends BlockItem {
         if (!removed) {
             targets.add(new ServingRequest.Target(pos, ServingRequest.Target.kindAt(level, pos)));
         }
-        setTargets(stack, targets);
+        ServingTargets.set(stack, targets);
 
         return InteractionResult.SUCCESS;
     }
@@ -71,10 +64,9 @@ public class OrderBellItem extends BlockItem {
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
         if (level.getBlockEntity(pos) instanceof OrderBellBlockEntity be) {
-            List<ServingRequest.Target> targets = getTargets(stack);
-            be.setTargets(targets);
+            be.setTargets(ServingTargets.get(stack));
         }
-        stack.removeTagKey(TAG_TARGETS);
+        ServingTargets.remove(stack);
 
         return super.updateCustomBlockEntityTag(pos, level, player, stack, state);
     }
@@ -84,31 +76,6 @@ public class OrderBellItem extends BlockItem {
         if (level.isClientSide() || isSelected || level.getGameTime() % 7 != 0) {
             return;
         }
-
-        CompoundTag tag = stack.getOrCreateTag();
-        if (tag.contains(TAG_TARGETS)) {
-            tag.remove(TAG_TARGETS);
-        }
-    }
-
-    public static List<ServingRequest.Target> getTargets(ItemStack itemStack) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        List<ServingRequest.Target> targets = new ArrayList<>();
-        if (tag.contains(TAG_TARGETS)) {
-            ListTag listTag = tag.getList(TAG_TARGETS, Tag.TAG_COMPOUND);
-            for (int i = 0; i < listTag.size(); i++) {
-                targets.add(CodecUtil.deserialize(listTag.getCompound(i), ServingRequest.Target.CODEC));
-            }
-        }
-        return targets;
-    }
-
-    public static void setTargets(ItemStack itemStack, List<ServingRequest.Target> targets) {
-        CompoundTag tag = itemStack.getOrCreateTag();
-        ListTag listTag = new ListTag();
-        for (var Target : targets) {
-            listTag.add(CodecUtil.serialize(Target, ServingRequest.Target.CODEC));
-        }
-        tag.put(TAG_TARGETS, listTag);
+        ServingTargets.remove(stack);
     }
 }

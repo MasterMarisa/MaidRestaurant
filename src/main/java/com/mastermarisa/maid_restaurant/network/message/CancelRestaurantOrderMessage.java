@@ -4,7 +4,6 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -37,7 +36,7 @@ public record CancelRestaurantOrderMessage(boolean cooking, UUID id) {
             if (!itemStack.is(ModItems.RESTAURANT_MANUAL.get())) {
                 return;
             }
-            RestaurantKey restaurant = RestaurantManualItem.getRestaurantKey(itemStack);
+            RestaurantKey restaurant = RestaurantKey.get(itemStack);
             if (restaurant.isEmpty() || !restaurant.owner().equals(player.getUUID())) {
                 return;
             }

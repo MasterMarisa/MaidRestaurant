@@ -7,7 +7,6 @@ import com.mastermarisa.maid_restaurant.capability.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
-import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.uitls.InvUtil;
 import com.renyigesai.bakeries.block.blender.BlenderBlockEntity;
@@ -111,7 +110,7 @@ public class BlenderCapability implements ICookCapability {
             return CookResult.INTERRUPTED;
         }
 
-        int required = node.calculateCount(new WorldContext(MaidWorldView.of(maid), LevelRecipeLookup.of(level)));
+        int required = node.calculateCount(WorldContext.of(maid, level));
         if (required <= 0) {
             return CookResult.DONE;
         }

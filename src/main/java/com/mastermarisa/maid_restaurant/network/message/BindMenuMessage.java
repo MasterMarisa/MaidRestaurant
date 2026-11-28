@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.network.message;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,7 +31,7 @@ public record BindMenuMessage(String name) {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.PORTABLE_MENU.get().getDefaultInstance());
                 Map<Integer, MenuEntry> map = UnboundMenuItem.getEntries(itemInHand);
                 UnboundMenuItem.setEntries(player.getMainHandItem(), map);
-                PortableMenuItem.setRestaurantKey(player.getMainHandItem(),
+                RestaurantKey.set(player.getMainHandItem(),
                         new RestaurantKey(player.getUUID(), message.name), player.getName().getString());
             }
         });

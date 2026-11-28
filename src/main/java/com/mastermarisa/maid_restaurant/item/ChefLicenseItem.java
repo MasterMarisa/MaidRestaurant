@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,14 +35,6 @@ public class ChefLicenseItem extends Item implements MenuProvider {
             NetworkHooks.openScreen(serverPlayer, this, buf -> buf.writeItem(stack));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
-
-    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
-        return RestaurantKey.get(itemStack);
-    }
-
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
-        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     public static ItemStackHandler getInventory(ItemStack stack) {

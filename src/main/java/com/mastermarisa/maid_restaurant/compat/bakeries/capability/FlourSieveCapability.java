@@ -8,7 +8,6 @@ import com.mastermarisa.maid_restaurant.capability.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
-import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
@@ -96,8 +95,8 @@ public class FlourSieveCapability implements ICookCapability {
             return CookResult.INTERRUPTED;
         }
 
-        WorldContext world = new WorldContext(MaidWorldView.of(maid), LevelRecipeLookup.of(level));
-        if (node.calculateCount(world) <= 0) {
+        WorldContext world = WorldContext.of(maid, level);
+        if (node.isFinished(world)) {
             return CookResult.DONE;
         }
 
@@ -116,7 +115,7 @@ public class FlourSieveCapability implements ICookCapability {
         ItemStack sieve = maid.getMainHandItem();
         sieve.hurtAndBreak(1, maid, entity -> entity.broadcastBreakEvent(InteractionHand.MAIN_HAND));
 
-        if (node.calculateCount(world) <= 0) {
+        if (node.isFinished(world)) {
             return CookResult.DONE;
         }
 

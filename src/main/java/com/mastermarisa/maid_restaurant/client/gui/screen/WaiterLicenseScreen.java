@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
-import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.UpdateRestaurantIdMessage;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -39,7 +38,7 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
         this.chefIdField.setMaxLength(50);
         this.chefIdField.setEditable(true);
         this.chefIdField.setCanLoseFocus(true);
-        RestaurantKey existingKey = WaiterLicenseItem.getRestaurantKey(this.menu.getItemStack());
+        RestaurantKey existingKey = RestaurantKey.get(this.menu.getItemStack());
         if (!existingKey.isEmpty()) {
             this.chefIdField.setValue(existingKey.name());
         }

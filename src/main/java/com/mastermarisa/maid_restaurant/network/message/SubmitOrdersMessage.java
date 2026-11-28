@@ -10,7 +10,7 @@ import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.item.BellMenuItem;
 import com.mastermarisa.maid_restaurant.item.MenuKind;
-import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
+import com.mastermarisa.maid_restaurant.item.ServingTargets;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
@@ -78,7 +78,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
             }
 
             ServerLevel level = player.serverLevel();
-            List<ServingRequest.Target> targets = PortableMenuItem.getTargets(itemStack);
+            List<ServingRequest.Target> targets = ServingTargets.get(itemStack);
             for (OrderEntry order : accepted) {
                 RecipeNode root = order.getEntry().getRoot().copy();
                 CookingRequest request = new CookingRequest(root);
@@ -91,7 +91,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
                 }
                 CookingRequestBus.getInstance(level).enqueue(message.restaurant(), request);
             }
-            PortableMenuItem.removeTargets(itemStack);
+            ServingTargets.remove(itemStack);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success")
                     .withStyle(ChatFormatting.GREEN);
             player.connection.send(new ClientboundSetActionBarTextPacket(component));

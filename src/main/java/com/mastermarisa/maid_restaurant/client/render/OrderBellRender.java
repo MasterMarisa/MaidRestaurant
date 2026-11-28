@@ -4,7 +4,7 @@ import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.OrderBellItem;
+import com.mastermarisa.maid_restaurant.item.ServingTargets;
 import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
 import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,7 +46,7 @@ public class OrderBellRender {
             targets = be.getTargets();
             isBlock = true;
         } else {
-            targets = OrderBellItem.getTargets(itemInHand);
+            targets = ServingTargets.get(itemInHand);
         }
 
         for (ServingRequest.Target target : targets) {

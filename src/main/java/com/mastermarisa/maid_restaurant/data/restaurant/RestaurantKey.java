@@ -1,8 +1,14 @@
 package com.mastermarisa.maid_restaurant.data.restaurant;
 
+import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 public record RestaurantKey(UUID owner, String name) {
@@ -48,5 +54,19 @@ public record RestaurantKey(UUID owner, String name) {
             return;
         }
         to.getOrCreateTag().put(TAG_RESTAURANT, tag.getCompound(TAG_RESTAURANT).copy());
+    }
+
+    public static void appendTooltip(ItemStack itemStack, @Nullable Level level, List<Component> tooltip) {
+        RestaurantKey restaurant = get(itemStack);
+        if (restaurant.isEmpty()) {
+            return;
+        }
+        String text = restaurant.name();
+        String ownerName = getOwnerName(itemStack);
+        if (!ownerName.isEmpty() && level != null && level.isClientSide()
+                && !ClientUtil.isLocalPlayer(restaurant.owner())) {
+            text = "%s（%s）".formatted(text, ownerName);
+        }
+        tooltip.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
     }
 }

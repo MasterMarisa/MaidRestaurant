@@ -10,8 +10,6 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
-import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
-import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.task_data.ChefInformation;
@@ -19,7 +17,6 @@ import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
-import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
@@ -101,7 +98,7 @@ public class ChefScheduler {
         if (license.isEmpty()) {
             return null;
         }
-        RestaurantKey restaurant = ChefLicenseItem.getRestaurantKey(license);
+        RestaurantKey restaurant = RestaurantKey.get(license);
         if (restaurant.isEmpty()) {
             return null;
         }
@@ -164,7 +161,7 @@ public class ChefScheduler {
         }
 
         ExecutionNode root = request.root;
-        WorldContext world = new WorldContext(MaidWorldView.of(maid), LevelRecipeLookup.of(level));
+        WorldContext world = WorldContext.of(maid, level);
         PlanInput input = new PlanInput(0, world, List.of(), getExistedInputs(level, maid, root),
                 MaidSupplySource.of(level, maid));
         return search(level, maid, root, world, input, NodePlanner.requiredCount(root, input));

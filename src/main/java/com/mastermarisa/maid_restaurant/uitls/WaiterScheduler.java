@@ -7,7 +7,6 @@ import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
@@ -33,7 +32,7 @@ public class WaiterScheduler {
         if (license.isEmpty()) {
             return null;
         }
-        RestaurantKey restaurant = WaiterLicenseItem.getRestaurantKey(license);
+        RestaurantKey restaurant = RestaurantKey.get(license);
         if (restaurant.isEmpty()) {
             return null;
         }
