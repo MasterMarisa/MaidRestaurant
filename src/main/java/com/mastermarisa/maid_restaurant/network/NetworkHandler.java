@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.0.0";
+    private static final String PROTOCOL_VERSION = "1.1.0";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(MaidRestaurant.modLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
@@ -24,8 +24,7 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Remove.class, UpdateUnboundMenuMessage.Remove::encode, UpdateUnboundMenuMessage.Remove::decode, UpdateUnboundMenuMessage.Remove::handle);
         CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Update.class, UpdateUnboundMenuMessage.Update::encode, UpdateUnboundMenuMessage.Update::decode, UpdateUnboundMenuMessage.Update::handle);
         CHANNEL.registerMessage(packetId++, BindMenuMessage.class, BindMenuMessage::encode, BindMenuMessage::decode, BindMenuMessage::handle);
-        CHANNEL.registerMessage(packetId++, SendPortableOrdersMessage.class, SendPortableOrdersMessage::encode, SendPortableOrdersMessage::decode, SendPortableOrdersMessage::handle);
-        CHANNEL.registerMessage(packetId++, SendBellOrdersMessage.class, SendBellOrdersMessage::encode, SendBellOrdersMessage::decode, SendBellOrdersMessage::handle);
+        CHANNEL.registerMessage(packetId++, SubmitOrdersMessage.class, SubmitOrdersMessage::encode, SubmitOrdersMessage::decode, SubmitOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, RequestRestaurantOrdersMessage.class, RequestRestaurantOrdersMessage::encode, RequestRestaurantOrdersMessage::decode, RequestRestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, RestaurantOrdersMessage.class, RestaurantOrdersMessage::encode, RestaurantOrdersMessage::decode, RestaurantOrdersMessage::handle);
         CHANNEL.registerMessage(packetId++, CancelRestaurantOrderMessage.class, CancelRestaurantOrderMessage::encode, CancelRestaurantOrderMessage::decode, CancelRestaurantOrderMessage::handle);

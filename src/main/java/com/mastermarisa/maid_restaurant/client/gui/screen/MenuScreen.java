@@ -1,15 +1,14 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.menu.RecipeInfo;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.item.PortableMenuItem;
+import com.mastermarisa.maid_restaurant.item.MenuKind;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
-import com.mastermarisa.maid_restaurant.network.message.SendPortableOrdersMessage;
+import com.mastermarisa.maid_restaurant.network.message.SubmitOrdersMessage;
 import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -27,7 +26,7 @@ import java.util.*;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class PortableMenuScreen extends Screen {
+public class MenuScreen extends Screen {
     private static final Minecraft MINECRAFT;
     private static final Font FONT;
 
@@ -35,8 +34,10 @@ public class PortableMenuScreen extends Screen {
     private static final ImageData CLIPBOARD;
     private static final ImageData CROSS_MARK;
     private static final ImageData CROSS_MARK_HOVERED;
-    private static final ImageData SNED_ORDER;
-    private static final ImageData SNED_ORDER_HOVERED;
+    private static final ImageData SEND_ORDER;
+    private static final ImageData SEND_ORDER_HOVERED;
+    private static final ImageData SEND_BELL;
+    private static final ImageData SEND_BELL_HOVERED;
     private static final Color COMMON;
     private static final int MAX_ORDER_COUNT;
 
@@ -46,18 +47,29 @@ public class PortableMenuScreen extends Screen {
     private final Rectangle[] cancelBtns;
     private final Rectangle orderBtn;
 
+    private final MenuKind kind;
+    private final ImageData sendIcon;
+    private final ImageData sendIconHovered;
     private final int maxPage;
     private final RestaurantKey restaurant;
     private final Map<Integer, MenuEntry> menuEntries;
-    private final OrderEntry[] orders;
+    private final PendingOrder[] orders;
     private int currentPage;
 
-    public PortableMenuScreen(ItemStack itemStack) {
+    private record PendingOrder(int slot, OrderEntry entry) {
+    }
+
+    public MenuScreen(ItemStack itemStack, MenuKind kind) {
         super(Component.empty());
+        this.kind = kind;
+        boolean bell = kind == MenuKind.BELL;
+        this.sendIcon = bell ? SEND_BELL : SEND_ORDER;
+        this.sendIconHovered = bell ? SEND_BELL_HOVERED : SEND_ORDER_HOVERED;
         this.menuEntries = UnboundMenuItem.getEntries(itemStack);
-        this.maxPage = Mth.positiveCeilDiv(this.menuEntries.keySet().stream().max(Comparator.comparingInt(a -> a)).orElse(0) + 1, 4);
-        this.restaurant = PortableMenuItem.getRestaurantKey(itemStack);
-        this.orders = new OrderEntry[MAX_ORDER_COUNT];
+        this.maxPage = Mth.positiveCeilDiv(
+                this.menuEntries.keySet().stream().max(Comparator.comparingInt(a -> a)).orElse(0) + 1, 4);
+        this.restaurant = RestaurantKey.get(itemStack);
+        this.orders = new PendingOrder[MAX_ORDER_COUNT];
         this.menuArea = new Rectangle(132, 165);
         this.menuEntryBtns = new Rectangle[4];
         for (int i = 0; i < 4; i++) {
@@ -76,12 +88,11 @@ public class PortableMenuScreen extends Screen {
     }
 
     public static void open(ItemStack itemStack) {
-        Minecraft.getInstance().setScreen(new PortableMenuScreen(itemStack));
-    }
-
-    @Override
-    protected void init() {
-        super.init();
+        MenuKind kind = MenuKind.of(itemStack);
+        if (kind == null) {
+            return;
+        }
+        Minecraft.getInstance().setScreen(new MenuScreen(itemStack, kind));
     }
 
     @Override
@@ -110,16 +121,16 @@ public class PortableMenuScreen extends Screen {
         int x = getScreenCenterX() - 164;
         int y = getScreenCenterY() - 65;
         for (int i = 0; i < this.orders.length; i++) {
-            OrderEntry order = this.orders[i];
-            if (order == null) {
+            PendingOrder pending = this.orders[i];
+            if (pending == null) {
                 break;
             }
-            MenuEntry entry = order.getEntry();
+            MenuEntry entry = pending.entry().getEntry();
             RecipeInfo info = entry.getInfo();
             graphics.renderItem(info.output(), x, y + 18 * i);
             Component text = Component.literal(entry.getName()).withStyle(ChatFormatting.BOLD);
             graphics.drawString(FONT, text, x + 17, y + 5 + 18 * i, COMMON.getRGB(), false);
-            graphics.drawString(FONT, "x%d".formatted(order.getCount()), x + 100, y + 5 + 18 * i, COMMON.getRGB(), false);
+            graphics.drawString(FONT, "x%d".formatted(pending.entry().getCount()), x + 100, y + 5 + 18 * i, COMMON.getRGB(), false);
             if (this.cancelBtns[i].contains(mouseX, mouseY)) {
                 CROSS_MARK_HOVERED.render(graphics, cancelBtns[i].x, cancelBtns[i].y);
             } else {
@@ -129,29 +140,30 @@ public class PortableMenuScreen extends Screen {
 
         if (orders[0] != null) {
             if (this.orderBtn.contains(mouseX, mouseY)) {
-                SNED_ORDER_HOVERED.render(graphics, orderBtn.x, orderBtn.y);
+                this.sendIconHovered.render(graphics, orderBtn.x, orderBtn.y);
             } else {
-                SNED_ORDER.render(graphics, orderBtn.x, orderBtn.y);
+                this.sendIcon.render(graphics, orderBtn.x, orderBtn.y);
             }
         }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.orders[0] != null) {
-            if (this.orderBtn.contains(mouseX, mouseY)) {
-                List<OrderEntry> orderEntryList = Arrays.stream(this.orders).filter(Objects::nonNull).toList();
-                SendPortableOrdersMessage message = new SendPortableOrdersMessage(this.restaurant, orderEntryList);
-                NetworkHandler.sendToServer(message);
-                MINECRAFT.setScreen(null);
-                return true;
-            }
+        if (this.orders[0] != null && this.orderBtn.contains(mouseX, mouseY)) {
+            List<SubmitOrdersMessage.Order> orderList = Arrays.stream(this.orders)
+                    .filter(Objects::nonNull)
+                    .map(pending -> new SubmitOrdersMessage.Order(pending.slot(), pending.entry().getCount()))
+                    .toList();
+            NetworkHandler.sendToServer(new SubmitOrdersMessage(this.kind, this.restaurant, orderList));
+            MINECRAFT.setScreen(null);
+            return true;
         }
 
         for (int i = 0; i < this.menuEntryBtns.length; i++) {
-            if (this.menuEntryBtns[i].contains(mouseX, mouseY) && this.menuEntries.containsKey(currentPage * 4 + i)
+            int slot = currentPage * 4 + i;
+            if (this.menuEntryBtns[i].contains(mouseX, mouseY) && this.menuEntries.containsKey(slot)
                     && this.orders[orders.length - 1] == null) {
-                this.addOrder(menuEntries.get(currentPage * 4 + i));
+                this.addOrder(slot, menuEntries.get(slot));
                 return true;
             }
         }
@@ -174,8 +186,9 @@ public class PortableMenuScreen extends Screen {
         }
 
         for (int i = 0; i < this.orderEntryBtns.length; i++) {
-            if (this.orderEntryBtns[i].contains(mouseX, mouseY) && this.orders[i] != null) {
-                OrderEntry order = this.orders[i];
+            PendingOrder pending = this.orders[i];
+            if (this.orderEntryBtns[i].contains(mouseX, mouseY) && pending != null) {
+                OrderEntry order = pending.entry();
                 order.setCount(Mth.clamp(order.getCount() + (int) delta, 1, 64));
                 return true;
             }
@@ -200,10 +213,10 @@ public class PortableMenuScreen extends Screen {
         this.orderBtn.setLocation(centerX - 164, centerY + 70);
     }
 
-    private void addOrder(MenuEntry entry) {
+    private void addOrder(int slot, MenuEntry entry) {
         for (int i = 0; i < MAX_ORDER_COUNT; i++) {
             if (this.orders[i] == null) {
-                this.orders[i] = new OrderEntry(1, entry);
+                this.orders[i] = new PendingOrder(slot, new OrderEntry(1, entry));
                 break;
             }
         }
@@ -216,23 +229,25 @@ public class PortableMenuScreen extends Screen {
         this.orders[MAX_ORDER_COUNT - 1] = null;
     }
 
-    public static int getScreenCenterX(){
+    public static int getScreenCenterX() {
         return MINECRAFT.getWindow().getGuiScaledWidth() / 2;
     }
 
-    public static int getScreenCenterY(){
+    public static int getScreenCenterY() {
         return MINECRAFT.getWindow().getGuiScaledHeight() / 2;
     }
 
     static {
         MINECRAFT = Minecraft.getInstance();
         FONT = MINECRAFT.font;
-        MENU = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu.png"), 25, 11, 182, 185, 360, 358);
-        CLIPBOARD = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard.png"), 76, 13, 167, 224, 359, 278);
-        CROSS_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark.png"), 0, 0, 12, 12, 12, 12);
-        CROSS_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark_hovered.png"), 0, 0, 12, 12, 12, 12);
-        SNED_ORDER = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/send_order.png"), 0, 0, 20, 18, 20, 18);
-        SNED_ORDER_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/send_order_hovered.png"), 0, 0, 20, 18, 20, 18);
+        MENU = new ImageData("textures/gui/restaurant_menu.png", 25, 11, 182, 185, 360, 358);
+        CLIPBOARD = new ImageData("textures/gui/clipboard.png", 76, 13, 167, 224, 359, 278);
+        CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);
+        CROSS_MARK_HOVERED = new ImageData("textures/gui/restaurant_menu/cross_mark_hovered.png", 0, 0, 12, 12, 12, 12);
+        SEND_ORDER = new ImageData("textures/gui/restaurant_menu/send_order.png", 0, 0, 20, 18, 20, 18);
+        SEND_ORDER_HOVERED = new ImageData("textures/gui/restaurant_menu/send_order_hovered.png", 0, 0, 20, 18, 20, 18);
+        SEND_BELL = new ImageData("textures/gui/restaurant_menu/bell.png", 0, 0, 20, 18, 20, 18);
+        SEND_BELL_HOVERED = new ImageData("textures/gui/restaurant_menu/bell_hovered.png", 0, 0, 20, 18, 20, 18);
         COMMON = new Color(178, 148, 135);
         MAX_ORDER_COUNT = 7;
     }

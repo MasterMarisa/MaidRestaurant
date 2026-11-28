@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantOrderInfo;
@@ -274,7 +273,7 @@ public class RestaurantManualScreen extends Screen {
     static {
         MINECRAFT = Minecraft.getInstance();
         FONT = MINECRAFT.font;
-        CROSS_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark.png"), 0, 0, 12, 12, 12, 12);
-        CROSS_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark_hovered.png"), 0, 0, 12, 12, 12, 12);
+        CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);
+        CROSS_MARK_HOVERED = new ImageData("textures/gui/restaurant_menu/cross_mark_hovered.png", 0, 0, 12, 12, 12, 12);
     }
 }

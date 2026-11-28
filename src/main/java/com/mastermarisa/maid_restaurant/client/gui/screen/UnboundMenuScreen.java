@@ -1,8 +1,8 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.client.gui.widget.UIElement;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.RecipeInfo;
 import com.mastermarisa.maid_restaurant.init.ModItems;
@@ -11,7 +11,6 @@ import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.BindMenuMessage;
 import com.mastermarisa.maid_restaurant.network.message.UpdateUnboundMenuMessage;
-import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
 import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -547,18 +546,18 @@ public class UnboundMenuScreen extends Screen {
     static {
         minecraft = Minecraft.getInstance();
         font = minecraft.font;
-        MENU = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu.png"), 0, 0, 210, 216, 360, 358);
-        MENU_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu1.png"), 0, 0, 210, 216, 360, 358);
-        MENU_BINDING = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu2.png"), 50, 40, 178, 198, 275, 263);
-        CLIP_BOARD = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard.png"), 76, 13, 167, 224, 359, 278);
-        CLIP_BOARD_1 = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard1.png"), 0, 0, 240, 120, 240, 120);
-        CLIP_BOARD_2 = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard2.png"), 76, 13, 167, 224, 359, 278);
-        PENCIL = new ImageData(MaidRestaurant.modLoc("textures/gui/pencil.png"), 0, 0, 12, 12, 12, 12);
-        ERASER = new ImageData(MaidRestaurant.modLoc("textures/gui/eraser.png"), 0, 0, 12, 12, 12, 12);
-        ELLIPSIS = new ImageData(MaidRestaurant.modLoc("textures/gui/ellipsis.png"), 0, 0, 16,16, 16, 16);
-        CROSS_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/cross_mark.png"), 0, 0, 16, 16, 16, 16);
-        CROSS_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/cross_mark_hovered.png"), 0, 0, 16, 16, 16, 16);
-        TICK_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/tick_mark.png"), 0, 0, 16, 16, 16, 16);
-        TICK_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/tick_mark_hovered.png"), 0, 0, 16, 16, 16, 16);
+        MENU = new ImageData("textures/gui/unbound_menu.png", 0, 0, 210, 216, 360, 358);
+        MENU_HOVERED = new ImageData("textures/gui/unbound_menu1.png", 0, 0, 210, 216, 360, 358);
+        MENU_BINDING = new ImageData("textures/gui/unbound_menu2.png", 50, 40, 178, 198, 275, 263);
+        CLIP_BOARD = new ImageData("textures/gui/clipboard.png", 76, 13, 167, 224, 359, 278);
+        CLIP_BOARD_1 = new ImageData("textures/gui/clipboard1.png", 0, 0, 240, 120, 240, 120);
+        CLIP_BOARD_2 = new ImageData("textures/gui/clipboard2.png", 76, 13, 167, 224, 359, 278);
+        PENCIL = new ImageData("textures/gui/pencil.png", 0, 0, 12, 12, 12, 12);
+        ERASER = new ImageData("textures/gui/eraser.png", 0, 0, 12, 12, 12, 12);
+        ELLIPSIS = new ImageData("textures/gui/ellipsis.png", 0, 0, 16,16, 16, 16);
+        CROSS_MARK = new ImageData("textures/gui/cross_mark.png", 0, 0, 16, 16, 16, 16);
+        CROSS_MARK_HOVERED = new ImageData("textures/gui/cross_mark_hovered.png", 0, 0, 16, 16, 16, 16);
+        TICK_MARK = new ImageData("textures/gui/tick_mark.png", 0, 0, 16, 16, 16, 16);
+        TICK_MARK_HOVERED = new ImageData("textures/gui/tick_mark_hovered.png", 0, 0, 16, 16, 16, 16);
     }
 }

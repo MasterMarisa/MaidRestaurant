@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import com.mastermarisa.maid_restaurant.client.gui.screen.PortableMenuScreen;
+import com.mastermarisa.maid_restaurant.client.gui.screen.MenuScreen;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
@@ -72,7 +72,7 @@ public class PortableMenuItem extends Item {
         }
 
         if (level.isClientSide()) {
-            PortableMenuScreen.open(stack);
+            MenuScreen.open(stack);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

@@ -37,7 +37,6 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
                 Component.literal("")
         );
         this.chefIdField.setMaxLength(50);
-//        this.chefIdField.setBordered(false);
         this.chefIdField.setEditable(true);
         this.chefIdField.setCanLoseFocus(true);
         RestaurantKey existingKey = WaiterLicenseItem.getRestaurantKey(this.menu.getItemStack());

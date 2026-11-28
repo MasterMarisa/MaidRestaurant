@@ -1,14 +1,14 @@
 package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
-import com.mastermarisa.maid_restaurant.client.gui.screen.BellMenuScreen;
+import com.mastermarisa.maid_restaurant.client.gui.screen.MenuScreen;
+import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
+import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -51,7 +51,7 @@ public class BellMenuItem extends Item {
 
         CompoundTag tag = stack.getOrCreateTag();
         if (level.isClientSide() && !tag.contains(TAG_ORDER_ENTRIES)) {
-            BellMenuScreen.open(stack);
+            MenuScreen.open(stack);
         }
 
         if (tag.contains(TAG_ORDER_ENTRIES)) {
@@ -100,7 +100,9 @@ public class BellMenuItem extends Item {
                 request.root.applyCount(LevelRecipeLookup.of(level), order.getCount());
                 if (!targets.isEmpty()) {
                     request.bindRequest(root.getIngredient(), order.getCount());
-                    request.boundRequest.targets = new ArrayList<>(targets);
+                    if (request.boundRequest != null) {
+                        request.boundRequest.targets = new ArrayList<>(targets);
+                    }
                 }
                 CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);
             }
