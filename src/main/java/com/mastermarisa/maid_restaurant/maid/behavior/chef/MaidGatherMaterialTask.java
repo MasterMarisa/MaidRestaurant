@@ -16,6 +16,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidCheckRateTask;
 import com.mastermarisa.maid_restaurant.uitls.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -166,7 +167,8 @@ public class MaidGatherMaterialTask extends MaidCheckRateTask {
         if (!node.isLeaf()) return;
 
         ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
-                "message.maid_restaurant.missing_item", ingredient.getItems()[0].getDisplayName()));
+                "message.maid_restaurant.missing_item",
+                ingredient.getItems()[0].getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
     }
 
     @Nullable

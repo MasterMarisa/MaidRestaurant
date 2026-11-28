@@ -14,6 +14,7 @@ import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidCheckRateTask;
 import com.mastermarisa.maid_restaurant.uitls.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -74,7 +75,8 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
 
         if (workPos == null) {
             ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
-                    "message.maid_restaurant.no_free_block", capability.getIcon().getDisplayName()));
+                    "message.maid_restaurant.no_free_block",
+                    capability.getIcon().getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
             return;
         }
 
