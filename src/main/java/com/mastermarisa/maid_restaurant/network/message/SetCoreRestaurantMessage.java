@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
-import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,9 +33,16 @@ public record SetCoreRestaurantMessage(BlockPos pos, String name) {
             if (player.distanceToSqr(message.pos.getX() + 0.5D, message.pos.getY() + 0.5D, message.pos.getZ() + 0.5D) > 64.0D) {
                 return;
             }
-            RestaurantKey restaurant = message.name.isEmpty()
-                    ? null : new RestaurantKey(player.getUUID(), message.name);
-            blockEntity.setRestaurant(restaurant);
+            if (message.name.trim().isEmpty()) {
+                return;
+            }
+            RestaurantRegistry.Result result = RestaurantRegistry.of(player)
+                    .findOrCreate(player.getUUID(), message.name);
+            if (!result.isSuccess()) {
+                player.displayClientMessage(RestaurantRegistry.failMessage(result.fail()), true);
+                return;
+            }
+            blockEntity.setRestaurant(result.entry().asKey());
         });
         context.get().setPacketHandled(true);
     }

@@ -69,7 +69,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         if (current >= target) {
             return changed;
         }
-        int deficit = target - current - inflight(level, restaurant, orderId);
+        int deficit = target - current - inflight(level, restaurant.uuid(), orderId);
         if (deficit <= 0) {
             return changed;
         }
@@ -85,7 +85,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         request.root.applyCount(LevelRecipeLookup.of(level), batch);
         ServingRequest bound = request.bindRequest(recipe.getIngredient(), batch);
         bound.targets = targets;
-        CookingRequestBus.getInstance(level).enqueue(restaurant, request);
+        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
         return true;
     }
 
@@ -155,7 +155,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         return targets;
     }
 
-    private static int inflight(ServerLevel level, RestaurantKey restaurant, UUID orderId) {
+    private static int inflight(ServerLevel level, UUID restaurant, UUID orderId) {
         int total = 0;
         RequestPool<CookingRequest> cooking = CookingRequestBus.getInstance(level).pool(restaurant);
         if (cooking != null) {

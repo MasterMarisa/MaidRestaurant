@@ -46,7 +46,7 @@ public class WaiterScheduler {
             return null;
         }
         ServingRequestBus bus = ServingRequestBus.getInstance(level);
-        return bus.claim(restaurant, maid);
+        return bus.claim(restaurant.uuid(), maid);
     }
 
     public static void submitRequest(ServerLevel level, EntityMaid maid) {
@@ -55,6 +55,6 @@ public class WaiterScheduler {
             return;
         }
         ServingRequestBus bus = ServingRequestBus.getInstance(level);
-        bus.submit(restaurant, maid);
+        bus.submit(restaurant.uuid(), maid);
     }
 }

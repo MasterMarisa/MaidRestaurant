@@ -66,6 +66,9 @@
   "command.maid_restaurant.player_only" : "此命令只能由玩家执行",
   "command.maid_restaurant.invalid_guide" : "请手持有效的烹饪指南",
   "command.maid_restaurant.request_sent" : "成功发送委托！",
+  "command.maid_restaurant.no_restaurant" : "你还没有餐厅",
+  "command.maid_restaurant.restaurant_list" : "你的餐厅（%d 个）：",
+  "command.maid_restaurant.restaurant_not_found" : "找不到名为 %s 的餐厅",
 
   "message.maid_restaurant.use_on_bell" : "请对点餐铃使用!",
   "message.maid_restaurant.order_success" : "下单成功!",
@@ -75,6 +78,12 @@
   "message.maid_restaurant.sneak_to_save" : "请在潜行时使用以保存!",
   "message.maid_restaurant.no_free_block" : "主人,我找不到空闲的%s方块!",
   "message.maid_restaurant.missing_item" : "主人,我缺少%s!",
+  "message.maid_restaurant.restaurant.empty" : "餐厅名不能为空",
+  "message.maid_restaurant.restaurant.too_long" : "餐厅名过长（最多 30 字）",
+  "message.maid_restaurant.restaurant.duplicate" : "已有同名餐厅",
+  "message.maid_restaurant.restaurant.limit" : "餐厅数量已达上限（16 个）",
+  "message.maid_restaurant.restaurant.not_owner" : "这不是你的餐厅",
+  "message.maid_restaurant.restaurant.not_found" : "找不到该餐厅",
 
   "tooltip.maid_restaurant.no_recipe" : "未设置配方",
   "tooltip.maid_restaurant.target" : "目标：%s",

@@ -8,6 +8,7 @@ import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantRegistry;
 import com.mastermarisa.maid_restaurant.item.BellMenuItem;
 import com.mastermarisa.maid_restaurant.item.MenuKind;
 import com.mastermarisa.maid_restaurant.item.ServingTargets;
@@ -37,7 +38,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
 
     public static void encode(SubmitOrdersMessage message, FriendlyByteBuf buf) {
         buf.writeEnum(message.kind);
-        buf.writeUUID(message.restaurant.owner());
+        buf.writeUUID(message.restaurant.uuid());
         buf.writeUtf(message.restaurant.name());
         buf.writeCollection(message.orders, (buffer, order) -> {
             buffer.writeVarInt(order.slot());
@@ -63,9 +64,11 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
             if (MenuKind.of(itemStack) != message.kind()) {
                 return;
             }
-            if (!RestaurantKey.get(itemStack).equals(message.restaurant())) {
+            RestaurantKey restaurant = RestaurantKey.get(itemStack);
+            if (restaurant.isEmpty() || !restaurant.uuid().equals(message.restaurant().uuid())) {
                 return;
             }
+            RestaurantRegistry.of(player).syncDisplay(itemStack);
 
             List<OrderEntry> accepted = resolve(UnboundMenuItem.getEntries(itemStack), message.orders());
             if (accepted.isEmpty()) {
@@ -89,7 +92,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
                         request.boundRequest.targets = new ArrayList<>(targets);
                     }
                 }
-                CookingRequestBus.getInstance(level).enqueue(message.restaurant(), request);
+                CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
             }
             ServingTargets.remove(itemStack);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success")

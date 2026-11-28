@@ -118,9 +118,9 @@ public class ChefScheduler {
             return null;
         }
         CookingRequestBus bus = CookingRequestBus.getInstance(level);
-        CookingRequest request = bus.getClaimed(restaurant, maid);
+        CookingRequest request = bus.getClaimed(restaurant.uuid(), maid);
         if (request == null) {
-            request = bus.claim(restaurant, maid);
+            request = bus.claim(restaurant.uuid(), maid);
         }
         return request;
     }
@@ -133,7 +133,7 @@ public class ChefScheduler {
     public static void releaseRequest(ServerLevel level, EntityMaid maid) {
         RestaurantKey restaurant = getRestaurantKey(maid);
         if (restaurant != null) {
-            CookingRequestBus.getInstance(level).release(restaurant, maid);
+            CookingRequestBus.getInstance(level).release(restaurant.uuid(), maid);
         }
     }
 
@@ -143,9 +143,9 @@ public class ChefScheduler {
             return;
         }
         CookingRequestBus bus = CookingRequestBus.getInstance(level);
-        CookingRequest request = bus.submit(restaurant, maid);
+        CookingRequest request = bus.submit(restaurant.uuid(), maid);
         if (request != null && request.boundRequest != null) {
-            ServingRequestBus.getInstance(level).enqueue(restaurant, request.boundRequest);
+            ServingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request.boundRequest);
         }
     }
 

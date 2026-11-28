@@ -45,12 +45,12 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         return false;
     }
 
-    public void enqueue(RestaurantKey restaurant, ServingRequest request) {
+    public void enqueue(UUID restaurant, ServingRequest request) {
         super.enqueue(restaurant, request, request.id);
     }
 
     @Override
-    protected boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request, UUID owner) {
+    protected boolean isOwnerValid(ServerLevel level, UUID restaurant, ServingRequest request, UUID owner) {
         if (!(level.getEntity(owner) instanceof EntityMaid maid)) {
             return false;
         }
@@ -61,11 +61,11 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurant.equals(RestaurantKey.get(itemStack));
+        return restaurant.equals(RestaurantKey.get(itemStack).uuid());
     }
 
     @Override
-    protected boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request) {
+    protected boolean isRequestValid(ServerLevel level, UUID restaurant, ServingRequest request) {
         if (request.count <= 0) {
             return false;
         }

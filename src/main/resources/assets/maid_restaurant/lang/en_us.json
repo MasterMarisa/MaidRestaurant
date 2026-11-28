@@ -66,6 +66,9 @@
   "command.maid_restaurant.player_only" : "This command can only be run by a player",
   "command.maid_restaurant.invalid_guide" : "Hold a valid Cooking Guide",
   "command.maid_restaurant.request_sent" : "Request sent!",
+  "command.maid_restaurant.no_restaurant" : "You have no restaurants yet",
+  "command.maid_restaurant.restaurant_list" : "Your restaurants (%d):",
+  "command.maid_restaurant.restaurant_not_found" : "No restaurant named %s",
 
   "message.maid_restaurant.use_on_bell" : "Use this on an Order Bell!",
   "message.maid_restaurant.order_success" : "Order placed!",
@@ -75,6 +78,12 @@
   "message.maid_restaurant.sneak_to_save" : "Sneak while using to save!",
   "message.maid_restaurant.no_free_block" : "Master, I can't find a free %s!",
   "message.maid_restaurant.missing_item" : "Master, I'm missing %s!",
+  "message.maid_restaurant.restaurant.empty" : "Restaurant name cannot be empty",
+  "message.maid_restaurant.restaurant.too_long" : "Restaurant name too long (max 30 chars)",
+  "message.maid_restaurant.restaurant.duplicate" : "A restaurant with that name already exists",
+  "message.maid_restaurant.restaurant.limit" : "Restaurant limit reached (16)",
+  "message.maid_restaurant.restaurant.not_owner" : "That is not your restaurant",
+  "message.maid_restaurant.restaurant.not_found" : "Restaurant not found",
 
   "tooltip.maid_restaurant.no_recipe" : "No recipe set",
   "tooltip.maid_restaurant.target" : "Target: %s",

@@ -119,7 +119,8 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
             this.inventory.deserializeNBT(tag.getCompound(TAG_INVENTORY));
         }
         if (tag.contains(TAG_RESTAURANT)) {
-            this.restaurant = RestaurantKey.fromTag(tag.getCompound(TAG_RESTAURANT));
+            RestaurantKey restaurant = RestaurantKey.fromTag(tag.getCompound(TAG_RESTAURANT));
+            this.restaurant = restaurant.isEmpty() ? null : restaurant;
         }
     }
 }

@@ -22,6 +22,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class RestaurantManualScreen extends Screen {
@@ -63,7 +64,8 @@ public class RestaurantManualScreen extends Screen {
         super(Component.empty());
         this.restaurant = RestaurantKey.get(itemStack);
         this.ownerName = RestaurantKey.getOwnerName(itemStack);
-        this.owner = !this.restaurant.isEmpty() && ClientUtil.isLocalPlayer(this.restaurant.owner());
+        UUID owner = RestaurantKey.getOwner(itemStack);
+        this.owner = !this.restaurant.isEmpty() && owner != null && ClientUtil.isLocalPlayer(owner);
         this.cooking = new ArrayList<>();
         this.serving = new ArrayList<>();
         this.cookingTab = new Rectangle(66, 16);
