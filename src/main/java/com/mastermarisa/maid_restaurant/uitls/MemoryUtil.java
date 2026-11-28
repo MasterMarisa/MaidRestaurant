@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import org.jetbrains.annotations.Nullable;
 
 public class MemoryUtil {
     public static void setWalkAndLookTargetMemories(LivingEntity pLivingEntity, BlockPos walkPos, BlockPos lookPos, float pSpeed, int pDistance) {
@@ -36,5 +37,19 @@ public class MemoryUtil {
         if (brain.getMemory(moduleType).isEmpty()) {
             brain.setMemory(moduleType, value);
         }
+    }
+
+    @Nullable
+    public static BlockPos getTargetPos(LivingEntity entity) {
+        return entity.getBrain().getMemory(ModEntities.TARGET_POS.get())
+                .map(PositionTracker::currentBlockPosition)
+                .orElse(null);
+    }
+
+    @Nullable
+    public static BlockPos getWalkTarget(LivingEntity entity) {
+        return entity.getBrain().getMemory(ModEntities.WALK_TARGET.get())
+                .map(PositionTracker::currentBlockPosition)
+                .orElse(null);
     }
 }

@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant.core.order;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
@@ -16,7 +15,6 @@ import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.item.RestockOrderItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -30,7 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RestockOrderProcessor implements ISpecialOrder {
-    public static final ResourceLocation ID = MaidRestaurant.modLoc("restock_order");
+    public static final RestockOrderProcessor INSTANCE = new RestockOrderProcessor();
     private static final int MAX_BATCH = 64;
     private static final int MAX_TARGETS = 16;
     public static final int MAX_VOLUME = 128;
@@ -38,11 +36,6 @@ public class RestockOrderProcessor implements ISpecialOrder {
     private static final int MAX_CACHES = 256;
 
     private static final Map<UUID, ContainerCache> caches = new ConcurrentHashMap<>();
-
-    @Override
-    public ResourceLocation getID() {
-        return ID;
-    }
 
     @Override
     public boolean process(ServerLevel level, RestaurantKey restaurant, ItemStack order) {

@@ -12,10 +12,17 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class PosUtil {
+    public static final double VERTICAL_TOLERANCE = 4.0;
+
     public static double distSqrHorizontal(EntityMaid maid, BlockPos pos) {
         double dx = maid.getX() - (pos.getX() + 0.5);
         double dz = maid.getZ() - (pos.getZ() + 0.5);
         return dx * dx + dz * dz;
+    }
+
+    public static boolean isCloseEnough(EntityMaid maid, BlockPos pos, double distSqr) {
+        return distSqrHorizontal(maid, pos) <= distSqr
+                && Math.abs(maid.getY() - pos.getY()) <= VERTICAL_TOLERANCE;
     }
 
     protected static boolean isEmptyBlockPos(Level level, BlockPos pos) {

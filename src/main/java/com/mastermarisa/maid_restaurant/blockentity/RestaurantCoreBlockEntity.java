@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.blockentity;
 
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
-import com.mastermarisa.maid_restaurant.core.order.SpecialOrderRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModBlocks;
 import com.mastermarisa.maid_restaurant.item.SpecialOrderItem;
@@ -60,7 +59,7 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         if (!(order.getItem() instanceof SpecialOrderItem specialOrder)) {
             return;
         }
-        ISpecialOrder processor = SpecialOrderRegistry.get(specialOrder.getOrderType());
+        ISpecialOrder processor = specialOrder.getProcessor();
         if (processor == null) {
             return;
         }

@@ -1,16 +1,13 @@
 package com.mastermarisa.maid_restaurant.maid.behavior.waiter;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.google.common.collect.ImmutableMap;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
-import com.mastermarisa.maid_restaurant.init.ModEntities;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
-import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidCheckRateTask;
+import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.uitls.InvUtil;
-import com.mastermarisa.maid_restaurant.uitls.MemoryUtil;
 import com.mastermarisa.maid_restaurant.uitls.PosUtil;
 import com.mastermarisa.maid_restaurant.uitls.WaiterScheduler;
 import net.minecraft.core.BlockPos;
@@ -18,34 +15,28 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
-import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.List;
 
-public class MaidServeDishTask extends MaidCheckRateTask {
+public class MaidServeDishTask extends MaidMoveToTask {
     public static final String UID = "ServeDish";
 
-    private final float movementSpeed;
-    private final double closeEnoughDistSqr;
-
     public MaidServeDishTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
-        super(ImmutableMap.of(ModEntities.TARGET_POS.get(), MemoryStatus.VALUE_ABSENT), maxInterval, 60);
-        this.movementSpeed = movementSpeed;
-        this.closeEnoughDistSqr = closeEnoughDist * closeEnoughDist;
+        super(maxInterval, movementSpeed, closeEnoughDist);
     }
 
     @Override
     public String getUID() { return UID; }
+
+    @Override
+    protected TargetType getTargetType() { return TargetType.SERVE_DISH; }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
@@ -82,27 +73,7 @@ public class MaidServeDishTask extends MaidCheckRateTask {
             return;
         }
 
-        MemoryUtil.setTarget(maid, new BlockPosTracker(pos), TargetType.SERVE_DISH);
-        MemoryUtil.setWalkAndLookTargetMemories(maid, pos, pos, movementSpeed, 0);
-    }
-
-    @Override
-    protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (!MemoryUtil.isTarget(maid, TargetType.SERVE_DISH)) {
-            return false;
-        }
-        BlockPos target = getTargetPos(maid);
-        return target != null && !isCloseEnough(maid, target);
-    }
-
-    @Override
-    protected void tick(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (gameTime % 10 != 0) return;
-        BlockPos pos = getWalkTarget(maid);
-        if (pos != null) {
-            MemoryUtil.setIfAbsent(maid, MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(pos, movementSpeed, 0));
-        }
+        walkTo(maid, pos);
     }
 
     @Override
@@ -115,9 +86,7 @@ public class MaidServeDishTask extends MaidCheckRateTask {
             }
         }
 
-        MemoryUtil.removeTarget(maid);
-        maid.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        maid.setDeltaMovement(Vec3.ZERO);
+        super.stop(level, maid, gameTime);
     }
 
     private void acceptTarget(ServerLevel level, EntityMaid maid, BlockPos pos, ServingRequest request) {
@@ -207,25 +176,5 @@ public class MaidServeDishTask extends MaidCheckRateTask {
             return target;
         }
         return null;
-    }
-
-    @Nullable
-    private static BlockPos getTargetPos(EntityMaid maid) {
-        return maid.getBrain().getMemory(ModEntities.TARGET_POS.get())
-                .map(PositionTracker::currentBlockPosition)
-                .orElse(null);
-    }
-
-    @Nullable
-    private static BlockPos getWalkTarget(EntityMaid maid) {
-        return maid.getBrain().getMemory(ModEntities.WALK_TARGET.get())
-                .map(PositionTracker::currentBlockPosition)
-                .orElse(null);
-    }
-
-    private boolean isCloseEnough(EntityMaid maid, BlockPos pos) {
-        double distHorizontal = PosUtil.distSqrHorizontal(maid, pos);
-        double distVertical = Math.abs(maid.getY() - pos.getY());
-        return distHorizontal <= closeEnoughDistSqr && distVertical <= 4;
     }
 }

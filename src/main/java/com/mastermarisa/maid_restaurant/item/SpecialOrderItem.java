@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import net.minecraft.resources.ResourceLocation;
+import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import net.minecraft.world.item.Item;
 
 public abstract class SpecialOrderItem extends Item {
@@ -8,5 +8,5 @@ public abstract class SpecialOrderItem extends Item {
         super(properties);
     }
 
-    public abstract ResourceLocation getOrderType();
+    public abstract ISpecialOrder getProcessor();
 }
