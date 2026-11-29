@@ -11,8 +11,6 @@ import java.util.List;
 public interface IMaidStorage {
     ResourceLocation getID();
 
-    ItemStack getIcon();
-
     default int getPriority() { return 5; }
 
     boolean isValid(Level level, BlockPos pos);

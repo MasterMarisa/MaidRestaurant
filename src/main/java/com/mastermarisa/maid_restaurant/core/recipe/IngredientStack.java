@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.core.recipe;
 
-import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
+import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 

@@ -1,19 +1,21 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
+import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
 import com.mastermarisa.maid_restaurant.client.gui.widget.UIElement;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.RecipeInfo;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.BindMenuMessage;
+import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import com.mastermarisa.maid_restaurant.network.message.UpdateUnboundMenuMessage;
-import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
-import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
+import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
@@ -36,6 +38,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
@@ -56,7 +59,6 @@ public class UnboundMenuScreen extends Screen {
     private static final ImageData TICK_MARK;
     private static final ImageData TICK_MARK_HOVERED;
     private static final Color LINE = new Color(178, 148, 135);
-    private static final Color LESS_BLACK = new Color(0, 0, 0, 128);
 
     private final Rectangle guideSelectBtn;
     private final Rectangle[] menuEntryBtn;
@@ -70,7 +72,9 @@ public class UnboundMenuScreen extends Screen {
     private final Map<Integer, MenuEntry> writtenEntries;
     private final GuideSelectOverlay overlay;
     private final EditBox nameEditBox;
-    private final EditBox idEditBox;
+    private RestaurantKeySelector selector;
+    @Nullable
+    private UUID selected;
 
     @Nullable
     private MenuEntry editingEntry;
@@ -89,9 +93,7 @@ public class UnboundMenuScreen extends Screen {
         this.nameEditBox.setBordered(false);
         this.nameEditBox.setCanLoseFocus(true);
         this.nameEditBox.setTextColor(LINE.getRGB());
-        this.idEditBox = new EditBox(font, centerX - 30, centerY + 3, 60, 15, Component.empty());
-        this.idEditBox.setMaxLength(30);
-        this.idEditBox.setBordered(false);
+        this.selector = this.createSelector();
         this.currentIndex = -1;
         this.guideSelectBtn = new Rectangle(centerX - 147, centerY - 58, 94, 124);
         this.menuEntryBtn = new Rectangle[4];
@@ -119,6 +121,31 @@ public class UnboundMenuScreen extends Screen {
         this.confirmBtn = new Rectangle(centerX + 22, centerY + 22, 16, 16);
     }
 
+    private RestaurantKeySelector createSelector() {
+        return new RestaurantKeySelector(new Rectangle(getScreenCenterX() - 32, getScreenCenterY() - 1, 64, 14), 5,
+                new RestaurantKeySelector.Actions() {
+                    @Override
+                    public void onSelect(UUID restaurant) {
+                        UnboundMenuScreen.this.selected = restaurant;
+                    }
+
+                    @Override
+                    public void onCreate(String name) {
+                        NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.CREATE, null, name));
+                    }
+
+                    @Override
+                    public void onRename(UUID restaurant, String name) {
+                        NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.RENAME, restaurant, name));
+                    }
+
+                    @Override
+                    public void onDelete(UUID restaurant) {
+                        NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.DELETE, restaurant, ""));
+                    }
+                });
+    }
+
     public static void open(ItemStack itemStack, Player player) {
         Minecraft.getInstance().setScreen(new UnboundMenuScreen(itemStack, player));
     }
@@ -139,10 +166,6 @@ public class UnboundMenuScreen extends Screen {
             this.removeWidget(this.nameEditBox);
             this.addRenderableWidget(this.nameEditBox);
         }
-        if (this.binding) {
-            this.removeWidget(this.idEditBox);
-            this.addRenderableWidget(this.idEditBox);
-        }
     }
 
     @Override
@@ -154,7 +177,6 @@ public class UnboundMenuScreen extends Screen {
 
         if (binding) {
             MENU_BINDING.renderCentered(graphics, centerX - 5, centerY);
-            this.idEditBox.render(graphics, mouseX, mouseY, partialTick);
             if (this.cancelBtn.contains(mouseX, mouseY)) {
                 CROSS_MARK_HOVERED.render(graphics, this.cancelBtn.x, this.cancelBtn.y);
             } else {
@@ -165,6 +187,9 @@ public class UnboundMenuScreen extends Screen {
             } else {
                 TICK_MARK.render(graphics, this.confirmBtn.x, this.confirmBtn.y);
             }
+            this.selector.setCurrent(this.selected == null ? null : new RestaurantKey(this.selected, ""),
+                    minecraft.player == null ? null : minecraft.player.getUUID());
+            this.selector.render(graphics, mouseX, mouseY);
             return;
         }
 
@@ -274,17 +299,12 @@ public class UnboundMenuScreen extends Screen {
     public void resize(Minecraft pMinecraft, int pWidth, int pHeight) {
         String text = this.nameEditBox.getValue();
         boolean focused = this.nameEditBox.isFocused();
-        String text1 = this.idEditBox.getValue();
-        boolean focused1 = this.idEditBox.isFocused();
         super.resize(pMinecraft, pWidth, pHeight);
         this.nameEditBox.setValue(text);
         this.nameEditBox.setFocused(focused);
         this.nameEditBox.setX(getScreenCenterX() - 100 - 65);
         this.nameEditBox.setY(getScreenCenterY() + 78);
-        this.idEditBox.setValue(text1);
-        this.idEditBox.setFocused(focused1);
-        this.idEditBox.setX(getScreenCenterX() - 30);
-        this.idEditBox.setY(getScreenCenterY() + 3);
+        this.selector = this.createSelector();
         this.guideSelectBtn.setLocation(getScreenCenterX() - 147, getScreenCenterY() - 58);
         for (int i = 0; i < 4; i++) {
             int x = getScreenCenterX() - 5 + 50;
@@ -316,20 +336,18 @@ public class UnboundMenuScreen extends Screen {
         }
 
         if (this.binding) {
-            if (this.idEditBox.isFocused() && !this.idEditBox.isHovered()) {
-                this.idEditBox.setFocused(false);
+            if (this.selector.onMouseClicked(mouseX, mouseY, button)) {
+                return true;
             }
 
             if (this.cancelBtn.contains(mouseX, mouseY)) {
                 this.binding = false;
-                this.removeWidget(this.idEditBox);
-                this.idEditBox.setValue("");
+                this.selected = null;
                 return true;
             }
 
-            if (this.confirmBtn.contains(mouseX, mouseY) && !this.idEditBox.getValue().isEmpty()) {
-                BindMenuMessage message = new BindMenuMessage(this.idEditBox.getValue());
-                NetworkHandler.sendToServer(message);
+            if (this.confirmBtn.contains(mouseX, mouseY) && this.selected != null) {
+                NetworkHandler.sendToServer(new BindMenuMessage(this.selected));
                 minecraft.setScreen(null);
                 return true;
             }
@@ -397,10 +415,9 @@ public class UnboundMenuScreen extends Screen {
             for (Rectangle frame : this.bindBtn) {
                 if (frame.contains(mouseX, mouseY)) {
                     this.binding = true;
+                    this.selected = null;
                     this.removeWidget(this.nameEditBox);
-                    this.removeWidget(this.idEditBox);
-                    this.addRenderableWidget(this.idEditBox);
-                    this.idEditBox.setFocused(true);
+                    NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
                     return true;
                 }
             }
@@ -410,6 +427,9 @@ public class UnboundMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.binding && this.selector.onMouseScrolled(mouseX, mouseY, 0, scrollY)) {
+            return true;
+        }
         if (!this.overlay.active && this.menuArea.contains(mouseX, mouseY)) {
             this.currentPage = Math.max(0, currentPage - Mth.sign(scrollY));
         }
@@ -417,17 +437,30 @@ public class UnboundMenuScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        this.selector.tick();
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.selector.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
         if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_ESCAPE) {
             if (this.nameEditBox.isFocused()) {
                 this.nameEditBox.setFocused(false);
             }
-
-            if (this.idEditBox.isFocused()) {
-                this.idEditBox.setFocused(false);
-            }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (this.selector.charTyped(codePoint, modifiers)) {
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
     }
 
     @Override
@@ -547,18 +580,18 @@ public class UnboundMenuScreen extends Screen {
     static {
         minecraft = Minecraft.getInstance();
         font = minecraft.font;
-        MENU = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu.png"), 0, 0, 210, 216, 360, 358);
-        MENU_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu1.png"), 0, 0, 210, 216, 360, 358);
-        MENU_BINDING = new ImageData(MaidRestaurant.modLoc("textures/gui/unbound_menu2.png"), 50, 40, 178, 198, 275, 263);
-        CLIP_BOARD = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard.png"), 76, 13, 167, 224, 359, 278);
-        CLIP_BOARD_1 = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard1.png"), 0, 0, 240, 120, 240, 120);
-        CLIP_BOARD_2 = new ImageData(MaidRestaurant.modLoc("textures/gui/clipboard2.png"), 76, 13, 167, 224, 359, 278);
-        PENCIL = new ImageData(MaidRestaurant.modLoc("textures/gui/pencil.png"), 0, 0, 12, 12, 12, 12);
-        ERASER = new ImageData(MaidRestaurant.modLoc("textures/gui/eraser.png"), 0, 0, 12, 12, 12, 12);
-        ELLIPSIS = new ImageData(MaidRestaurant.modLoc("textures/gui/ellipsis.png"), 0, 0, 16,16, 16, 16);
-        CROSS_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/cross_mark.png"), 0, 0, 16, 16, 16, 16);
-        CROSS_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/cross_mark_hovered.png"), 0, 0, 16, 16, 16, 16);
-        TICK_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/tick_mark.png"), 0, 0, 16, 16, 16, 16);
-        TICK_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/tick_mark_hovered.png"), 0, 0, 16, 16, 16, 16);
+        MENU = new ImageData("textures/gui/unbound_menu.png", 0, 0, 210, 216, 360, 358);
+        MENU_HOVERED = new ImageData("textures/gui/unbound_menu1.png", 0, 0, 210, 216, 360, 358);
+        MENU_BINDING = new ImageData("textures/gui/unbound_menu2.png", 50, 40, 178, 198, 275, 263);
+        CLIP_BOARD = new ImageData("textures/gui/clipboard.png", 76, 13, 167, 224, 359, 278);
+        CLIP_BOARD_1 = new ImageData("textures/gui/clipboard1.png", 0, 0, 240, 120, 240, 120);
+        CLIP_BOARD_2 = new ImageData("textures/gui/clipboard2.png", 76, 13, 167, 224, 359, 278);
+        PENCIL = new ImageData("textures/gui/pencil.png", 0, 0, 12, 12, 12, 12);
+        ERASER = new ImageData("textures/gui/eraser.png", 0, 0, 12, 12, 12, 12);
+        ELLIPSIS = new ImageData("textures/gui/ellipsis.png", 0, 0, 16,16, 16, 16);
+        CROSS_MARK = new ImageData("textures/gui/cross_mark.png", 0, 0, 16, 16, 16, 16);
+        CROSS_MARK_HOVERED = new ImageData("textures/gui/cross_mark_hovered.png", 0, 0, 16, 16, 16, 16);
+        TICK_MARK = new ImageData("textures/gui/tick_mark.png", 0, 0, 16, 16, 16, 16);
+        TICK_MARK_HOVERED = new ImageData("textures/gui/tick_mark_hovered.png", 0, 0, 16, 16, 16, 16);
     }
 }

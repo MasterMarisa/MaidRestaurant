@@ -31,7 +31,7 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeUUID(this.restaurant.owner());
+        buf.writeUUID(this.restaurant.uuid());
         buf.writeUtf(this.restaurant.name());
         buf.writeCollection(this.cooking, RestaurantOrderInfo::encode);
         buf.writeCollection(this.serving, RestaurantOrderInfo::encode);
@@ -50,7 +50,7 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
 
     public static RestaurantOrdersMessage of(ServerLevel level, RestaurantKey restaurant) {
         List<RestaurantOrderInfo> cooking = new ArrayList<>();
-        RequestPool<CookingRequest> cookingPool = CookingRequestBus.getInstance(level).pool(restaurant);
+        RequestPool<CookingRequest> cookingPool = CookingRequestBus.getInstance(level).pool(restaurant.uuid());
         if (cookingPool != null) {
             for (var entry : cookingPool.getEntries()) {
                 CookingRequest request = entry.getRequest();
@@ -60,7 +60,7 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
         }
 
         List<RestaurantOrderInfo> serving = new ArrayList<>();
-        RequestPool<ServingRequest> servingPool = ServingRequestBus.getInstance(level).pool(restaurant);
+        RequestPool<ServingRequest> servingPool = ServingRequestBus.getInstance(level).pool(restaurant.uuid());
         if (servingPool != null) {
             for (var entry : servingPool.getEntries()) {
                 ServingRequest request = entry.getRequest();

@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.block;
 
-import com.mastermarisa.maid_restaurant.uitls.VoxelShapeUtil;
+import com.mastermarisa.maid_restaurant.utils.VoxelShapeUtil;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

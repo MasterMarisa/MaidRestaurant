@@ -1,16 +1,15 @@
 package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
-import com.mastermarisa.maid_restaurant.client.gui.screen.BellMenuScreen;
+import com.mastermarisa.maid_restaurant.client.gui.screen.MenuScreen;
+import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
+import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
-import com.mastermarisa.maid_restaurant.uitls.ItemData;
+import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -52,7 +51,7 @@ public class BellMenuItem extends Item {
 
         boolean hasEntries = hasOrderEntries(stack);
         if (level.isClientSide() && !hasEntries) {
-            BellMenuScreen.open(stack);
+            MenuScreen.open(stack);
         }
 
         if (hasEntries) {
@@ -77,7 +76,6 @@ public class BellMenuItem extends Item {
             return InteractionResult.FAIL;
         }
 
-
         if (!hasOrderEntries(itemStack)) {
             return InteractionResult.PASS;
         }
@@ -100,23 +98,17 @@ public class BellMenuItem extends Item {
                 request.root.applyCount(LevelRecipeLookup.of(level), order.getCount());
                 if (!targets.isEmpty()) {
                     request.bindRequest(root.getIngredient(), order.getCount());
-                    request.boundRequest.targets = new ArrayList<>(targets);
+                    if (request.boundRequest != null) {
+                        request.boundRequest.targets = new ArrayList<>(targets);
+                    }
                 }
-                CookingRequestBus.getInstance((ServerLevel) level).enqueue(getRestaurantKey(itemStack), request);
+                CookingRequestBus.getInstance((ServerLevel) level).enqueue(RestaurantKey.get(itemStack).uuid(), request);
             }
             clearOrderEntries(itemStack);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success").withStyle(ChatFormatting.GREEN);
             player.connection.send(new ClientboundSetActionBarTextPacket(component));
         }
         return InteractionResult.SUCCESS;
-    }
-
-    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
-        return RestaurantKey.get(itemStack);
-    }
-
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
-        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     public static boolean hasOrderEntries(ItemStack itemStack) {
@@ -172,17 +164,6 @@ public class BellMenuItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag isAdvanced) {
         super.appendHoverText(stack, context, tooltip, isAdvanced);
-        RestaurantKey restaurant = getRestaurantKey(stack);
-        if (!restaurant.isEmpty()) {
-            String text = restaurant.name();
-            String ownerName = RestaurantKey.getOwnerName(stack);
-            Level level = context.level();
-            if (!ownerName.isEmpty() && level != null && level.isClientSide()
-                    && !ClientUtil.isLocalPlayer(restaurant.owner())) {
-                text = "%s（%s）".formatted(text, ownerName);
-            }
-            Component component = Component.literal(text).withStyle(ChatFormatting.GRAY);
-            tooltip.add(component);
-        }
+        RestaurantKey.appendTooltip(stack, context.level(), tooltip);
     }
 }

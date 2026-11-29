@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.zone;
 
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 

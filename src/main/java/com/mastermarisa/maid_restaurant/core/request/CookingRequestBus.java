@@ -2,9 +2,8 @@ package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskChef;
-import com.mastermarisa.maid_restaurant.uitls.ChefScheduler;
+import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -35,13 +34,12 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         return bus;
     }
 
-    @Override
-    public void enqueue(RestaurantKey restaurant, CookingRequest request) {
+    public void enqueue(UUID restaurant, CookingRequest request) {
         super.enqueue(restaurant, request, request.id);
     }
 
     @Override
-    protected boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant, CookingRequest request, UUID owner) {
+    protected boolean isOwnerValid(ServerLevel level, UUID restaurant, CookingRequest request, UUID owner) {
         if (!(level.getEntity(owner) instanceof EntityMaid maid)) {
             return false;
         }
@@ -52,11 +50,11 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurant.equals(ChefLicenseItem.getRestaurantKey(itemStack));
+        return restaurant.equals(RestaurantKey.get(itemStack).uuid());
     }
 
     @Override
-    protected boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, CookingRequest request) {
+    protected boolean isRequestValid(ServerLevel level, UUID restaurant, CookingRequest request) {
         return true;
     }
 

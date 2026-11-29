@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.task_data;
 
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import com.github.tartaricacid.touhoulittlemaid.api.entity.data.TaskDataKey;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.data.zone.CombinedZoneWrapper;

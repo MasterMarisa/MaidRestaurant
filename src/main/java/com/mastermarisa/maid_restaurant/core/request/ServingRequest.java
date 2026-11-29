@@ -1,8 +1,9 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
-import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
-import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
+import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.CodecUtil;
+import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -44,10 +46,6 @@ public class ServingRequest implements TagSerializable {
         this.count = count;
         this.sources = new ArrayList<>();
         this.targets = new ArrayList<>();
-    }
-
-    public boolean hasSources() {
-        return !this.sources.isEmpty();
     }
 
     public Source getFirstSource() {
@@ -136,12 +134,25 @@ public class ServingRequest implements TagSerializable {
         );
     }
 
-    public record Target(BlockPos pos, int type) {
+    public enum Kind {
+        STORAGE,
+        PLACE_BLOCK;
+
+        public static final Codec<Kind> CODEC = Codec.INT.xmap(
+                value -> value == 1 ? PLACE_BLOCK : STORAGE,
+                kind -> kind == PLACE_BLOCK ? 1 : 0);
+    }
+
+    public record Target(BlockPos pos, Kind type) {
         public static final Codec<Target> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(Target::pos),
-                    Codec.INT.fieldOf("type").forGetter(Target::type)
+                    Kind.CODEC.fieldOf("type").forGetter(Target::type)
             ).apply(instance, Target::new)
         );
+
+        public static Kind kindAt(Level level, BlockPos pos) {
+            return StorageRegistry.tryGetAt(level, pos) != null ? Kind.STORAGE : Kind.PLACE_BLOCK;
+        }
     }
 }

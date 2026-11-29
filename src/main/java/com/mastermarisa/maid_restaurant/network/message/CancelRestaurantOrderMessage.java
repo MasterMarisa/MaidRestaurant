@@ -4,8 +4,8 @@ import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantRegistry;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.network.ModPacket;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import net.minecraft.network.FriendlyByteBuf;
@@ -49,16 +49,21 @@ public record CancelRestaurantOrderMessage(boolean cooking, UUID id) implements 
             if (!itemStack.is(ModItems.RESTAURANT_MANUAL.get())) {
                 return;
             }
-            RestaurantKey restaurant = RestaurantManualItem.getRestaurantKey(itemStack);
-            if (restaurant.isEmpty() || !restaurant.owner().equals(player.getUUID())) {
+            RestaurantKey restaurant = RestaurantKey.get(itemStack);
+            if (restaurant.isEmpty()) {
                 return;
             }
+            RestaurantRegistry registry = RestaurantRegistry.of(player);
+            if (!registry.isOwner(restaurant.uuid(), player.getUUID())) {
+                return;
+            }
+            registry.syncDisplay(itemStack);
             ServerLevel level = player.serverLevel();
             if (message.cooking) {
-                CookingRequestBus.getInstance(level).cancel(restaurant, message.id);
-                ServingRequestBus.getInstance(level).cancel(restaurant, message.id);
+                CookingRequestBus.getInstance(level).cancel(restaurant.uuid(), message.id);
+                ServingRequestBus.getInstance(level).cancel(restaurant.uuid(), message.id);
             } else {
-                ServingRequestBus.getInstance(level).cancel(restaurant, message.id);
+                ServingRequestBus.getInstance(level).cancel(restaurant.uuid(), message.id);
             }
             NetworkHandler.sendToClientPlayer(RestaurantOrdersMessage.of(level, restaurant), player);
         });

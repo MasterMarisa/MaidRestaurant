@@ -1,22 +1,23 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
-import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
-import com.mastermarisa.maid_restaurant.network.message.UpdateRestaurantIdMessage;
-import com.mojang.blaze3d.platform.InputConstants;
+import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+
+import java.awt.*;
+
+import java.awt.*;
 
 @OnlyIn(Dist.CLIENT)
 public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContainer> {
@@ -25,7 +26,7 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
     private static final Component storageZoneLabel = Component.translatable("gui.maid_restaurant.zone.storage").withStyle(ChatFormatting.BOLD);
     private static final Component prepZoneLabel = Component.translatable("gui.maid_restaurant.zone.prep").withStyle(ChatFormatting.BOLD);
 
-    private EditBox chefIdField;
+    private RestaurantKeySelector selector;
 
     public ChefLicenseScreen(ChefLicenseContainer container, Inventory inventory, Component title) {
         super(container, inventory, title);
@@ -36,23 +37,11 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
     @Override
     protected void init() {
         super.init();
-        int fieldX = this.leftPos + 43;
-        int fieldY = this.topPos + 18;
-        this.chefIdField = new EditBox(
-                this.font,
-                fieldX, fieldY,
-                90, 16,
-                Component.literal("")
-        );
-        this.chefIdField.setMaxLength(50);
-        this.chefIdField.setBordered(false);
-        this.chefIdField.setEditable(true);
-        this.chefIdField.setCanLoseFocus(true);
-        RestaurantKey existingKey = ChefLicenseItem.getRestaurantKey(this.menu.getLicense());
-        if (!existingKey.isEmpty()) {
-            this.chefIdField.setValue(existingKey.name());
-        }
-        this.addRenderableWidget(this.chefIdField);
+        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
+                RestaurantKeySelector.defaultActions(null), RestaurantKeySelector.BLUE);
+        this.selector.setCurrent(RestaurantKey.get(this.menu.getLicense()),
+                RestaurantKey.getOwner(this.menu.getLicense()));
+        NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
     }
 
     @Override
@@ -63,46 +52,48 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float pt) {
         super.render(graphics, mouseX, mouseY, pt);
-        this.chefIdField.render(graphics, mouseX, mouseY, pt);
-        this.renderTooltip(graphics, mouseX, mouseY);
+        this.selector.render(graphics, mouseX, mouseY);
+        if (!this.selector.isMouseOver(mouseX, mouseY)) {
+            this.renderTooltip(graphics, mouseX, mouseY);
+        }
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        this.selector.tick();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.chefIdField.isFocused() && !this.chefIdField.isHovered()) {
-            String text = this.chefIdField.getValue().trim();
-            if (!text.isEmpty()) {
-                NetworkHandler.sendToServer(new UpdateRestaurantIdMessage(text));
-            }
-            this.chefIdField.setFocused(false);
+        if (this.selector.onMouseClicked(mouseX, mouseY, button)) {
+            return true;
         }
-
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.chefIdField.isFocused()) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-
-        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_ESCAPE) {
-            this.chefIdField.setFocused(false);
-            String text = this.chefIdField.getValue().trim();
-            if (!text.isEmpty()) {
-                NetworkHandler.sendToServer(new UpdateRestaurantIdMessage(text));
-            }
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.selector.onMouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
             return true;
         }
-
-        return this.chefIdField.keyPressed(keyCode, scanCode, modifiers);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
-    public void resize(Minecraft pMinecraft, int pWidth, int pHeight) {
-        String text = this.chefIdField != null ? this.chefIdField.getValue() : "";
-        super.resize(pMinecraft, pWidth, pHeight);
-        this.chefIdField.setValue(text);
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.selector.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (this.selector.charTyped(codePoint, modifiers)) {
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
     }
 
     @Override

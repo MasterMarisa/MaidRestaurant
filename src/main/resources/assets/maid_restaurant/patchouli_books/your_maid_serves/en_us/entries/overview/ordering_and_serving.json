@@ -15,7 +15,7 @@
     {
       "type": "patchouli:text",
       "title": "Submitting",
-      "text": "The $(#055864)Portable Menu$() and $(#055864)Exclusive Menu$() order immediately from the button at the bottom left.$(br2)The $(#055864)Bell Menu$() must then be submitted by right-clicking an $(#055864)Order Bell$()."
+      "text": "The $(#055864)Portable Menu$() orders immediately from the button at the bottom left.$(br2)The $(#055864)Bell Menu$() must then be submitted by right-clicking an $(#055864)Order Bell$()."
     },
     {
       "type": "patchouli:text",

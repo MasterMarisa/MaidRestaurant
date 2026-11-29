@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.menu;
 
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import net.minecraft.nbt.CompoundTag;
 
 public class OrderEntry implements TagSerializable {
@@ -19,10 +19,6 @@ public class OrderEntry implements TagSerializable {
 
     public void setCount(int count) {
         this.count = count;
-    }
-
-    public void setEntry(MenuEntry entry) {
-        this.entry = entry;
     }
 
     public int getCount() {

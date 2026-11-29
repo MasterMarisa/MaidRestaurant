@@ -1,23 +1,24 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
+import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
-import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
-import com.mastermarisa.maid_restaurant.network.message.UpdateRestaurantIdMessage;
-import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Minecraft;
+import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
+import java.awt.*;
+
+import java.awt.*;
+
 @OnlyIn(Dist.CLIENT)
 public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseContainer> {
-    private EditBox chefIdField;
+    private RestaurantKeySelector selector;
 
     public WaiterLicenseScreen(WaiterLicenseContainer container, Inventory inventory, Component title) {
         super(container, inventory, title);
@@ -28,30 +29,20 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
     @Override
     protected void init() {
         super.init();
-        int fieldX = this.leftPos + 43;
-        int fieldY = this.topPos + 18;
-        this.chefIdField = new EditBox(
-                this.font,
-                fieldX, fieldY,
-                90, 16,
-                Component.literal("")
-        );
-        this.chefIdField.setMaxLength(50);
-//        this.chefIdField.setBordered(false);
-        this.chefIdField.setEditable(true);
-        this.chefIdField.setCanLoseFocus(true);
-        RestaurantKey existingKey = WaiterLicenseItem.getRestaurantKey(this.menu.getItemStack());
-        if (!existingKey.isEmpty()) {
-            this.chefIdField.setValue(existingKey.name());
-        }
-        this.addRenderableWidget(this.chefIdField);
+        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
+                RestaurantKeySelector.defaultActions(null));
+        this.selector.setCurrent(RestaurantKey.get(this.menu.getItemStack()),
+                RestaurantKey.getOwner(this.menu.getItemStack()));
+        NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float pt) {
         super.render(graphics, mouseX, mouseY, pt);
-        this.chefIdField.render(graphics, mouseX, mouseY, pt);
-        this.renderTooltip(graphics, mouseX, mouseY);
+        this.selector.render(graphics, mouseX, mouseY);
+        if (!this.selector.isMouseOver(mouseX, mouseY)) {
+            this.renderTooltip(graphics, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -65,27 +56,40 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
     }
 
     @Override
-    public void resize(Minecraft minecraft, int pWidth, int pHeight) {
-        String text = this.chefIdField != null ? this.chefIdField.getValue() : "";
-        super.resize(minecraft, pWidth, pHeight);
-        this.chefIdField.setValue(text);
+    protected void containerTick() {
+        super.containerTick();
+        this.selector.tick();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (this.selector.onMouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.selector.onMouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.chefIdField.isFocused()) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-
-        if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_ESCAPE) {
-            this.chefIdField.setFocused(false);
-            String text = this.chefIdField.getValue().trim();
-            if (!text.isEmpty()) {
-                NetworkHandler.sendToServer(new UpdateRestaurantIdMessage(text));
-            }
+        if (this.selector.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
 
-        return this.chefIdField.keyPressed(keyCode, scanCode, modifiers);
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (this.selector.charTyped(codePoint, modifiers)) {
+            return true;
+        }
+        return super.charTyped(codePoint, modifiers);
     }
 }

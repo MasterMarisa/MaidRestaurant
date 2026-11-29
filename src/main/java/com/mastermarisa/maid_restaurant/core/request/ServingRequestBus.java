@@ -4,9 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
-import com.mastermarisa.maid_restaurant.uitls.WaiterScheduler;
+import com.mastermarisa.maid_restaurant.utils.WaiterScheduler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -47,13 +46,12 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         return false;
     }
 
-    @Override
-    public void enqueue(RestaurantKey restaurant, ServingRequest request) {
+    public void enqueue(UUID restaurant, ServingRequest request) {
         super.enqueue(restaurant, request, request.id);
     }
 
     @Override
-    protected boolean isOwnerValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request, UUID owner) {
+    protected boolean isOwnerValid(ServerLevel level, UUID restaurant, ServingRequest request, UUID owner) {
         if (!(level.getEntity(owner) instanceof EntityMaid maid)) {
             return false;
         }
@@ -64,11 +62,11 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         if (itemStack.isEmpty()) {
             return false;
         }
-        return restaurant.equals(WaiterLicenseItem.getRestaurantKey(itemStack));
+        return restaurant.equals(RestaurantKey.get(itemStack).uuid());
     }
 
     @Override
-    protected boolean isRequestValid(ServerLevel level, RestaurantKey restaurant, ServingRequest request) {
+    protected boolean isRequestValid(ServerLevel level, UUID restaurant, ServingRequest request) {
         if (request.count <= 0) {
             return false;
         }

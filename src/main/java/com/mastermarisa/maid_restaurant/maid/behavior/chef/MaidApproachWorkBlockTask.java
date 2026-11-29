@@ -1,49 +1,46 @@
 package com.mastermarisa.maid_restaurant.maid.behavior.chef;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.google.common.collect.ImmutableMap;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
-import com.mastermarisa.maid_restaurant.init.ModEntities;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
-import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidCheckRateTask;
-import com.mastermarisa.maid_restaurant.uitls.*;
+import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
+import com.mastermarisa.maid_restaurant.utils.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
-import net.minecraft.world.entity.ai.behavior.PositionTracker;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
+public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     public static final String UID = "ApproachWorkBlock";
-    private static final double VERTICAL_TOLERANCE = 4.0;
 
-    private final float movementSpeed;
-    private final double closeEnoughDistSqr;
-    private final Map<EntityMaid, ExecutionNode> pendingNode = new WeakHashMap<>();
+    private final Map<EntityMaid, RecipeNode> pendingNode = new WeakHashMap<>();
 
     public MaidApproachWorkBlockTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
-        super(ImmutableMap.of(ModEntities.TARGET_POS.get(), MemoryStatus.VALUE_ABSENT), maxInterval, 60);
-        this.movementSpeed = movementSpeed;
-        this.closeEnoughDistSqr = closeEnoughDist * closeEnoughDist;
+        super(maxInterval, movementSpeed, closeEnoughDist);
     }
 
     @Override
     public String getUID() { return UID; }
+
+    @Override
+    protected TargetType getTargetType() { return TargetType.APPROACH_WORK_BLOCK; }
+
+    @Override
+    protected boolean shouldClearTarget(EntityMaid maid) {
+        return !MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP);
+    }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
@@ -62,7 +59,7 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
 
     @Override
     protected void start(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.get(maid);
+        RecipeNode node = pendingNode.get(maid);
         if (node == null) return;
 
         ICookCapability capability = node.getCapability();
@@ -74,7 +71,8 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
 
         if (workPos == null) {
             ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
-                    "message.maid_restaurant.no_free_block", capability.getIcon().getDisplayName()));
+                    "message.maid_restaurant.no_free_block",
+                    capability.getIcon().getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
             return;
         }
 
@@ -92,45 +90,21 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
         );
         if (walkPos == null) walkPos = target.below();
 
-        MemoryUtil.setTarget(maid, new BlockPosTracker(target), TargetType.APPROACH_WORK_BLOCK);
-        MemoryUtil.setWalkAndLookTargetMemories(maid, walkPos, target, movementSpeed, 0);
-    }
-
-    @Override
-    protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (!MemoryUtil.isTarget(maid, TargetType.APPROACH_WORK_BLOCK)) {
-            return false;
-        }
-        BlockPos target = getTargetPos(maid);
-        return target != null && !isCloseEnough(maid, target);
-    }
-
-    @Override
-    protected void tick(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (gameTime % 10 != 0) return;
-        BlockPos pos = getWalkTarget(maid);
-        if (pos != null) {
-            MemoryUtil.setIfAbsent(maid, MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(pos, movementSpeed, 0));
-        }
+        walkTo(maid, walkPos, target);
     }
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        ExecutionNode node = pendingNode.remove(maid);
+        RecipeNode node = pendingNode.remove(maid);
         BlockPos target = getTargetPos(maid);
         if (node != null && target != null && isCloseEnough(maid, target)) {
             onReached(level, maid, target, node);
         }
 
-        if (!MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)) {
-            MemoryUtil.removeTarget(maid);
-        }
-        maid.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        maid.setDeltaMovement(Vec3.ZERO);
+        super.stop(level, maid, gameTime);
     }
 
-    private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, ExecutionNode node) {
+    private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, RecipeNode node) {
         if (BlockUsageUtil.isUsed(pos)) return;
 
         ICookCapability capability = node.getCapability();
@@ -145,7 +119,7 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
     }
 
     @Nullable
-    private BlockPos getCachedPos(ServerLevel level, EntityMaid maid, ExecutionNode node) {
+    private BlockPos getCachedPos(ServerLevel level, EntityMaid maid, RecipeNode node) {
         WorkBlockCache cache = maid.getData(ModTaskDataKeys.WORK_BLOCK_CACHE);
         ICookCapability capability = node.getCapability();
         if (cache == null || capability == null) return null;
@@ -159,25 +133,5 @@ public class MaidApproachWorkBlockTask extends MaidCheckRateTask {
         if (!capability.isValidWorkBlock(level, pos)) return null;
 
         return pos;
-    }
-
-    @Nullable
-    private static BlockPos getTargetPos(EntityMaid maid) {
-        return maid.getBrain().getMemory(ModEntities.TARGET_POS.get())
-                .map(PositionTracker::currentBlockPosition)
-                .orElse(null);
-    }
-
-    @Nullable
-    private static BlockPos getWalkTarget(EntityMaid maid) {
-        return maid.getBrain().getMemory(ModEntities.WALK_TARGET.get())
-                .map(PositionTracker::currentBlockPosition)
-                .orElse(null);
-    }
-
-    private boolean isCloseEnough(EntityMaid maid, BlockPos pos) {
-        double distHorizontal = PosUtil.distSqrHorizontal(maid, pos);
-        double distVertical = Math.abs(maid.getY() - pos.getY());
-        return distHorizontal <= closeEnoughDistSqr && distVertical <= VERTICAL_TOLERANCE;
     }
 }

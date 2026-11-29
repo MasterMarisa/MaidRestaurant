@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.data.zone.CuboidZone;
-import com.mastermarisa.maid_restaurant.uitls.ItemData;
+import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;

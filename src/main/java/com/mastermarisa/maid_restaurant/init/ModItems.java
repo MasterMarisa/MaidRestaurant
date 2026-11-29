@@ -18,7 +18,6 @@ public interface ModItems {
     DeferredItem<Item> UNBOUND_MENU = ITEMS.registerItem("unbound_menu", UnboundMenuItem::new, new Item.Properties().stacksTo(1));
     DeferredItem<Item> PORTABLE_MENU = ITEMS.registerItem("portable_menu", PortableMenuItem::new, new Item.Properties().stacksTo(1));
     DeferredItem<Item> BELL_MENU = ITEMS.registerItem("bell_menu", BellMenuItem::new, new Item.Properties().stacksTo(1));
-    DeferredItem<Item> EXCLUSIVE_MENU = ITEMS.registerItem("exclusive_menu", ExclusiveMenuItem::new, new Item.Properties().stacksTo(1));
     DeferredItem<Item> RESTAURANT_MANUAL = ITEMS.registerItem("restaurant_manual", RestaurantManualItem::new, new Item.Properties().stacksTo(1));
     DeferredItem<Item> RESTOCK_ORDER = ITEMS.registerItem("restock_order", RestockOrderItem::new, new Item.Properties().stacksTo(1));
 

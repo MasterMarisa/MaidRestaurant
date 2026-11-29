@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.restaurant;
 
-import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
+import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;

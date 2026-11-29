@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.blockentity;
 
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
-import com.mastermarisa.maid_restaurant.core.order.SpecialOrderRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.init.ModBlocks;
 import com.mastermarisa.maid_restaurant.item.SpecialOrderItem;
@@ -16,9 +15,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class RestaurantCoreBlockEntity extends BaseBlockEntity {
     private static final String TAG_INVENTORY = "inventory";
     private static final String TAG_RESTAURANT = "restaurant";
+    private static final String TAG_OWNER = "owner";
     public static final int SLOT_COUNT = 12;
     private static final int PROCESS_INTERVAL = 20;
     private static final int CYCLE = PROCESS_INTERVAL * SLOT_COUNT;
@@ -37,6 +39,8 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
 
     @Nullable
     private RestaurantKey restaurant;
+    @Nullable
+    private UUID owner;
     private final int phase;
 
     public RestaurantCoreBlockEntity(BlockPos pos, BlockState state) {
@@ -61,7 +65,7 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         if (!(order.getItem() instanceof SpecialOrderItem specialOrder)) {
             return;
         }
-        ISpecialOrder processor = SpecialOrderRegistry.get(specialOrder.getOrderType());
+        ISpecialOrder processor = specialOrder.getProcessor();
         if (processor == null) {
             return;
         }
@@ -79,8 +83,14 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         return this.restaurant;
     }
 
-    public void setRestaurant(@Nullable RestaurantKey restaurant) {
+    @Nullable
+    public UUID getOwner() {
+        return this.owner;
+    }
+
+    public void setRestaurant(@Nullable RestaurantKey restaurant, @Nullable UUID owner) {
         this.restaurant = restaurant;
+        this.owner = owner;
         this.refresh();
     }
 
@@ -89,6 +99,9 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         CompoundTag tag = new CompoundTag();
         if (this.restaurant != null) {
             tag.put(TAG_RESTAURANT, this.restaurant.toTag());
+            if (this.owner != null) {
+                tag.putUUID(TAG_OWNER, this.owner);
+            }
         }
         return tag;
     }
@@ -111,6 +124,9 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
         tag.put(TAG_INVENTORY, this.inventory.serializeNBT(registries));
         if (this.restaurant != null) {
             tag.put(TAG_RESTAURANT, this.restaurant.toTag());
+            if (this.owner != null) {
+                tag.putUUID(TAG_OWNER, this.owner);
+            }
         }
     }
 
@@ -121,7 +137,9 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
             this.inventory.deserializeNBT(registries, tag.getCompound(TAG_INVENTORY));
         }
         if (tag.contains(TAG_RESTAURANT)) {
-            this.restaurant = RestaurantKey.fromTag(tag.getCompound(TAG_RESTAURANT));
+            RestaurantKey restaurant = RestaurantKey.fromTag(tag.getCompound(TAG_RESTAURANT));
+            this.restaurant = restaurant.isEmpty() ? null : restaurant;
+            this.owner = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         }
     }
 }

@@ -1,15 +1,13 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantOrderInfo;
-import com.mastermarisa.maid_restaurant.item.RestaurantManualItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.CancelRestaurantOrderMessage;
 import com.mastermarisa.maid_restaurant.network.message.RequestRestaurantOrdersMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantOrdersMessage;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -24,6 +22,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
 public class RestaurantManualScreen extends Screen {
@@ -63,9 +62,10 @@ public class RestaurantManualScreen extends Screen {
 
     public RestaurantManualScreen(ItemStack itemStack) {
         super(Component.empty());
-        this.restaurant = RestaurantManualItem.getRestaurantKey(itemStack);
+        this.restaurant = RestaurantKey.get(itemStack);
         this.ownerName = RestaurantKey.getOwnerName(itemStack);
-        this.owner = !this.restaurant.isEmpty() && ClientUtil.isLocalPlayer(this.restaurant.owner());
+        UUID owner = RestaurantKey.getOwner(itemStack);
+        this.owner = !this.restaurant.isEmpty() && owner != null && ClientUtil.isLocalPlayer(owner);
         this.cooking = new ArrayList<>();
         this.serving = new ArrayList<>();
         this.cookingTab = new Rectangle(66, 16);
@@ -274,7 +274,7 @@ public class RestaurantManualScreen extends Screen {
     static {
         MINECRAFT = Minecraft.getInstance();
         FONT = MINECRAFT.font;
-        CROSS_MARK = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark.png"), 0, 0, 12, 12, 12, 12);
-        CROSS_MARK_HOVERED = new ImageData(MaidRestaurant.modLoc("textures/gui/restaurant_menu/cross_mark_hovered.png"), 0, 0, 12, 12, 12, 12);
+        CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);
+        CROSS_MARK_HOVERED = new ImageData("textures/gui/restaurant_menu/cross_mark_hovered.png", 0, 0, 12, 12, 12, 12);
     }
 }

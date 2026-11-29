@@ -2,8 +2,8 @@ package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.screen.CookingGuideScreen;
-import com.mastermarisa.maid_restaurant.uitls.IngredientUtil;
-import com.mastermarisa.maid_restaurant.uitls.ItemData;
+import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
+import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;

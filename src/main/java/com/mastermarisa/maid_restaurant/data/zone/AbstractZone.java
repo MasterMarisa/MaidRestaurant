@@ -1,8 +1,8 @@
 package com.mastermarisa.maid_restaurant.data.zone;
 
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.uitls.SerializerRegistry;
+import com.mastermarisa.maid_restaurant.utils.SerializerRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;

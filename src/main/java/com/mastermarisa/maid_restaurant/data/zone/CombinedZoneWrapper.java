@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.zone;
 
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import com.google.common.collect.Iterators;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -12,12 +12,12 @@ import java.util.*;
 public class CombinedZoneWrapper extends AbstractZone implements TagSerializable {
     private final List<AbstractZone> zones;
 
-    public CombinedZoneWrapper(List<AbstractZone> zones) {
-        this.zones = new ArrayList<>(zones);
+    public CombinedZoneWrapper() {
+        this.zones = new ArrayList<>();
     }
 
-    public CombinedZoneWrapper(AbstractZone... zones) {
-        this.zones = new ArrayList<>(Arrays.asList(zones));
+    public CombinedZoneWrapper(List<AbstractZone> zones) {
+        this.zones = new ArrayList<>(zones);
     }
 
     @Override

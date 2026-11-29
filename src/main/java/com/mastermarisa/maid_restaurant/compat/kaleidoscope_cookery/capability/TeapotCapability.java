@@ -13,10 +13,9 @@ import com.mastermarisa.maid_restaurant.capability.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
-import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import com.mastermarisa.maid_restaurant.uitls.FakePlayerUtil;
-import com.mastermarisa.maid_restaurant.uitls.InvUtil;
+import com.mastermarisa.maid_restaurant.utils.FakePlayerUtil;
+import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
@@ -182,7 +181,7 @@ public class TeapotCapability implements ICookCapability {
                 teapot.refresh();
                 InvUtil.getItemToMaid(maid, result.copy());
                 maid.swing(InteractionHand.MAIN_HAND);
-                if (node.calculateCount(new WorldContext(MaidWorldView.of(maid), LevelRecipeLookup.of(level))) <= 0) {
+                if (node.isFinished(WorldContext.of(maid, level))) {
                     return CookResult.DONE;
                 } else {
                     return CookResult.PROGRESS;

@@ -1,8 +1,7 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
-import com.mastermarisa.maid_restaurant.uitls.ItemData;
+import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -42,14 +41,6 @@ public class ChefLicenseItem extends Item implements MenuProvider {
             serverPlayer.openMenu(this, buf -> ItemStack.STREAM_CODEC.encode(buf, stack));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
-
-    public static RestaurantKey getRestaurantKey(ItemStack itemStack) {
-        return RestaurantKey.get(itemStack);
-    }
-
-    public static void setRestaurantKey(ItemStack itemStack, RestaurantKey key, String ownerName) {
-        RestaurantKey.set(itemStack, key, ownerName);
     }
 
     /**

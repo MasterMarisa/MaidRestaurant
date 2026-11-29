@@ -12,7 +12,6 @@ import com.refinedmods.refinedstorage.api.storage.Actor;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.support.network.AbstractNetworkNodeContainerBlockEntity;
 import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkNodeContainer;
-import com.refinedmods.refinedstorage.common.content.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -32,9 +31,6 @@ public class RSStorage implements IMaidStorage {
 
     @Override
     public ResourceLocation getID() { return ID; }
-
-    @Override
-    public ItemStack getIcon() { return Blocks.INSTANCE.getGrid().getDefault().asItem().getDefaultInstance(); }
 
     @Override
     public boolean isValid(Level level, BlockPos pos) {

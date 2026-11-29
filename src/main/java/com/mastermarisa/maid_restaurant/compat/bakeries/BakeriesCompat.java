@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.compat.bakeries;
 import com.mastermarisa.maid_restaurant.compat.bakeries.capability.BlenderCapability;
 import com.mastermarisa.maid_restaurant.compat.bakeries.capability.DoughCraftingTableCapability;
 import com.mastermarisa.maid_restaurant.compat.bakeries.capability.FermentationBoxCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.capability.FlourSieveCapability;
 import com.mastermarisa.maid_restaurant.compat.bakeries.capability.OvenCapability;
 import net.neoforged.fml.ModList;
 
@@ -12,6 +13,7 @@ public class BakeriesCompat {
     public static void registerCapabilities() {
         if (LOADED) {
             DoughCraftingTableCapability.register();
+            FlourSieveCapability.register();
             BlenderCapability.register();
             FermentationBoxCapability.register();
             OvenCapability.register();

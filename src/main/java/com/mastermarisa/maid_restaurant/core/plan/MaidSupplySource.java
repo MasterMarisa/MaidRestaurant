@@ -4,7 +4,7 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
-import com.mastermarisa.maid_restaurant.uitls.ChefScheduler;
+import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -19,6 +19,9 @@ public final class MaidSupplySource implements ISupplySource {
     private final ServerLevel level;
     private final AbstractZone zone;
     private final BlockPos center;
+
+    @Nullable
+    private List<Container> sorted;
 
     private MaidSupplySource(ServerLevel level, AbstractZone zone, BlockPos center) {
         this.level = level;
@@ -35,13 +38,12 @@ public final class MaidSupplySource implements ISupplySource {
     @Override
     public List<SupplyTarget> find(Ingredient ingredient, int want) {
         List<SupplyTarget> targets = new ArrayList<>();
-        for (BlockPos pos : byDistance()) {
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
-            if (storage == null) continue;
+        for (Container container : byDistance()) {
+            if (!container.storage().isValid(level, container.pos())) continue;
 
-            int available = storage.count(level, pos, ingredient);
+            int available = container.storage().count(level, container.pos(), ingredient);
             if (available > 0) {
-                targets.add(new SupplyTarget(pos, Math.min(available, want)));
+                targets.add(new SupplyTarget(container.pos(), Math.min(available, want)));
             }
         }
         return targets;
@@ -50,36 +52,40 @@ public final class MaidSupplySource implements ISupplySource {
     @Override
     @Nullable
     public SupplyTarget findFirst(Ingredient ingredient) {
-        for (BlockPos pos : byDistance()) {
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
-            if (storage == null) continue;
+        for (Container container : byDistance()) {
+            if (!container.storage().isValid(level, container.pos())) continue;
 
-            int available = storage.count(level, pos, ingredient);
-            if (available > 0) return new SupplyTarget(pos, available);
+            int available = container.storage().count(level, container.pos(), ingredient);
+            if (available > 0) return new SupplyTarget(container.pos(), available);
         }
         return null;
     }
 
-    private List<BlockPos> byDistance() {
-        List<BlockPos> positions = new ArrayList<>(containers());
-        positions.sort(Comparator.comparingDouble(pos -> pos.distSqr(center)));
-        return positions;
+    private List<Container> byDistance() {
+        if (sorted == null) {
+            sorted = new ArrayList<>(containers());
+            sorted.sort(Comparator.comparingDouble(container -> container.pos().distSqr(center)));
+        }
+        return sorted;
     }
 
-    private List<BlockPos> containers() {
+    private List<Container> containers() {
         long now = level.getGameTime();
         CachedPositions cached = POSITION_CACHE.get(zone);
-        if (cached != null && now < cached.expiresAt()) return cached.positions();
+        if (cached != null && now < cached.expiresAt()) return cached.containers();
 
-        List<BlockPos> positions = new ArrayList<>();
+        List<Container> containers = new ArrayList<>();
         for (BlockPos pos : zone) {
-            if (StorageRegistry.tryGetAt(level, pos) != null) {
-                positions.add(pos.immutable());
+            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+            if (storage != null) {
+                containers.add(new Container(pos.immutable(), storage));
             }
         }
-        POSITION_CACHE.put(zone, new CachedPositions(now + POSITION_CACHE_TICKS, positions));
-        return positions;
+        POSITION_CACHE.put(zone, new CachedPositions(now + POSITION_CACHE_TICKS, containers));
+        return containers;
     }
 
-    private record CachedPositions(long expiresAt, List<BlockPos> positions) {}
+    private record Container(BlockPos pos, IMaidStorage storage) {}
+
+    private record CachedPositions(long expiresAt, List<Container> containers) {}
 }

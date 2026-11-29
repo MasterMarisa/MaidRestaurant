@@ -13,30 +13,28 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = MaidRestaurant.MOD_ID)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.0.0";
+    private static final String PROTOCOL_VERSION = "1.4.0";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
 
         // client -> server
-        registrar.playToServer(UpdateRestaurantIdMessage.TYPE, UpdateRestaurantIdMessage.STREAM_CODEC, UpdateRestaurantIdMessage::handle);
+        registrar.playToServer(BindRestaurantMessage.TYPE, BindRestaurantMessage.STREAM_CODEC, BindRestaurantMessage::handle);
         registrar.playToServer(SaveRecipeTreeMessage.TYPE, SaveRecipeTreeMessage.STREAM_CODEC, SaveRecipeTreeMessage::handle);
         registrar.playToServer(UpdateUnboundMenuMessage.Remove.TYPE, UpdateUnboundMenuMessage.Remove.STREAM_CODEC, UpdateUnboundMenuMessage.Remove::handle);
         registrar.playToServer(UpdateUnboundMenuMessage.Update.TYPE, UpdateUnboundMenuMessage.Update.STREAM_CODEC, UpdateUnboundMenuMessage.Update::handle);
         registrar.playToServer(BindMenuMessage.TYPE, BindMenuMessage.STREAM_CODEC, BindMenuMessage::handle);
-        registrar.playToServer(SendPortableOrdersMessage.TYPE, SendPortableOrdersMessage.STREAM_CODEC, SendPortableOrdersMessage::handle);
-        registrar.playToServer(SendBellOrdersMessage.TYPE, SendBellOrdersMessage.STREAM_CODEC, SendBellOrdersMessage::handle);
-        registrar.playToServer(SendExclusiveOrdersMessage.TYPE, SendExclusiveOrdersMessage.STREAM_CODEC, SendExclusiveOrdersMessage::handle);
-        registrar.playToServer(StartSelectTargetsMessage.TYPE, StartSelectTargetsMessage.STREAM_CODEC, StartSelectTargetsMessage::handle);
+        registrar.playToServer(SubmitOrdersMessage.TYPE, SubmitOrdersMessage.STREAM_CODEC, SubmitOrdersMessage::handle);
         registrar.playToServer(RequestRestaurantOrdersMessage.TYPE, RequestRestaurantOrdersMessage.STREAM_CODEC, RequestRestaurantOrdersMessage::handle);
         registrar.playToServer(CancelRestaurantOrderMessage.TYPE, CancelRestaurantOrderMessage.STREAM_CODEC, CancelRestaurantOrderMessage::handle);
-        registrar.playToServer(SetCoreRestaurantMessage.TYPE, SetCoreRestaurantMessage.STREAM_CODEC, SetCoreRestaurantMessage::handle);
         registrar.playToServer(SetRestockOrderCountMessage.TYPE, SetRestockOrderCountMessage.STREAM_CODEC, SetRestockOrderCountMessage::handle);
+        registrar.playToServer(RestaurantActionMessage.TYPE, RestaurantActionMessage.STREAM_CODEC, RestaurantActionMessage::handle);
 
         // server -> client
         registrar.playToClient(RestaurantOrdersMessage.TYPE, RestaurantOrdersMessage.STREAM_CODEC, RestaurantOrdersMessage::handle);
         registrar.playToClient(RecipeCacheMessage.TYPE, RecipeCacheMessage.STREAM_CODEC, RecipeCacheMessage::handle);
+        registrar.playToClient(RestaurantListMessage.TYPE, RestaurantListMessage.STREAM_CODEC, RestaurantListMessage::handle);
     }
 
     public static void sendToClientPlayer(ModPacket message, Player player) {

@@ -4,7 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.api.event.MaidTaskEnableEvent;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
-import com.mastermarisa.maid_restaurant.uitls.BlockUsageUtil;
+import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
+import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +25,7 @@ public class MaidTracker {
         maid.getBrain().getMemory(ModEntities.TARGET_POS.get()).ifPresent(p -> {
             BlockUsageUtil.remove(p.currentBlockPosition(), maid.getUUID());
         });
+        CheckRateHelper.clear(maid.getUUID());
     }
 
     @SubscribeEvent

@@ -1,16 +1,16 @@
 package com.mastermarisa.maid_restaurant.item;
 
+import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
-import com.mastermarisa.maid_restaurant.uitls.ItemData;
+import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -44,8 +44,8 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
     }
 
     @Override
-    public ResourceLocation getOrderType() {
-        return RestockOrderProcessor.ID;
+    public ISpecialOrder getProcessor() {
+        return RestockOrderProcessor.INSTANCE;
     }
 
     @Override

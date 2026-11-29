@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.core.plan;
 
-import com.mastermarisa.maid_restaurant.core.tree.ExecutionNode;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 
-public record PlanAction(ExecutionNode node, Resolution resolution) {
+public record PlanAction(RecipeNode node, Resolution resolution) {
 }

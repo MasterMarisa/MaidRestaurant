@@ -16,11 +16,6 @@ public abstract class MaidCheckRateTask extends Behavior<EntityMaid> {
         this.maxInterval = maxInterval;
     }
 
-    public MaidCheckRateTask(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, int maxInterval) {
-        super(entryCondition);
-        this.maxInterval = maxInterval;
-    }
-
     public abstract String getUID();
 
     @Override

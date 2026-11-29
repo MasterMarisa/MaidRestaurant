@@ -6,12 +6,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class StorageRegistry {
     private static final Map<ResourceLocation, IMaidStorage> registry = new LinkedHashMap<>();
     private static final List<IMaidStorage> ordered = new ArrayList<>();
-    private static final Collection<IMaidStorage> orderedView = Collections.unmodifiableCollection(ordered);
 
     public static void register(IMaidStorage storage) {
         registry.put(storage.getID(), storage);
@@ -20,21 +23,8 @@ public class StorageRegistry {
     }
 
     @Nullable
-    public static IMaidStorage get(ResourceLocation id) {
-        return registry.getOrDefault(id, null);
-    }
-
-    public static Collection<IMaidStorage> getAll() {
-        return orderedView;
-    }
-
-    public static void clear() {
-        registry.clear();
-    }
-
-    @Nullable
     public static IMaidStorage tryGetAt(Level level, BlockPos pos) {
-        for (var storage : getAll()) {
+        for (IMaidStorage storage : ordered) {
             if (storage.isValid(level, pos)) {
                 return storage;
             }

@@ -1,6 +1,5 @@
 package com.mastermarisa.maid_restaurant.core.order;
 
-import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
@@ -16,7 +15,6 @@ import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.item.RestockOrderItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -30,7 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class RestockOrderProcessor implements ISpecialOrder {
-    public static final ResourceLocation ID = MaidRestaurant.modLoc("restock_order");
+    public static final RestockOrderProcessor INSTANCE = new RestockOrderProcessor();
     private static final int MAX_BATCH = 64;
     private static final int MAX_TARGETS = 16;
     public static final int MAX_VOLUME = 128;
@@ -38,11 +36,6 @@ public class RestockOrderProcessor implements ISpecialOrder {
     private static final int MAX_CACHES = 256;
 
     private static final Map<UUID, ContainerCache> caches = new ConcurrentHashMap<>();
-
-    @Override
-    public ResourceLocation getID() {
-        return ID;
-    }
 
     @Override
     public boolean process(ServerLevel level, RestaurantKey restaurant, ItemStack order) {
@@ -76,7 +69,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         if (current >= target) {
             return changed;
         }
-        int deficit = target - current - inflight(level, restaurant, orderId);
+        int deficit = target - current - inflight(level, restaurant.uuid(), orderId);
         if (deficit <= 0) {
             return changed;
         }
@@ -92,7 +85,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         request.root.applyCount(LevelRecipeLookup.of(level), batch);
         ServingRequest bound = request.bindRequest(recipe.getIngredient(), batch);
         bound.targets = targets;
-        CookingRequestBus.getInstance(level).enqueue(restaurant, request);
+        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
         return true;
     }
 
@@ -153,7 +146,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         ItemStack sample = items[0].copyWithCount(1);
         for (Container container : containers) {
             if (container.storage().insert(level, container.pos(), sample, true).isEmpty()) {
-                targets.add(new ServingRequest.Target(container.pos(), 0));
+                targets.add(new ServingRequest.Target(container.pos(), ServingRequest.Kind.STORAGE));
                 if (targets.size() >= MAX_TARGETS) {
                     break;
                 }
@@ -162,7 +155,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         return targets;
     }
 
-    private static int inflight(ServerLevel level, RestaurantKey restaurant, UUID orderId) {
+    private static int inflight(ServerLevel level, UUID restaurant, UUID orderId) {
         int total = 0;
         RequestPool<CookingRequest> cooking = CookingRequestBus.getInstance(level).pool(restaurant);
         if (cooking != null) {

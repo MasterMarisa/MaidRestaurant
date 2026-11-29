@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.mastermarisa.maid_restaurant.uitls.TagSerializable;
+import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import org.jetbrains.annotations.Nullable;
@@ -20,10 +20,6 @@ public class RequestPool<T extends TagSerializable> {
 
     public RequestPool(Function<CompoundTag, T> deserializer) {
         this.deserializer = deserializer;
-    }
-
-    public void enqueue(T request) {
-        entries.add(new Entry(request, UUID.randomUUID()));
     }
 
     public void enqueue(T request, UUID id) {

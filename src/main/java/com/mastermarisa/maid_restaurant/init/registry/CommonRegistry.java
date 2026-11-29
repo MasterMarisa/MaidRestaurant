@@ -3,8 +3,6 @@ package com.mastermarisa.maid_restaurant.init.registry;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
 import com.mastermarisa.maid_restaurant.capability.CraftingTableCapability;
-import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
-import com.mastermarisa.maid_restaurant.core.order.SpecialOrderRegistry;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
@@ -33,7 +31,6 @@ public class CommonRegistry {
         event.enqueueWork(CommonRegistry::registerSerializers);
         event.enqueueWork(CommonRegistry::registerCapabilities);
         event.enqueueWork(CommonRegistry::registerStorages);
-        event.enqueueWork(CommonRegistry::registerOrders);
     }
 
     private static void registerSerializers() {
@@ -63,10 +60,6 @@ public class CommonRegistry {
                 com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat.registerStorages());
         runCompat("refinedstorage", () ->
                 com.mastermarisa.maid_restaurant.compat.rs.RSCompat.registerStorages());
-    }
-
-    private static void registerOrders() {
-        SpecialOrderRegistry.register(new RestockOrderProcessor());
     }
 
     /**
