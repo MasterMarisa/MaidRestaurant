@@ -11,7 +11,7 @@
     {
       "type": "patchouli:text",
       "title": "Writing an Order",
-      "text": "Right-click to open the editor. Put a $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$() in the left slot and a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() in the right slot, then enter the target amount."
+      "text": "Right-click to open the editor. Use the buttons on the left to pick the $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)area$()$(), put a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() in the right slot, then enter the target amount."
     },
     {
       "type": "patchouli:text",

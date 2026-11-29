@@ -1,23 +1,19 @@
 {
-  "name": "区域定义",
-  "icon": "maid_restaurant:pointset_zone_definition",
+  "name": "区域选取",
+  "icon": "maid_restaurant:chef_license",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(#055864)区域$()就是一组方块位置。$(br)女仆不会自己判断哪里是厨房，只会在规定的$(#055864)区域$()内寻找可用的方块。$(br2)$(#055864)区域定义$()是一类用于记录$(#055864)区域$()的物品，模组中大部分需要指定$(#055864)区域$()的地方都会用到$(#055864)区域定义$()。"
+      "text": "$(#055864)区域$()就是一组方块位置。$(br)女仆不会自己判断哪里是厨房，只会在规定的$(#055864)区域$()内寻找可用的方块。$(br2)区域直接保存在$(l:maid_restaurant:glossary/licenses)$(#055864)$(n)厨师执照$()$()和$(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)补货订单$()$()里，每个分组只需要一个区域。"
     },
     {
-      "type": "patchouli:spotlight",
-      "title": "长方体区域定义",
-      "item": "maid_restaurant:cuboid_zone_definition",
-      "text": "把方正的厨房或仓库一次圈好。$(br2)它记录两个对角方块之间的$(bold)全部位置$()，范围内的空气方块也会一并算进$(#055864)区域$()，所以边框要贴紧实际使用的地方，以减少遍历$(#055864)区域$()的性能损耗。"
+      "type": "patchouli:text",
+      "text": "打开执照界面，每一行区域有三个按钮：$(br)$(li)$(#055864)长方体选取$()：右键两个对角方块即可完成。记录两个角之间的$(bold)全部位置$()，范围内的空气方块也会一并算进区域，所以边框要贴紧实际使用的地方。$(li)$(#055864)点集选取$()：右键方块逐个添加/移除，只记录真正需要的位置，适合不规则的厨房。$(li)$(#055864)清除$()：清空这一组已设置的区域。"
     },
     {
-      "type": "patchouli:spotlight",
-      "title": "点集区域定义",
-      "item": "maid_restaurant:pointset_zone_definition",
-      "text": "只记录真正需要的位置。$(br2)它记录一组有序的位置，由使用者逐个点选，适合不规则的厨房，或只需要盯住少数几个方块的场合。"
+      "type": "patchouli:text",
+      "text": "点击选取按钮后界面会关闭，手持物品发光表示正在选取。$(br2)长方体：右键第二个角点后自动完成。$(br)点集：右键空气完成，潜行 + 右键取消。$(br2)选取结果会在$(#055864)动作栏$()中提示。"
     }
   ],
   "sortnum": 0

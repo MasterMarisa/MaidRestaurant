@@ -6,7 +6,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 
 import java.util.function.Consumer;
@@ -47,20 +46,6 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .requires(Items.CHEST)
                 .requires(ModItems.COOKING_GUIDE.get())
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
-                .save(consumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CUBOID_ZONE_DEFINITION.get())
-                .requires(Items.PAPER)
-                .requires(Items.LIGHT_BLUE_DYE)
-                .requires(Items.CHEST)
-                .unlockedBy("has_paper", has(Items.PAPER))
-                .save(consumer);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.POINTSET_ZONE_DEFINITION.get())
-                .requires(Items.PAPER)
-                .requires(Items.LIGHT_BLUE_DYE)
-                .requires(ItemTags.WOODEN_BUTTONS)
-                .unlockedBy("has_paper", has(Items.PAPER))
                 .save(consumer);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COOKING_GUIDE.get())

@@ -17,6 +17,7 @@ public final class ClientRestaurantList {
     private static List<RestaurantListMessage.Entry> entries = List.of();
     private static final Set<UUID> removed = new HashSet<>();
     private static int version;
+    private static boolean received;
     @Nullable
     private static UUID created;
 
@@ -32,6 +33,7 @@ public final class ClientRestaurantList {
         }
         entries = next;
         created = message.created();
+        received = true;
         version++;
         if (!message.error().isEmpty()) {
             Minecraft.getInstance().gui.setOverlayMessage(Component.translatable(message.error()), false);
@@ -67,10 +69,15 @@ public final class ClientRestaurantList {
         return removed.contains(uuid);
     }
 
+    public static boolean received() {
+        return received;
+    }
+
     public static void clear() {
         entries = List.of();
         removed.clear();
         created = null;
+        received = false;
         version++;
     }
 

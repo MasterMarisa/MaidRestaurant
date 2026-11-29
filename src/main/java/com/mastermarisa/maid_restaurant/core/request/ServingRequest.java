@@ -1,8 +1,8 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.google.gson.JsonElement;
-import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -53,11 +53,8 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
         return this.sources.get(0);
     }
 
-    public Source removeFirstSource() {
-        if (!this.sources.isEmpty()) {
-            return this.sources.remove(0);
-        }
-        return null;
+    public void removeFirstSource() {
+        this.sources.remove(0);
     }
 
     @Override

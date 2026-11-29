@@ -2,11 +2,7 @@ package com.mastermarisa.maid_restaurant.core.order;
 
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
-import com.mastermarisa.maid_restaurant.core.request.RequestPool;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
+import com.mastermarisa.maid_restaurant.core.request.*;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
@@ -40,7 +36,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
     @Override
     public boolean process(ServerLevel level, RestaurantKey restaurant, ItemStack order) {
         ItemStackHandler inventory = RestockOrderItem.getInventory(order);
-        AbstractZone zone = RestockOrderItem.getZone(inventory);
+        AbstractZone zone = RestockOrderItem.getZone(order);
         if (zone == null || zone.size() > MAX_VOLUME) {
             return false;
         }
@@ -133,7 +129,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
                 return limit;
             }
         }
-        return (int) Math.min(total, Integer.MAX_VALUE);
+        return (int) total;
     }
 
     private static List<ServingRequest.Target> findTargets(ServerLevel level, List<Container> containers,

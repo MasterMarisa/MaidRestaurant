@@ -14,7 +14,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -26,7 +25,7 @@ import java.util.*;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class MenuScreen extends Screen {
+public class MenuScreen extends ModScreen {
     private static final Minecraft MINECRAFT;
     private static final Font FONT;
 

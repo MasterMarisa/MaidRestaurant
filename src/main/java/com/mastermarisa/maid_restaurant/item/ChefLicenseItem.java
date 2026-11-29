@@ -1,28 +1,44 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
-import net.minecraft.nbt.CompoundTag;
+import com.mastermarisa.maid_restaurant.client.gui.screen.ChefLicenseScreen;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
-public class ChefLicenseItem extends Item implements MenuProvider {
-    private static final String TAG_INVENTORY = "inventory";
+public class ChefLicenseItem extends Item implements IZoneHolder {
+    private static final Set<ZoneSlot> ZONE_SLOTS = Collections.unmodifiableSet(
+            EnumSet.of(ZoneSlot.WORK, ZoneSlot.STORAGE, ZoneSlot.PREP));
 
     public ChefLicenseItem(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return ZoneSelection.isSelecting(stack) || super.isFoil(stack);
+    }
+
+    @Override
+    public Set<ZoneSlot> zoneSlots() {
+        return ZONE_SLOTS;
     }
 
     @Override
@@ -31,33 +47,26 @@ public class ChefLicenseItem extends Item implements MenuProvider {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, this, buf -> buf.writeItem(stack));
+        if (ZoneSelection.isSelecting(stack)) {
+            if (!level.isClientSide()) {
+                ZoneSelectionHandler.onUseAir(stack, player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
+        if (level.isClientSide()) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ChefLicenseScreen.open(stack));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
-    public static ItemStackHandler getInventory(ItemStack stack) {
-        ItemStackHandler handler = new ItemStackHandler(12);
-        CompoundTag tag = stack.getTag();
-        if (tag != null && tag.contains(TAG_INVENTORY)) {
-            handler.deserializeNBT(tag.getCompound(TAG_INVENTORY));
-        }
-        return handler;
-    }
-
-    public static void setInventory(ItemStack stack, ItemStackHandler handler) {
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.put(TAG_INVENTORY, handler.serializeNBT());
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return ZoneSelectionHandler.onUseBlock(stack, context);
     }
 
     @Override
-    public Component getDisplayName() {
-        return Component.empty();
-    }
-
-    @Override
-    public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
-        return new ChefLicenseContainer(id, inv, player.getMainHandItem());
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        RestaurantKey.appendTooltipIfBound(stack, level, tooltip);
     }
 }

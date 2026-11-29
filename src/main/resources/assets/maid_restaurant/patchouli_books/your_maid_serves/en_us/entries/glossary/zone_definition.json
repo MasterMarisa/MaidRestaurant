@@ -1,23 +1,19 @@
 {
-  "name": "Zone Definition",
-  "icon": "maid_restaurant:pointset_zone_definition",
+  "name": "Zone Selection",
+  "icon": "maid_restaurant:chef_license",
   "category": "maid_restaurant:glossary",
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(#055864)zone$() is a set of block positions. A maid cannot tell where the kitchen is; she only searches for usable blocks inside the given $(#055864)zone$().$(br2)$(#055864)Zone definitions$() are items that record a $(#055864)zone$(). Most places in the mod that need a $(#055864)zone$() use one."
+      "text": "A $(#055864)zone$() is a set of block positions. A maid cannot tell where the kitchen is; she only searches for usable blocks inside the given $(#055864)zone$().$(br2)Zones are stored on the $(l:maid_restaurant:glossary/licenses)$(#055864)$(n)Chef License$()$() and $(l:maid_restaurant:glossary/restock_order)$(#055864)$(n)Restock Order$()$() themselves; each group only needs one zone."
     },
     {
-      "type": "patchouli:spotlight",
-      "title": "Cuboid Zone Definition",
-      "item": "maid_restaurant:cuboid_zone_definition",
-      "text": "Mark a rectangular kitchen or storage room in one go.$(br2)It records $(bold)every position$() between two opposite corners, air included. Keep it tight to reduce the cost of scanning the $(#055864)zone$()."
+      "type": "patchouli:text",
+      "text": "Open the license screen: every zone row has three buttons.$(br)$(li)$(#055864)Cuboid$(): right-click two opposite corners. It records $(bold)every position$() between them, air included, so keep the box tight.$(li)$(#055864)Point set$(): right-click blocks to add or remove them one by one. Good for irregular kitchens.$(li)$(#055864)Clear$(): remove the zone of that group."
     },
     {
-      "type": "patchouli:spotlight",
-      "title": "Point-Set Zone Definition",
-      "item": "maid_restaurant:pointset_zone_definition",
-      "text": "Record only the positions you need; pick them one by one. Good for irregular kitchens."
+      "type": "patchouli:text",
+      "text": "Clicking a selection button closes the screen and makes the held item glint while selecting.$(br2)Cuboid: finishes automatically on the second corner.$(br)Point set: right-click air to finish, sneak + right-click to cancel.$(br2)Progress is reported in the $(#055864)action bar$()."
     }
   ],
   "sortnum": 0

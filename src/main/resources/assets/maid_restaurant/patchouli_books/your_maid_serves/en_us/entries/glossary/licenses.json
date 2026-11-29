@@ -15,7 +15,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "The screen has 3 groups of 4 slots, 12 in total, marked $(#055864)work area$(), $(#055864)storage area$() and $(#055864)prep area$().$(br2)Place $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)Zone Definition$()$() items in the matching slots to define the maid's $(#055864)work areas$()."
+      "text": "The screen has three zone rows: $(#055864)work area$(), $(#055864)storage area$() and $(#055864)prep area$().$(br2)Use the buttons on each row to pick the $(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)zone$()$() for that group."
     },
     {
       "type": "patchouli:spotlight",

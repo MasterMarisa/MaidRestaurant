@@ -1,9 +1,11 @@
 package com.mastermarisa.maid_restaurant.utils;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.util.INBTSerializable;
 
+import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -31,5 +33,18 @@ public class SerializerRegistry<T extends INBTSerializable<CompoundTag>> {
     public T deserialize(CompoundTag tag) {
         ResourceLocation type = new ResourceLocation(tag.getString("type"));
         return deserializerByKey.get(type).apply(tag.getCompound("data"));
+    }
+
+    @Nullable
+    public T tryDeserialize(@Nullable CompoundTag tag) {
+        if (tag == null || !tag.contains("type", Tag.TAG_STRING)) {
+            return null;
+        }
+        ResourceLocation type = ResourceLocation.tryParse(tag.getString("type"));
+        if (type == null) {
+            return null;
+        }
+        Function<CompoundTag, ? extends T> deserializer = deserializerByKey.get(type);
+        return deserializer == null ? null : deserializer.apply(tag.getCompound("data"));
     }
 }

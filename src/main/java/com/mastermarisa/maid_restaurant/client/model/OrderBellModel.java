@@ -42,7 +42,6 @@ public class OrderBellModel extends HierarchicalModel<Entity> {
 
     @Override
     public void setupAnim(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
     }
 
     @Override

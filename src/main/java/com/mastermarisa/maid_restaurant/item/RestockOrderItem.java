@@ -4,6 +4,9 @@ import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneStorage;
 import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -11,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.items.ItemStackHandler;
@@ -25,14 +30,15 @@ import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
+public class RestockOrderItem extends SpecialOrderItem implements MenuProvider, IZoneHolder {
     private static final String TAG_ORDER_ID = "order_id";
     private static final String TAG_INVENTORY = "inventory";
     private static final String TAG_COUNT = "count";
-    public static final int SLOT_ZONE = 0;
-    public static final int SLOT_RECIPE = 1;
+    private static final Set<ZoneSlot> ZONE_SLOTS = Set.of(ZoneSlot.AREA);
+    public static final int SLOT_RECIPE = 0;
     public static final int MAX_COUNT = 4096;
 
     public RestockOrderItem(Properties properties) {
@@ -45,10 +51,31 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
     }
 
     @Override
+    public boolean isFoil(ItemStack stack) {
+        return ZoneSelection.isSelecting(stack) || super.isFoil(stack);
+    }
+
+    @Override
+    public Set<ZoneSlot> zoneSlots() {
+        return ZONE_SLOTS;
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return ZoneSelectionHandler.onUseBlock(stack, context);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
+        }
+        if (ZoneSelection.isSelecting(stack)) {
+            if (!level.isClientSide()) {
+                ZoneSelectionHandler.onUseAir(stack, player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             NetworkHooks.openScreen(serverPlayer, this, buf -> buf.writeItem(stack));
@@ -80,16 +107,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
 
     @Nullable
     public static AbstractZone getZone(ItemStack itemStack) {
-        return getZone(getInventory(itemStack));
-    }
-
-    @Nullable
-    public static AbstractZone getZone(ItemStackHandler inventory) {
-        ItemStack definition = inventory.getStackInSlot(SLOT_ZONE);
-        if (definition.getItem() instanceof ZoneDefinitionItem) {
-            return ZoneDefinitionItem.getZone(definition);
-        }
-        return null;
+        return ZoneStorage.get(itemStack, ZoneSlot.AREA);
     }
 
     @Nullable
@@ -130,7 +148,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
     }
 
     public static ItemStackHandler getInventory(ItemStack stack) {
-        ItemStackHandler handler = new ItemStackHandler(2);
+        ItemStackHandler handler = new ItemStackHandler(1);
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(TAG_INVENTORY)) {
             handler.deserializeNBT(tag.getCompound(TAG_INVENTORY));
@@ -166,7 +184,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
             tooltip.add(value);
             tooltip.add(Component.translatable("tooltip.maid_restaurant.count", getCount(stack)).withStyle(ChatFormatting.GRAY));
         }
-        AbstractZone zone = getZone(inventory);
+        AbstractZone zone = getZone(stack);
         if (zone == null) {
             tooltip.add(Component.translatable("tooltip.maid_restaurant.no_zone").withStyle(ChatFormatting.DARK_GRAY));
         } else if (zone.size() > RestockOrderProcessor.MAX_VOLUME) {

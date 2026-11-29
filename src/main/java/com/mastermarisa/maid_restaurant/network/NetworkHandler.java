@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.4.0";
+    private static final String PROTOCOL_VERSION = "1.5.1";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(MaidRestaurant.modLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
@@ -32,6 +32,7 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, RecipeCacheMessage.class, RecipeCacheMessage::encode, RecipeCacheMessage::decode, RecipeCacheMessage::handle);
         CHANNEL.registerMessage(packetId++, RestaurantActionMessage.class, RestaurantActionMessage::encode, RestaurantActionMessage::decode, RestaurantActionMessage::handle);
         CHANNEL.registerMessage(packetId++, RestaurantListMessage.class, RestaurantListMessage::encode, RestaurantListMessage::decode, RestaurantListMessage::handle);
+        CHANNEL.registerMessage(packetId++, SelectZoneMessage.class, SelectZoneMessage::encode, SelectZoneMessage::decode, SelectZoneMessage::handle);
     }
 
     public static void sendToClientPlayer(Object message, Player player) {

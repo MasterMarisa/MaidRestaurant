@@ -23,7 +23,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -42,7 +41,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
-public class UnboundMenuScreen extends Screen {
+public class UnboundMenuScreen extends ModScreen {
     private static final Minecraft minecraft;
     private static final Font font;
     private static final ImageData MENU;

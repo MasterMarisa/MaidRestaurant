@@ -6,7 +6,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "maid_restaurant:restock_order",
-      "text": "$(#055864)补货订单$()可以让餐厅把指定$(#055864)区域$()内指定物品的数量维持在指定数量以上。$(br2)主手右键打开编辑界面。左边格子放置$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域定义$()$()，右边格子放置$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()，在输入栏中填入目标数量。"
+      "text": "$(#055864)补货订单$()可以让餐厅把指定$(#055864)区域$()内指定物品的数量维持在指定数量以上。$(br2)主手右键打开编辑界面。左边的按钮用于选取$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域$()$()，右边格子放置$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()，在输入栏中填入目标数量。"
     },
     {
       "type": "patchouli:text",

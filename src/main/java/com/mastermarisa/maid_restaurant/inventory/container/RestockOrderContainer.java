@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.inventory.container;
 import com.mastermarisa.maid_restaurant.init.ModContainers;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import com.mastermarisa.maid_restaurant.item.RestockOrderItem;
-import com.mastermarisa.maid_restaurant.item.ZoneDefinitionItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -27,8 +26,7 @@ public class RestockOrderContainer extends AbstractContainerMenu {
         this.order = order;
         this.inventory = RestockOrderItem.getInventory(order);
 
-        this.addSlot(new OrderSlotHandler(inventory, RestockOrderItem.SLOT_ZONE, 26, 34, order));
-        this.addSlot(new OrderSlotHandler(inventory, RestockOrderItem.SLOT_RECIPE, 52, 34, order));
+        this.addSlot(new OrderSlotHandler(inventory, RestockOrderItem.SLOT_RECIPE, 68, 34, order));
 
         for (int si = 0; si < 3; ++si)
             for (int sj = 0; sj < 9; ++sj)
@@ -48,11 +46,11 @@ public class RestockOrderContainer extends AbstractContainerMenu {
         if (slot.hasItem()) {
             ItemStack stack2 = slot.getItem();
             stack1 = stack2.copy();
-            if (i < 2) {
-                if (!this.moveItemStackTo(stack2, 2, 38, true)) {
+            if (i == 0) {
+                if (!this.moveItemStackTo(stack2, 1, 37, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(stack2, 0, 2, false)) {
+            } else if (!this.moveItemStackTo(stack2, 0, 1, false)) {
                 return ItemStack.EMPTY;
             }
             if (stack2.isEmpty()) {
@@ -96,9 +94,7 @@ public class RestockOrderContainer extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return this.getSlotIndex() == RestockOrderItem.SLOT_ZONE
-                    ? stack.getItem() instanceof ZoneDefinitionItem
-                    : stack.getItem() instanceof CookingGuideItem;
+            return stack.getItem() instanceof CookingGuideItem;
         }
     }
 }

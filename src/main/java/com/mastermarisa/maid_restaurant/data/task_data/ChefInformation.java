@@ -2,8 +2,9 @@ package com.mastermarisa.maid_restaurant.data.task_data;
 
 import com.github.tartaricacid.touhoulittlemaid.api.entity.data.TaskDataKey;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.data.zone.CombinedZoneWrapper;
+import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
@@ -14,61 +15,63 @@ public class ChefInformation implements INBTSerializable<CompoundTag> {
     private static final String TAG_PREP_ZONE = "prep_zone";
 
     @Nullable
-    private CombinedZoneWrapper workZone;
+    private AbstractZone workZone;
     @Nullable
-    private CombinedZoneWrapper storageZone;
+    private AbstractZone storageZone;
     @Nullable
-    private CombinedZoneWrapper prepZone;
+    private AbstractZone prepZone;
 
     public ChefInformation() {}
 
-    public ChefInformation(@Nullable CombinedZoneWrapper workZone,
-                           @Nullable CombinedZoneWrapper storageZone,
-                           @Nullable CombinedZoneWrapper prepZone) {
+    public ChefInformation(@Nullable AbstractZone workZone,
+                           @Nullable AbstractZone storageZone,
+                           @Nullable AbstractZone prepZone) {
         this.workZone = workZone;
         this.storageZone = storageZone;
         this.prepZone = prepZone;
     }
 
     @Nullable
-    public CombinedZoneWrapper getWorkZone() {
+    public AbstractZone getWorkZone() {
         return workZone;
     }
 
     @Nullable
-    public CombinedZoneWrapper getStorageZone() {
+    public AbstractZone getStorageZone() {
         return storageZone;
     }
 
     @Nullable
-    public CombinedZoneWrapper getPrepZone() { return prepZone; }
+    public AbstractZone getPrepZone() { return prepZone; }
 
     @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         if (workZone != null) {
-            tag.put(TAG_WORK_ZONE, workZone.serializeNBT());
+            tag.put(TAG_WORK_ZONE, AbstractZone.REGISTRY.serialize(workZone));
         }
         if (storageZone != null) {
-            tag.put(TAG_STORAGE_ZONE, storageZone.serializeNBT());
+            tag.put(TAG_STORAGE_ZONE, AbstractZone.REGISTRY.serialize(storageZone));
         }
         if (prepZone != null) {
-            tag.put(TAG_PREP_ZONE, prepZone.serializeNBT());
+            tag.put(TAG_PREP_ZONE, AbstractZone.REGISTRY.serialize(prepZone));
         }
         return tag;
     }
 
     @Override
     public void deserializeNBT(CompoundTag tag) {
-        if (tag.contains(TAG_WORK_ZONE)) {
-            workZone = CombinedZoneWrapper.fromNBT(tag.getCompound(TAG_WORK_ZONE));
+        workZone = readZone(tag, TAG_WORK_ZONE);
+        storageZone = readZone(tag, TAG_STORAGE_ZONE);
+        prepZone = readZone(tag, TAG_PREP_ZONE);
+    }
+
+    @Nullable
+    private static AbstractZone readZone(CompoundTag tag, String key) {
+        if (!tag.contains(key, Tag.TAG_COMPOUND)) {
+            return null;
         }
-        if (tag.contains(TAG_STORAGE_ZONE)) {
-            storageZone = CombinedZoneWrapper.fromNBT(tag.getCompound(TAG_STORAGE_ZONE));
-        }
-        if (tag.contains(TAG_PREP_ZONE)) {
-            prepZone = CombinedZoneWrapper.fromNBT(tag.getCompound(TAG_PREP_ZONE));
-        }
+        return AbstractZone.REGISTRY.tryDeserialize(tag.getCompound(key));
     }
 
     public static ChefInformation fromNBT(CompoundTag tag) {
