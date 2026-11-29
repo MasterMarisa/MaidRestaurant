@@ -4,12 +4,13 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
@@ -120,7 +121,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
                 return;
             }
 
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
             if (storage == null) return;
 
             maid.swing(InteractionHand.OFF_HAND);

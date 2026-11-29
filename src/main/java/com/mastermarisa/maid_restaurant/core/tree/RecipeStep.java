@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.tree;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
@@ -13,7 +13,7 @@ public record RecipeStep(ResourceLocation capabilityID, ResourceLocation recipeI
 
     @Nullable
     public ICookCapability getCapability() {
-        return CapabilityRegistry.get(capabilityID);
+        return CookCapabilityRegistry.get(capabilityID);
     }
 
     public RecipeStep copy() {

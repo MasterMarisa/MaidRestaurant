@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.tree;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
@@ -124,7 +124,7 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
     @Nullable
     public ICookCapability getCapability() {
         if (step != null) {
-            return CapabilityRegistry.get(step.capabilityID());
+            return CookCapabilityRegistry.get(step.capabilityID());
         }
         return null;
     }

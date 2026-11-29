@@ -7,10 +7,6 @@ import net.minecraftforge.common.crafting.StrictNBTIngredient;
 
 public class IngredientUtil {
     public static boolean equals(Ingredient a, Ingredient b) {
-        if (a == null || b == null) {
-            return a == b;
-        }
-
         if (a == b) {
             return true;
         }

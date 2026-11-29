@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.utils;
+package com.mastermarisa.maid_restaurant.maid;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.inventory.handler.BaubleItemHandler;

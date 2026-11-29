@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.capability;
+package com.mastermarisa.maid_restaurant.api;
 
 public enum CookResult {
     PROGRESS,

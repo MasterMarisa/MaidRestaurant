@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.google.gson.JsonElement;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -151,7 +151,7 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
         );
 
         public static Kind kindAt(Level level, BlockPos pos) {
-            return StorageRegistry.tryGetAt(level, pos) != null ? Kind.STORAGE : Kind.PLACE_BLOCK;
+            return MaidStorageRegistry.tryGetAt(level, pos) != null ? Kind.STORAGE : Kind.PLACE_BLOCK;
         }
     }
 }

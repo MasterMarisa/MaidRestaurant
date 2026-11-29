@@ -1,9 +1,9 @@
-package com.mastermarisa.maid_restaurant.compat.bakeries.capability;
+package com.mastermarisa.maid_restaurant.compat.bakeries.cook;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CookResult;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
@@ -28,7 +28,7 @@ public class OvenCapability implements ICookCapability {
     public static final ResourceLocation ID = new ResourceLocation("bakeries", "oven");
 
     public static void register() {
-        CapabilityRegistry.register(new OvenCapability());
+        CookCapabilityRegistry.register(new OvenCapability());
     }
 
     @Override

@@ -4,14 +4,14 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
-import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -99,7 +99,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
             return;
         }
 
-        IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+        IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
         if (storage == null) return;
 
         int inserted = 0;
@@ -125,7 +125,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
     @Nullable
     private BlockPos findStorageTarget(ServerLevel level, AbstractZone zone, List<ItemStack> results) {
         for (BlockPos pos : zone) {
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
             if (storage == null) continue;
 
             for (ItemStack stack : results) {

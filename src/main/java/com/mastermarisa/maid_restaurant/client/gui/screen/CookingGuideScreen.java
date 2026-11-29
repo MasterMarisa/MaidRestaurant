@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.client.gui.widget.RecipeSelectOverlay;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
@@ -232,7 +232,7 @@ public class CookingGuideScreen extends ModScreen {
             this.cachedType = this.selectOverlay.getSelectedType();
         }
         this.selectOverlay = null;
-        ICookCapability capability = CapabilityRegistry.get(type);
+        ICookCapability capability = CookCapabilityRegistry.get(type);
         if (capability != null) {
             if (this.selectedNode == null) {
                 this.root = fromRecipe(capability.getID(), recipeId);

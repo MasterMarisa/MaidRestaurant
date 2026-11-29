@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.capability;
+package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.cook;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.kitchen.ChoppingBoardBlockEntity;
@@ -7,8 +7,8 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagMod;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CookResult;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
@@ -38,7 +38,7 @@ public class ChoppingBoardCapability implements ICookCapability {
     private static Method RESET_BOARD_DATA_METHOD = null;
 
     public static void register() {
-        CapabilityRegistry.register(new ChoppingBoardCapability());
+        CookCapabilityRegistry.register(new ChoppingBoardCapability());
     }
 
     @Override

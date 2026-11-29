@@ -9,6 +9,7 @@ import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.*;
@@ -83,11 +84,9 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         }
 
         ChatBubbleUtil.removeChatBubble(maid);
-        BlockPos walkPos = MergeUtil.mergeNullable(
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target),
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target.below()),
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target.above())
-        );
+        BlockPos walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target);
+        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.below());
+        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.above());
         if (walkPos == null) walkPos = target.below();
 
         walkTo(maid, walkPos, target);

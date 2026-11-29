@@ -6,7 +6,7 @@ import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSummary;
-import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.item.RestockOrderItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.SelectZoneMessage;

@@ -1,8 +1,8 @@
 package com.mastermarisa.maid_restaurant.init.registry;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CraftingTableCapability;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
 import com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat;
 import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
 import com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat;
@@ -11,7 +11,7 @@ import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeT
 import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -31,7 +31,7 @@ public class CommonRegistry {
     }
 
     private static void registerCapabilities() {
-        CapabilityRegistry.register(new CraftingTableCapability());
+        CookCapabilityRegistry.register(new CraftingTableCapability());
         KaleidoscopeCookeryCompat.registerCapabilities();
         KaleidoscopeTavernCompat.registerCapabilities();
         BakeriesCompat.registerCapabilities();
@@ -39,8 +39,8 @@ public class CommonRegistry {
     }
 
     private static void registerStorages() {
-        StorageRegistry.register(new CommonStorage());
-        StorageRegistry.register(new CreativeCrateStorage());
+        MaidStorageRegistry.register(new CommonStorage());
+        MaidStorageRegistry.register(new CreativeCrateStorage());
         KaleidoscopeCookeryCompat.registerStorages();
         AE2Compat.registerStorages();
         RSCompat.registerStorages();

@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern;
 
-import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.capability.ShakerCapability;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.cook.ShakerCapability;
 import net.minecraftforge.fml.ModList;
 
 public class KaleidoscopeTavernCompat {

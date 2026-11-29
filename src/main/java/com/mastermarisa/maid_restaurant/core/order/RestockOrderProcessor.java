@@ -3,7 +3,7 @@ package com.mastermarisa.maid_restaurant.core.order;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.request.*;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
@@ -113,7 +113,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
             if (++volume > MAX_VOLUME) {
                 break;
             }
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
             if (storage != null) {
                 containers.add(new Container(pos, storage));
             }

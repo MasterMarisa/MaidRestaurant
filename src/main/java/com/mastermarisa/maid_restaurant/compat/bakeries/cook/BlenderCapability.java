@@ -1,9 +1,9 @@
-package com.mastermarisa.maid_restaurant.compat.bakeries.capability;
+package com.mastermarisa.maid_restaurant.compat.bakeries.cook;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CookResult;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
@@ -38,7 +38,7 @@ public class BlenderCapability implements ICookCapability {
     private static final Map<Item, Ingredient> CARRIER_MAP = new ConcurrentHashMap<>();
 
     public static void register() {
-        CapabilityRegistry.register(new BlenderCapability());
+        CookCapabilityRegistry.register(new BlenderCapability());
     }
 
     @Override

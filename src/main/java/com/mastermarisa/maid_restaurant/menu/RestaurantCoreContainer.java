@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.inventory.container;
+package com.mastermarisa.maid_restaurant.menu;
 
 import com.mastermarisa.maid_restaurant.block.RestaurantCoreBlock;
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;

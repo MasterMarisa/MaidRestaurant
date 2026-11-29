@@ -2,10 +2,10 @@ package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
-import com.mastermarisa.maid_restaurant.utils.WaiterScheduler;
+import com.mastermarisa.maid_restaurant.maid.WaiterScheduler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +37,7 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
 
     public boolean hasSource(ServerLevel level, ServingRequest request) {
         for (ServingRequest.Source source : request.sources) {
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, source.pos());
+            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, source.pos());
             if (storage != null && storage.count(level, source.pos(), request.dish) > 0) {
                 return true;
             }

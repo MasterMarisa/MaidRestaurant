@@ -1,10 +1,10 @@
 package com.mastermarisa.maid_restaurant.compat.bakeries;
 
-import com.mastermarisa.maid_restaurant.compat.bakeries.capability.BlenderCapability;
-import com.mastermarisa.maid_restaurant.compat.bakeries.capability.DoughCraftingTableCapability;
-import com.mastermarisa.maid_restaurant.compat.bakeries.capability.FermentationBoxCapability;
-import com.mastermarisa.maid_restaurant.compat.bakeries.capability.FlourSieveCapability;
-import com.mastermarisa.maid_restaurant.compat.bakeries.capability.OvenCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.cook.BlenderCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.cook.DoughCraftingTableCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.cook.FermentationBoxCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.cook.FlourSieveCapability;
+import com.mastermarisa.maid_restaurant.compat.bakeries.cook.OvenCapability;
 import net.minecraftforge.fml.ModList;
 
 public class BakeriesCompat {

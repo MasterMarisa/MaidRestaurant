@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.client.gui.widget;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.utils.RenderUtil;
@@ -60,14 +60,14 @@ public class RecipeSelectOverlay extends UIElement {
                 }
             }
         } else {
-            for (var capability : CapabilityRegistry.getAll()) {
+            for (var capability : CookCapabilityRegistry.getAll()) {
                 RecipeType<?> type = capability.getRecipeType();
                 List<Recipe<?>> recipes = RecipeCacheBuilder.getAllRecipesFor(level.getRecipeManager(), type);
                 recipes = recipes.stream().filter(r -> !r.getResultItem(level.registryAccess()).isEmpty()).toList();
                 this.recipeMap.put(type, recipes);
             }
         }
-        this.recipeTypes = CapabilityRegistry.getRegisteredTypes().stream().filter(this.recipeMap::containsKey).toList();
+        this.recipeTypes = CookCapabilityRegistry.getRegisteredTypes().stream().filter(this.recipeMap::containsKey).toList();
         this.uiEntries = new UIRecipeEntry[ENTRIES];
         for (int i = 0; i < this.uiEntries.length; i++) {
             this.uiEntries[i] = new UIRecipeEntry(new Rectangle(frame.x + 5, frame.y + i * 22 + 4, frame.width - 10, 20), callback, null);
@@ -200,7 +200,7 @@ public class RecipeSelectOverlay extends UIElement {
             this.recipeType = recipeType;
             this.callback = callback;
             if (recipeType != null) {
-                ICookCapability capability = CapabilityRegistry.get(recipeType);
+                ICookCapability capability = CookCapabilityRegistry.get(recipeType);
                 if (capability != null) {
                     this.tooltip.add(Component.translatable("%s.cook_capability.%s.name".formatted(capability.getID().getNamespace(), capability.getID().getPath())));
                 }
@@ -215,7 +215,7 @@ public class RecipeSelectOverlay extends UIElement {
             this.recipeType = recipeType;
             this.tooltip.clear();
             if (recipeType != null) {
-                ICookCapability capability = CapabilityRegistry.get(recipeType);
+                ICookCapability capability = CookCapabilityRegistry.get(recipeType);
                 if (capability != null) {
                     this.tooltip.add(Component.translatable("%s.cook_capability.%s.name".formatted(capability.getID().getNamespace(), capability.getID().getPath())));
                 }
@@ -229,7 +229,7 @@ public class RecipeSelectOverlay extends UIElement {
             int color = recipeType == selectedType ? SELECTED.getRGB() : hovered ? HIGHLIGHT.getRGB() : COMMON.getRGB();
             graphics.fill(frame.x, frame.y, getMaxX(), getMaxY(), color);
             if (recipeType != null && mc.level != null) {
-                ICookCapability capability = CapabilityRegistry.get(recipeType);
+                ICookCapability capability = CookCapabilityRegistry.get(recipeType);
                 if (capability != null) {
                     graphics.renderFakeItem(capability.getIcon(), frame.x + 2, frame.y + 2);
                     graphics.renderItemDecorations(font, capability.getIcon(), frame.x + 2, frame.y + 2);

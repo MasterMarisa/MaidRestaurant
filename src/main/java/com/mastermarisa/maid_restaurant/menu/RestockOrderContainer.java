@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.inventory.container;
+package com.mastermarisa.maid_restaurant.menu;
 
 import com.mastermarisa.maid_restaurant.init.ModContainers;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;

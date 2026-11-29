@@ -1,8 +1,8 @@
 package com.mastermarisa.maid_restaurant.init;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.inventory.container.RestaurantCoreContainer;
-import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
+import com.mastermarisa.maid_restaurant.menu.RestaurantCoreContainer;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;

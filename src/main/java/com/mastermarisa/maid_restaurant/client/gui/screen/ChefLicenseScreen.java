@@ -105,6 +105,7 @@ public class ChefLicenseScreen extends ModScreen {
         int valueX = buttonX + BUTTONS_WIDTH + VALUE_GAP;
 
         AbstractZone hovered = null;
+        boolean overSelector = this.selector.isMouseOver(mouseX, mouseY);
         for (int i = 0; i < ROWS.length; i++) {
             Row row = ROWS[i];
             int y = this.topPos + row.y();
@@ -122,7 +123,7 @@ public class ChefLicenseScreen extends ModScreen {
             pointset.setMinX(buttonX + 18);
             pointset.setMinY(y);
 
-            if (zone != null
+            if (zone != null && !overSelector
                     && mouseX >= valueX && mouseX < valueX + valueWidth
                     && mouseY >= y && mouseY < y + 16) {
                 hovered = zone;
@@ -131,7 +132,9 @@ public class ChefLicenseScreen extends ModScreen {
 
         this.buttons.forEach(button -> button.render(graphics, mouseX, mouseY));
         this.selector.render(graphics, mouseX, mouseY);
-        this.buttons.forEach(button -> button.tryRenderTooltip(graphics, mouseX, mouseY));
+        if (!overSelector) {
+            this.buttons.forEach(button -> button.tryRenderTooltip(graphics, mouseX, mouseY));
+        }
         if (hovered != null) {
             graphics.renderTooltip(this.font, ZoneSummary.fullSummary(hovered), mouseX, mouseY);
         }

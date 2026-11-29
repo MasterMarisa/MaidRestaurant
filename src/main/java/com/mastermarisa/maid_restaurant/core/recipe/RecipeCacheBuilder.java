@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.recipe;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.RegistryAccess;
@@ -32,7 +32,7 @@ public class RecipeCacheBuilder {
         Map<Ingredient, IngredientKey> keyCache = new IdentityHashMap<>();
         Map<ResourceLocation, Recipe<?>> recipes = new LinkedHashMap<>();
 
-        for (var capability : CapabilityRegistry.getAll()) {
+        for (var capability : CookCapabilityRegistry.getAll()) {
             for (Recipe<?> recipe : getAllRecipesFor(recipeManager, capability.getRecipeType())) {
                 recipes.putIfAbsent(recipe.getId(), recipe);
                 if (ingredientMap.containsKey(recipe.getId())) {

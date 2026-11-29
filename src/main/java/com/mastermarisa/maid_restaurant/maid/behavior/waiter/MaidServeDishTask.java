@@ -3,13 +3,13 @@ package com.mastermarisa.maid_restaurant.maid.behavior.waiter;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import com.mastermarisa.maid_restaurant.utils.PosUtil;
-import com.mastermarisa.maid_restaurant.utils.WaiterScheduler;
+import com.mastermarisa.maid_restaurant.maid.WaiterScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -124,7 +124,7 @@ public class MaidServeDishTask extends MaidMoveToTask {
 
     private void insertIntoStorage(ServerLevel level, BlockPos pos,
                                    ServingRequest request, List<ItemStack> toInsert) {
-        IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+        IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
         if (storage == null) return;
 
         for (ItemStack stack : toInsert) {
@@ -158,7 +158,7 @@ public class MaidServeDishTask extends MaidMoveToTask {
 
     private boolean isValidTarget(ServerLevel level, BlockPos pos, ServingRequest.Kind type, ItemStack dish) {
         return switch (type) {
-            case STORAGE -> StorageRegistry.tryGetAt(level, pos) != null;
+            case STORAGE -> MaidStorageRegistry.tryGetAt(level, pos) != null;
             case PLACE_BLOCK -> level.getBlockState(pos).canBeReplaced() && dish.getItem() instanceof BlockItem;
         };
     }

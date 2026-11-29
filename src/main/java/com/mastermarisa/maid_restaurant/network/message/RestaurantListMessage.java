@@ -22,10 +22,11 @@ public record RestaurantListMessage(List<Entry> entries, @Nullable UUID created,
     }
 
     public static void encode(RestaurantListMessage message, FriendlyByteBuf buf) {
+        UUID created = message.created;
         buf.writeCollection(message.entries, Entry::encode);
-        buf.writeBoolean(message.created != null);
-        if (message.created != null) {
-            buf.writeUUID(message.created);
+        buf.writeBoolean(created != null);
+        if (created != null) {
+            buf.writeUUID(created);
         }
         buf.writeUtf(message.error);
     }

@@ -7,7 +7,7 @@ import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneStorage;
-import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

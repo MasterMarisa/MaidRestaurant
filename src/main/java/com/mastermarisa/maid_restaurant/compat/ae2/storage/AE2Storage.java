@@ -11,7 +11,7 @@ import appeng.api.storage.MEStorage;
 import appeng.blockentity.networking.CableBusBlockEntity;
 import appeng.parts.reporting.AbstractTerminalPart;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +29,7 @@ public class AE2Storage implements IMaidStorage {
     public static final ResourceLocation ID = new ResourceLocation("ae2", "terminal");
 
     public static void register() {
-        StorageRegistry.register(new AE2Storage());
+        MaidStorageRegistry.register(new AE2Storage());
     }
 
     @Override

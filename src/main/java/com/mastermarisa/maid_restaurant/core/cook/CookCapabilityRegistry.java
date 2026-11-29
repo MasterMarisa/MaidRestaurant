@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.capability;
+package com.mastermarisa.maid_restaurant.core.cook;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 
-public class CapabilityRegistry {
+public class CookCapabilityRegistry {
     private static final Map<ResourceLocation, ICookCapability> registry = new LinkedHashMap<>();
     private static final Map<RecipeType<?>, ICookCapability> typeMap = new LinkedHashMap<>();
 

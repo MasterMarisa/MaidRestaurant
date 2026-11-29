@@ -16,9 +16,10 @@ import java.util.function.Supplier;
 
 public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) {
     public static void encode(BindRestaurantMessage message, FriendlyByteBuf buf) {
-        buf.writeBoolean(message.pos != null);
-        if (message.pos != null) {
-            buf.writeBlockPos(message.pos);
+        BlockPos pos = message.pos;
+        buf.writeBoolean(pos != null);
+        if (pos != null) {
+            buf.writeBlockPos(pos);
         }
         buf.writeUUID(message.restaurant);
     }
@@ -43,12 +44,12 @@ public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) {
             if (entry == null) {
                 return;
             }
-            if (message.pos == null) {
+            BlockPos pos = message.pos;
+            if (pos == null) {
                 bindItem(player, entry);
             } else {
-                bindCore(player, message.pos, entry);
-            }
-        });
+                bindCore(player, pos, entry);
+            }        });
         context.get().setPacketHandled(true);
     }
 

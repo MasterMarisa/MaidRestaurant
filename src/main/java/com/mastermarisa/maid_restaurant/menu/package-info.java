@@ -1,6 +1,6 @@
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-package com.mastermarisa.maid_restaurant.inventory.container;
+package com.mastermarisa.maid_restaurant.menu;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 

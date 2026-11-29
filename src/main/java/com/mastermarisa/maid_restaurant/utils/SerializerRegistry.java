@@ -24,15 +24,14 @@ public class SerializerRegistry<T extends INBTSerializable<CompoundTag>> {
     }
 
     public CompoundTag serialize(T value) {
+        ResourceLocation key = keyByClass.get(value.getClass());
+        if (key == null) {
+            throw new IllegalArgumentException("Unregistered type: " + value.getClass().getName());
+        }
         CompoundTag tag = new CompoundTag();
-        tag.putString("type", keyByClass.get(value.getClass()).toString());
+        tag.putString("type", key.toString());
         tag.put("data", value.serializeNBT());
         return tag;
-    }
-
-    public T deserialize(CompoundTag tag) {
-        ResourceLocation type = new ResourceLocation(tag.getString("type"));
-        return deserializerByKey.get(type).apply(tag.getCompound("data"));
     }
 
     @Nullable

@@ -12,7 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class StorageRegistry {
+public class MaidStorageRegistry {
     private static final Map<ResourceLocation, IMaidStorage> registry = new LinkedHashMap<>();
     private static final List<IMaidStorage> ordered = new ArrayList<>();
 

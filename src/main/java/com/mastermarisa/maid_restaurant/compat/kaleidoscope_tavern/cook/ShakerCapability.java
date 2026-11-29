@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.capability;
+package com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.cook;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.ysbbbbbb.kaleidoscopetavern.KaleidoscopeTavern;
@@ -8,8 +8,8 @@ import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.ShakerItem;
 import com.google.common.base.Suppliers;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CookResult;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
@@ -40,7 +40,7 @@ public class ShakerCapability implements ICookCapability {
     private static final Supplier<Ingredient> SHAKER = Suppliers.memoize(() -> Ingredient.of(ModItems.SHAKER.get()));
 
     public static void register() {
-        CapabilityRegistry.register(new ShakerCapability());
+        CookCapabilityRegistry.register(new ShakerCapability());
     }
 
     @Override
