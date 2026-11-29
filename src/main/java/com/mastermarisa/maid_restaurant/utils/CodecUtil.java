@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.uitls;
+package com.mastermarisa.maid_restaurant.utils;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mojang.serialization.Codec;

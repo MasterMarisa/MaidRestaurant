@@ -12,6 +12,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -25,6 +26,16 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class CommandRegistry {
+    private static final SuggestionProvider<CommandSourceStack> RESTAURANT_NAMES = (context, builder) -> {
+        Player player = context.getSource().getPlayer();
+        if (player != null) {
+            for (RestaurantRegistry.Entry entry : RestaurantRegistry.get(context.getSource().getServer()).list(player.getUUID())) {
+                builder.suggest(entry.name());
+            }
+        }
+        return builder.buildFuture();
+    };
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
@@ -53,6 +64,7 @@ public class CommandRegistry {
                 .then(Commands.literal("cooking_request")
                         .then(Commands.literal("send")
                                 .then(Commands.argument("restaurant_name", StringArgumentType.string())
+                                        .suggests(RESTAURANT_NAMES)
                                         .executes(context -> {
                                             Player player = context.getSource().getPlayer();
                                             if (player == null) {
@@ -79,6 +91,7 @@ public class CommandRegistry {
                                                 }))))
                         .then(Commands.literal("clear")
                                 .then(Commands.argument("restaurant_name", StringArgumentType.string())
+                                        .suggests(RESTAURANT_NAMES)
                                         .executes(context -> {
                                             Player player = context.getSource().getPlayer();
                                             if (player == null) {

@@ -7,7 +7,7 @@ import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.CancelRestaurantOrderMessage;
 import com.mastermarisa.maid_restaurant.network.message.RequestRestaurantOrdersMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantOrdersMessage;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

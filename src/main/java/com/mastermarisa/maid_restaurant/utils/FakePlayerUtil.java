@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.uitls;
+package com.mastermarisa.maid_restaurant.utils;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.level.ServerLevel;

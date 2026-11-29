@@ -48,7 +48,6 @@
   "gui.maid_restaurant.restaurant.deleted" : "已删除",
   "gui.maid_restaurant.restaurant.new" : "+ 新建餐厅",
   "gui.maid_restaurant.restaurant.default_name" : "餐厅 %s",
-  "gui.maid_restaurant.restaurant.confirm_delete" : "删除“%s”吗？",
   "gui.maid_restaurant.restaurant.rename" : "重命名",
   "gui.maid_restaurant.restaurant.delete" : "删除",
   "gui.maid_restaurant.tab.cooking" : "烹饪委托",

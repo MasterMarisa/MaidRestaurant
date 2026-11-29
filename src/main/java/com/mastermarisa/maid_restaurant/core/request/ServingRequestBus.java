@@ -5,7 +5,7 @@ import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
-import com.mastermarisa.maid_restaurant.uitls.WaiterScheduler;
+import com.mastermarisa.maid_restaurant.utils.WaiterScheduler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;

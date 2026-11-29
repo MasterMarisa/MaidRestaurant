@@ -3,7 +3,7 @@ package com.mastermarisa.maid_restaurant.blockentity;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.init.ModBlocks;
 import com.mastermarisa.maid_restaurant.init.ModSounds;
-import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
+import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;

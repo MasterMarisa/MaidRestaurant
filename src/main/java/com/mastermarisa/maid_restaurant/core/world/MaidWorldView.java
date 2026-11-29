@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.world;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.mastermarisa.maid_restaurant.uitls.InvUtil;
+import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.items.IItemHandler;
 

@@ -48,7 +48,6 @@
   "gui.maid_restaurant.restaurant.deleted" : "Deleted",
   "gui.maid_restaurant.restaurant.new" : "+ New Restaurant",
   "gui.maid_restaurant.restaurant.default_name" : "Restaurant %s",
-  "gui.maid_restaurant.restaurant.confirm_delete" : "Delete \"%s\"?",
   "gui.maid_restaurant.restaurant.rename" : "Rename",
   "gui.maid_restaurant.restaurant.delete" : "Delete",
   "gui.maid_restaurant.tab.cooking" : "Cooking Orders",

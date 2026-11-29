@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.google.gson.JsonElement;
-import com.mastermarisa.maid_restaurant.uitls.CodecUtil;
+import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

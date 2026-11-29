@@ -3,7 +3,7 @@ package com.mastermarisa.maid_restaurant.core.request;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.maid.task.TaskChef;
-import com.mastermarisa.maid_restaurant.uitls.ChefScheduler;
+import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;

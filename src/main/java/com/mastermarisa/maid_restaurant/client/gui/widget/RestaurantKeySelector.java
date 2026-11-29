@@ -6,7 +6,7 @@ import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.BindRestaurantMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantListMessage;
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -97,10 +97,6 @@ public class RestaurantKeySelector extends UIElement {
         this.editBox.setTextColor(palette.text().getRGB());
         this.editBox.setCanLoseFocus(false);
         this.knownVersion = ClientRestaurantList.version();
-    }
-
-    public void setCurrent(@Nullable RestaurantKey restaurant) {
-        this.setCurrent(restaurant, null);
     }
 
     public void setCurrent(@Nullable RestaurantKey restaurant, @Nullable UUID owner) {

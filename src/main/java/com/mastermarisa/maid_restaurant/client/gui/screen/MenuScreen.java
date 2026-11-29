@@ -9,7 +9,7 @@ import com.mastermarisa.maid_restaurant.item.MenuKind;
 import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.SubmitOrdersMessage;
-import com.mastermarisa.maid_restaurant.uitls.RenderUtil;
+import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;

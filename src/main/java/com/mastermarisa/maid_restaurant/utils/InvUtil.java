@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.uitls;
+package com.mastermarisa.maid_restaurant.utils;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;

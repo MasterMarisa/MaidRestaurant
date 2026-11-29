@@ -5,7 +5,7 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
-import com.mastermarisa.maid_restaurant.uitls.BlockUsageUtil;
+import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

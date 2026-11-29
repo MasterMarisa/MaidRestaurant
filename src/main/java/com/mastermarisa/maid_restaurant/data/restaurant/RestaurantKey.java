@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.restaurant;
 
-import com.mastermarisa.maid_restaurant.uitls.ClientUtil;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;

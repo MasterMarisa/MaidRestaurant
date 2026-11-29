@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.uitls;
+package com.mastermarisa.maid_restaurant.utils;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;

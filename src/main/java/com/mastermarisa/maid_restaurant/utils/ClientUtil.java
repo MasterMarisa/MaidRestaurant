@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.uitls;
+package com.mastermarisa.maid_restaurant.utils;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
