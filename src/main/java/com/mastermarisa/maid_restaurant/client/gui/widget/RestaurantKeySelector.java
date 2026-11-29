@@ -133,6 +133,8 @@ public class RestaurantKeySelector extends UIElement {
         }
 
         Rectangle panel = this.panel();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, 300);
         graphics.fill(panel.x, panel.y, panel.x + panel.width, panel.y + panel.height, this.palette.background().getRGB());
         graphics.fill(panel.x, panel.y, panel.x + panel.width, panel.y + 1, this.palette.text().getRGB());
         graphics.fill(panel.x, panel.y + panel.height - 1, panel.x + panel.width, panel.y + panel.height, this.palette.text().getRGB());
@@ -148,6 +150,7 @@ public class RestaurantKeySelector extends UIElement {
         if (createIndex >= this.scroll && createIndex < this.scroll + this.visibleRows()) {
             this.renderCreateRow(graphics, createIndex, mouseX, mouseY);
         }
+        graphics.pose().popPose();
         if (this.hoverTooltip != null) {
             graphics.renderTooltip(font, this.hoverTooltip, mouseX, mouseY);
         }
