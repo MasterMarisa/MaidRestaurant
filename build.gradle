@@ -70,9 +70,6 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Modrinth must come first: the mod dependencies below are the only thing that actually has to be downloaded,
-    // and probing the other repositories first makes Gradle wait for a connection timeout on every artifact when
-    // one of them is unreachable.
     maven {
         name = "Modrinth"
         url = "https://api.modrinth.com/maven"
@@ -80,8 +77,6 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
-    // The NeoForged maven (added by the moddev plugin) is fine for NeoForge artifacts, but it must never serve
-    // Modrinth coordinates, otherwise a blocked maven.neoforged.net stalls every mod download.
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
     maven { url = "https://maven.createmod.net" }
     maven {
@@ -198,7 +193,6 @@ tasks.withType(JavaCompile).configureEach {
     options.forkOptions.jvmArgs = ['-Duser.language=en', '-Duser.country=US']
 }
 
-// Helper for the 1.21.1 port: dump the compile classpath so javac can be run directly for fast iteration.
 tasks.register('dumpCompileClasspath') {
     def out = layout.buildDirectory.file('compileClasspath.txt')
     def cp = sourceSets.main.compileClasspath

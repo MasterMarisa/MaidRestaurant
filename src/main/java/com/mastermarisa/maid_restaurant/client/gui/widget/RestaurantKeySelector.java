@@ -60,6 +60,12 @@ public class RestaurantKeySelector extends UIElement {
     private static final int BUTTON_WIDTH = 16;
     private static final int MAX_NAME_LENGTH = 30;
     private static final String DELETE = "×";
+    /**
+     * Items are drawn by {@link GuiGraphics#renderItem} at a z offset of 150 (and container slots add another 100), so a
+     * panel drawn at the default z of 0 would be depth-rejected where a slot overlaps it. Lifting the expanded dropdown
+     * keeps it above the item layers while staying below the vanilla tooltip layer.
+     */
+    private static final float POPUP_Z = 300.0F;
     private static final ImageData PENCIL = new ImageData("textures/gui/pencil.png", 0, 0, 12, 12, 12, 12);
 
     private final Actions actions;
@@ -133,6 +139,8 @@ public class RestaurantKeySelector extends UIElement {
         }
 
         Rectangle panel = this.panel();
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, POPUP_Z);
         graphics.fill(panel.x, panel.y, panel.x + panel.width, panel.y + panel.height, this.palette.background().getRGB());
         graphics.fill(panel.x, panel.y, panel.x + panel.width, panel.y + 1, this.palette.text().getRGB());
         graphics.fill(panel.x, panel.y + panel.height - 1, panel.x + panel.width, panel.y + panel.height, this.palette.text().getRGB());
@@ -148,6 +156,7 @@ public class RestaurantKeySelector extends UIElement {
         if (createIndex >= this.scroll && createIndex < this.scroll + this.visibleRows()) {
             this.renderCreateRow(graphics, createIndex, mouseX, mouseY);
         }
+        graphics.pose().popPose();
         if (this.hoverTooltip != null) {
             graphics.renderTooltip(font, this.hoverTooltip, mouseX, mouseY);
         }
