@@ -83,7 +83,13 @@ public class MenuScreen extends ModScreen {
             this.cancelBtns[i] = new Rectangle(12, 12);
         }
         this.orderBtn = new Rectangle(20, 18);
-        this.resize();
+        this.layout();
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.layout();
     }
 
     public static void open(ItemStack itemStack) {
@@ -196,7 +202,7 @@ public class MenuScreen extends ModScreen {
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
-    private void resize() {
+    private void layout() {
         int centerX = getScreenCenterX();
         int centerY = getScreenCenterY();
         this.menuArea.setLocation(centerX + 27, centerY - 81);

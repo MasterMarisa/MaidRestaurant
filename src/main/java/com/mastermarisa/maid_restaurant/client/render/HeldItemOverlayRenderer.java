@@ -37,7 +37,7 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, value = Dist.CLIENT)
 public final class HeldItemOverlayRenderer {
-    private static final ResourceLocation EMPTY_TEXTURE = MaidRestaurant.modLoc("textures/white.png");
+    private static final ResourceLocation EMPTY_TEXTURE = new ResourceLocation("minecraft", "textures/misc/white.png");
 
     private static final float[] BLUE = new float[]{139 / 255F, 193 / 255F, 250 / 255F, 1};
     private static final float[] ORANGE = new float[]{221 / 255F, 120 / 255F, 41 / 255F, 1};

@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.maid.behavior.chef;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
+import com.mastermarisa.maid_restaurant.core.plan.NodePlanner;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
@@ -14,7 +15,8 @@ import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
-import com.mastermarisa.maid_restaurant.utils.*;
+import com.mastermarisa.maid_restaurant.utils.ChatBubbleUtil;
+import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -110,11 +112,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
         try {
             IItemHandler maidInv = maid.getAvailableInv(false);
             WorldContext world = new WorldContext(MaidWorldView.of(maidInv), LevelRecipeLookup.of(level));
-            int count = node.calculateCount(world);
-            if (count > 0) {
-                List<ItemStack> existed = ChefScheduler.getExistedInputs(level, maid, node.getParent());
-                count -= InvUtil.count(existed, node.getIngredient());
-            }
+            int count = requiredAmount(level, maid, node, world);
 
             if (count <= 0) {
                 node.setProgress(Progress.DONE);
@@ -131,6 +129,16 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
         } finally {
             CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
         }
+    }
+
+    private static int requiredAmount(ServerLevel level, EntityMaid maid, RecipeNode node, WorldContext world) {
+        RecipeNode parent = node.getParent();
+        if (parent == null) {
+            return node.calculateCount(world);
+        }
+        List<ItemStack> inPlace = ChefScheduler.getExistedInputs(level, maid, parent);
+        int parentCount = parent.calculateCount(world);
+        return NodePlanner.childDeficit(parent, node, parentCount, world, inPlace);
     }
 
     private void complainMissing(EntityMaid maid, RecipeNode node, Ingredient ingredient) {

@@ -2,8 +2,12 @@ package com.mastermarisa.maid_restaurant.core.world;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.items.IItemHandler;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class MaidWorldView implements IWorldView {
     private final IItemHandler maidInv;
@@ -12,16 +16,10 @@ public final class MaidWorldView implements IWorldView {
         this.maidInv = maidInv;
     }
 
-    /**
-     * 从女仆实体构建视图
-     */
     public static MaidWorldView of(EntityMaid maid) {
         return new MaidWorldView(maid.getAvailableInv(false));
     }
 
-    /**
-     * 从IItemHandler构建视图,避免重复调用 {@code getAvailableInv}。
-     */
     public static MaidWorldView of(IItemHandler maidInv) {
         return new MaidWorldView(maidInv);
     }
@@ -29,5 +27,17 @@ public final class MaidWorldView implements IWorldView {
     @Override
     public int held(Ingredient ingredient) {
         return InvUtil.count(maidInv, ingredient);
+    }
+
+    @Override
+    public List<ItemStack> stacks() {
+        List<ItemStack> stacks = new ArrayList<>(maidInv.getSlots());
+        for (int i = 0; i < maidInv.getSlots(); i++) {
+            ItemStack stack = maidInv.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                stacks.add(stack);
+            }
+        }
+        return stacks;
     }
 }
