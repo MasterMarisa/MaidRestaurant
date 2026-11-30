@@ -92,7 +92,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
                         request.boundRequest.targets = new ArrayList<>(targets);
                     }
                 }
-                CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
+                CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request, level.getGameTime());
             }
             ServingTargets.remove(itemStack);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success")

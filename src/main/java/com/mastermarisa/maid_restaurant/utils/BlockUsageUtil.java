@@ -1,26 +1,44 @@
 package com.mastermarisa.maid_restaurant.utils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class BlockUsageUtil {
-    private static final ConcurrentHashMap<Long, UUID> OCCUPIED = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<Long, UUID>> OCCUPIED = new ConcurrentHashMap<>();
 
-    public static void add(BlockPos pos, UUID uuid) {
-        OCCUPIED.put(pos.asLong(), uuid);
+    @Nullable
+    private static Map<Long, UUID> existing(Level level) {
+        return OCCUPIED.get(level.dimension());
     }
 
-    public static void remove(BlockPos pos, UUID uuid) {
-        OCCUPIED.remove(pos.asLong(), uuid);
+    private static Map<Long, UUID> map(Level level) {
+        return OCCUPIED.computeIfAbsent(level.dimension(), key -> new ConcurrentHashMap<>());
     }
 
-    public static boolean isUsing(BlockPos pos, UUID uuid) {
-        return uuid.equals(OCCUPIED.get(pos.asLong()));
+    public static void add(Level level, BlockPos pos, UUID uuid) {
+        map(level).put(pos.asLong(), uuid);
     }
 
-    public static boolean isUsed(BlockPos pos) {
-        return OCCUPIED.containsKey(pos.asLong());
+    public static void remove(Level level, BlockPos pos, UUID uuid) {
+        Map<Long, UUID> map = existing(level);
+        if (map != null) {
+            map.remove(pos.asLong(), uuid);
+        }
+    }
+
+    public static boolean isUsing(Level level, BlockPos pos, UUID uuid) {
+        Map<Long, UUID> map = existing(level);
+        return map != null && uuid.equals(map.get(pos.asLong()));
+    }
+
+    public static boolean isUsed(Level level, BlockPos pos) {
+        Map<Long, UUID> map = existing(level);
+        return map != null && map.containsKey(pos.asLong());
     }
 }

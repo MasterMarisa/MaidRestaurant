@@ -41,7 +41,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos == null) return false;
 
-        if (!BlockUsageUtil.isUsing(pos, maid.getUUID())) return false;
+        if (!BlockUsageUtil.isUsing(level, pos, maid.getUUID())) return false;
 
         if (Math.abs(maid.getY() - pos.getY()) > PosUtil.VERTICAL_TOLERANCE) return false;
 
@@ -103,7 +103,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos != null) {
-            BlockUsageUtil.remove(pos, maid.getUUID());
+            BlockUsageUtil.remove(level, pos, maid.getUUID());
         }
         MemoryUtil.removeTarget(maid);
 

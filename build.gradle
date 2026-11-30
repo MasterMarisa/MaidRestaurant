@@ -143,9 +143,6 @@ dependencies {
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge-api:${jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${jei_version}")
 
-    // Jade
-    runtimeOnly fg.deobf("maven.modrinth:jade:11.13.1+forge")
-
     // patchouli
     runtimeOnly fg.deobf("maven.modrinth:nU0bVIaL:JMtc0mTS")
 

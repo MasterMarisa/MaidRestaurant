@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.INBTSerializable;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,9 +23,22 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
 
     protected final Map<UUID, RequestPool<T>> pools = new ConcurrentHashMap<>();
     private final Function<CompoundTag, T> deserializer;
+    @Nullable
+    private ServerLevel level;
 
     protected RequestBus(Function<CompoundTag, T> deserializer) {
         this.deserializer = deserializer;
+    }
+
+    void bind(ServerLevel level) {
+        this.level = level;
+    }
+
+    private void notifyChanged(UUID restaurant) {
+        setDirty();
+        if (this.level != null) {
+            MinecraftForge.EVENT_BUS.post(new RestaurantOrdersChangedEvent(this.level, restaurant));
+        }
     }
 
     @Nullable
@@ -37,15 +51,16 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
             return;
         }
         pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request, id);
-        setDirty();
+        notifyChanged(restaurant);
     }
 
     @Nullable
     public T claim(UUID restaurant, EntityMaid maid) {
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
+        boolean alreadyClaimed = pool.getClaimed(maid) != null;
         T result = pool.claim(maid);
-        if (result != null) setDirty();
+        if (result != null && !alreadyClaimed) notifyChanged(restaurant);
         return result;
     }
 
@@ -59,7 +74,9 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
     public boolean release(UUID restaurant, EntityMaid maid) {
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return false;
-        return pool.release(maid);
+        boolean released = pool.release(maid);
+        if (released) notifyChanged(restaurant);
+        return released;
     }
 
     @Nullable
@@ -67,7 +84,7 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
         T result = pool.submit(maid);
-        if (result != null) setDirty();
+        if (result != null) notifyChanged(restaurant);
         return result;
     }
 
@@ -75,14 +92,14 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return;
         pool.clear();
-        setDirty();
+        notifyChanged(restaurant);
     }
 
     public boolean cancel(UUID restaurant, UUID id) {
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return false;
         boolean removed = pool.remove(id);
-        if (removed) setDirty();
+        if (removed) notifyChanged(restaurant);
         return removed;
     }
 
@@ -92,17 +109,16 @@ public abstract class RequestBus<T extends INBTSerializable<CompoundTag>> extend
     protected abstract boolean isRequestValid(ServerLevel level, UUID restaurant, T request);
 
     public void cleanup(ServerLevel level) {
-        boolean changed = false;
         for (var e : pools.entrySet()) {
             UUID restaurant = e.getKey();
-            RequestPool<T> pool = e.getValue();
-            boolean poolChanged = pool.cleanup(
+            boolean poolChanged = e.getValue().cleanup(
                     (t, u) -> isOwnerValid(level, restaurant, t, u),
                     t -> isRequestValid(level, restaurant, t)
             );
-            if (poolChanged) changed = true;
+            if (poolChanged) {
+                notifyChanged(restaurant);
+            }
         }
-        if (changed) setDirty();
     }
 
     public abstract void unload(ServerLevel level);

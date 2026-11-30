@@ -42,8 +42,6 @@ import java.util.function.Consumer;
 
 @OnlyIn(Dist.CLIENT)
 public class UnboundMenuScreen extends ModScreen {
-    private static final Minecraft minecraft;
-    private static final Font font;
     private static final ImageData MENU;
     private static final ImageData MENU_HOVERED;
     private static final ImageData MENU_BINDING;
@@ -87,7 +85,7 @@ public class UnboundMenuScreen extends ModScreen {
         int centerY = getScreenCenterY();
         this.writtenEntries = UnboundMenuItem.getEntries(itemStack);
         this.overlay = new GuideSelectOverlay(player.getInventory(), this::onSelectRecipe);
-        this.nameEditBox = new EditBox(font, centerX - 165, centerY + 78, 100, 14, Component.empty());
+        this.nameEditBox = new EditBox(Minecraft.getInstance().font, centerX - 165, centerY + 78, 100, 14, Component.empty());
         this.nameEditBox.setMaxLength(30);
         this.nameEditBox.setBordered(false);
         this.nameEditBox.setCanLoseFocus(true);
@@ -171,6 +169,7 @@ public class UnboundMenuScreen extends ModScreen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         renderBackground(graphics);
+        Font font = this.font;
         int centerX = getScreenCenterX();
         int centerY = getScreenCenterY();
 
@@ -187,7 +186,7 @@ public class UnboundMenuScreen extends ModScreen {
                 TICK_MARK.render(graphics, this.confirmBtn.x, this.confirmBtn.y);
             }
             this.selector.setCurrent(this.selected == null ? null : new RestaurantKey(this.selected, ""),
-                    minecraft.player == null ? null : minecraft.player.getUUID());
+                    this.minecraft.player == null ? null : this.minecraft.player.getUUID());
             this.selector.render(graphics, mouseX, mouseY);
             return;
         }
@@ -468,11 +467,11 @@ public class UnboundMenuScreen extends ModScreen {
     }
 
     public static int getScreenCenterX(){
-        return minecraft.getWindow().getGuiScaledWidth() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2;
     }
 
     public static int getScreenCenterY(){
-        return minecraft.getWindow().getGuiScaledHeight() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2;
     }
 
     public static class GuideSelectOverlay extends UIElement {
@@ -498,7 +497,7 @@ public class UnboundMenuScreen extends ModScreen {
             pose.pushPose();
             {
                 pose.translate(0, 0, 400);
-                var window = minecraft.getWindow();
+                var window = Minecraft.getInstance().getWindow();
                 graphics.fill(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight(), BG.getRGB());
                 CLIP_BOARD_1.renderCentered(graphics, getScreenCenterX() - 15, getScreenCenterY());
                 for (Slot slot : slots) {
@@ -562,7 +561,7 @@ public class UnboundMenuScreen extends ModScreen {
             public void render(GuiGraphics graphics, int mouseX, int mouseY) {
                 super.render(graphics, mouseX, mouseY);
                 graphics.renderItem(inventory.getItem(index), frame.x, frame.y);
-                graphics.renderItemDecorations(font, inventory.getItem(index), frame.x, frame.y);
+                graphics.renderItemDecorations(Minecraft.getInstance().font, inventory.getItem(index), frame.x, frame.y);
                 if (frame.contains(mouseX, mouseY)) {
                     PoseStack pose = graphics.pose();
                     pose.pushPose();
@@ -577,8 +576,6 @@ public class UnboundMenuScreen extends ModScreen {
     }
 
     static {
-        minecraft = Minecraft.getInstance();
-        font = minecraft.font;
         MENU = new ImageData("textures/gui/unbound_menu.png", 0, 0, 210, 216, 360, 358);
         MENU_HOVERED = new ImageData("textures/gui/unbound_menu1.png", 0, 0, 210, 216, 360, 358);
         MENU_BINDING = new ImageData("textures/gui/unbound_menu2.png", 50, 40, 178, 198, 275, 263);

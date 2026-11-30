@@ -8,6 +8,7 @@ import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.MaidWorldView;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
@@ -24,7 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.items.IItemHandler;
 
@@ -136,7 +136,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
         if (parent == null) {
             return node.calculateCount(world);
         }
-        List<ItemStack> inPlace = ChefScheduler.getExistedInputs(level, maid, parent);
+        List<CountedItem> inPlace = ChefScheduler.getExistedInputs(level, maid, parent);
         int parentCount = parent.calculateCount(world);
         return NodePlanner.childDeficit(parent, node, parentCount, world, inPlace);
     }

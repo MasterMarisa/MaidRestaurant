@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
+import com.mastermarisa.maid_restaurant.utils.ChatBubbleUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -22,16 +23,17 @@ public class MaidTracker {
             return;
         }
         maid.getBrain().getMemory(ModEntities.TARGET_POS.get()).ifPresent(p -> {
-            BlockUsageUtil.remove(p.currentBlockPosition(), maid.getUUID());
+            BlockUsageUtil.remove(maid.level(), p.currentBlockPosition(), maid.getUUID());
         });
         CheckRateHelper.clear(maid.getUUID());
+        ChatBubbleUtil.clear(maid.getUUID());
     }
 
     @SubscribeEvent
     public static void onMaidTaskEnable(MaidTaskEnableEvent event) {
         EntityMaid maid = event.getEntityMaid();
         maid.getBrain().getMemory(ModEntities.TARGET_POS.get()).ifPresent(p -> {
-            BlockUsageUtil.remove(p.currentBlockPosition(), maid.getUUID());
+            BlockUsageUtil.remove(maid.level(), p.currentBlockPosition(), maid.getUUID());
         });
     }
 }

@@ -13,6 +13,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
     private static final String TAG_SOURCE = "source";
     private static final String TAG_ROOT = "root";
     private static final String TAG_BOUND_REQUEST = "bound_request";
+    private static final String TAG_CREATED_AT = "created_at";
 
     public UUID id;
     @Nullable
@@ -20,6 +21,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
     public RecipeNode root;
     @Nullable
     public ServingRequest boundRequest;
+    public long createdAt;
 
     private CookingRequest() {
         this.id = UUID.randomUUID();
@@ -47,6 +49,7 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
         if (this.boundRequest != null) {
             tag.put(TAG_BOUND_REQUEST, this.boundRequest.serializeNBT());
         }
+        tag.putLong(TAG_CREATED_AT, this.createdAt);
         return tag;
     }
 
@@ -66,9 +69,16 @@ public class CookingRequest implements INBTSerializable<CompoundTag> {
             this.boundRequest.id = this.id;
             this.boundRequest.source = this.source;
         }
+        if (tag.contains(TAG_CREATED_AT)) {
+            this.createdAt = tag.getLong(TAG_CREATED_AT);
+        }
     }
 
+    @Nullable
     public static CookingRequest fromNBT(CompoundTag tag) {
+        if (!tag.contains(TAG_ROOT)) {
+            return null;
+        }
         CookingRequest request = new CookingRequest();
         request.deserializeNBT(tag);
         return request;

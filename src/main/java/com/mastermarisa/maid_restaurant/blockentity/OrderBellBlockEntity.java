@@ -31,7 +31,9 @@ public class OrderBellBlockEntity extends BaseBlockEntity {
 
     public void animate(Level level) {
         this.shakingState.start((int) level.getGameTime());
-        level.playSound(null, this.worldPosition, ModSounds.ORDER_BELL.get(), SoundSource.BLOCKS, 1, 1);
+        if (!level.isClientSide()) {
+            level.playSound(null, this.worldPosition, ModSounds.ORDER_BELL.get(), SoundSource.BLOCKS, 1, 1);
+        }
     }
 
     public void setTargets(List<ServingRequest.Target> targets) {

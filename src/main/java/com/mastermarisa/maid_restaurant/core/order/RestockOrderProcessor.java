@@ -81,7 +81,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
         request.root.applyCount(LevelRecipeLookup.of(level), batch);
         ServingRequest bound = request.bindRequest(recipe.getIngredient(), batch);
         bound.targets = targets;
-        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
+        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request, level.getGameTime());
         return true;
     }
 

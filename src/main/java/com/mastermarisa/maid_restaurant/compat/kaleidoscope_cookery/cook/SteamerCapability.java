@@ -11,6 +11,7 @@ import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
@@ -45,8 +46,8 @@ public class SteamerCapability implements ICookCapability {
     public RecipeType<?> getRecipeType() { return ModRecipes.STEAMER_RECIPE; }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         SteamerRecipe recipe = (SteamerRecipe) node.getRecipe(LevelRecipeLookup.of(level));
         if (recipe != null) {
             Ingredient ingredient = recipe.getIngredient();
@@ -54,11 +55,11 @@ public class SteamerCapability implements ICookCapability {
             for (int i = 0; i < 4; i++) {
                 if (level.getBlockEntity(pos.above(i)) instanceof SteamerBlockEntity be) {
                     for (int j = 0; j < be.getItems().size(); j++) {
-                        ItemStack stack = be.getItems().get(i);
+                        ItemStack stack = be.getItems().get(j);
                         if (ingredient.test(stack)) {
-                            inputs.add(stack);
+                            inputs.add(CountedItem.of(stack));
                         } else if (ItemStack.isSameItem(result, stack)) {
-                            inputs.add(ingredient.getItems()[0].copy());
+                            inputs.add(CountedItem.of(ingredient.getItems()[0]));
                         }
                     }
                 } else {

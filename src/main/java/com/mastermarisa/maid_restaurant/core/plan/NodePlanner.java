@@ -3,8 +3,8 @@ package com.mastermarisa.maid_restaurant.core.plan;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 
 import javax.annotation.Nullable;
@@ -37,11 +37,11 @@ public final class NodePlanner {
     }
 
     public static int requiredCount(RecipeNode node, PlanInput input) {
-        return node.required(input.world(), input.parentCount(), input.inPlace());
+        return node.required(input.world(), input.parentCount());
     }
 
     public static int childDeficit(RecipeNode parent, RecipeNode child, int parentCount,
-                                   WorldContext world, List<ItemStack> inPlace) {
+                                   WorldContext world, List<CountedItem> inPlace) {
         int index = parent.getChildren().indexOf(child);
         if (index < 0) {
             return 0;
@@ -50,7 +50,7 @@ public final class NodePlanner {
     }
 
     private static List<Need> childNeeds(RecipeNode node, int parentCount, WorldContext world,
-                                         List<ItemStack> inPlace) {
+                                         List<CountedItem> inPlace) {
         List<RecipeNode> children = node.getChildren();
         List<Need> needs = new ArrayList<>(children.size());
         if (parentCount <= 0) {

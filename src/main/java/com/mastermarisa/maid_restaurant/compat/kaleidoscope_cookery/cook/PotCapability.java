@@ -13,6 +13,7 @@ import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.FakePlayerUtil;
@@ -83,12 +84,16 @@ public class PotCapability implements ICookCapability {
     }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         if (level.getBlockEntity(pos) instanceof PotBlockEntity be) {
-            inputs.addAll(be.getInputs().stream().filter(s -> !s.isEmpty()).toList());
+            for (ItemStack stack : be.getInputs()) {
+                if (!stack.isEmpty()) {
+                    inputs.add(CountedItem.of(stack));
+                }
+            }
             if (level.getBlockState(pos).getValue(PotBlock.HAS_OIL)) {
-                inputs.add(ModItems.OIL.get().getDefaultInstance());
+                inputs.add(CountedItem.of(ModItems.OIL.get().getDefaultInstance()));
             }
         }
         return inputs;

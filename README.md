@@ -1,9 +1,9 @@
 # Maid Restaurant 女仆餐厅
 
-> A addon mod for Touhou Little Maid that enables maids to cook and serve food automactically.
+> An addon mod for Touhou Little Maid that enables maids to cook and serve food automatically.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-Java%20Edition-brightgreen)
-![Forge](https://img.shields.io/badge/%20NeoForge%20|%201.21.1-orange)
+![Forge](https://img.shields.io/badge/%20Forge%20|%201.20.1-orange)
 ![License](https://img.shields.io/badge/License-BSD%20-blue)
 
 ## Introduction
@@ -12,10 +12,16 @@ This is a mod developed for Minecraft Java Edition. This mod is committed to del
 
 ## Features
 
-- The teamwork of maids in cooking and serving dishes.
-- Supported mod cooking methods:
-- Kaleidoscope Cookery —— Stockpot,Pot
-- Farmers' Delight —— Cooking Pot
+- Maids work as a team: chefs cook from a recipe tree, waiters pick the dishes up and serve them to the configured targets.
+- Menus are built in game with the Cooking Guide and can be bound to a restaurant, then shared through menu items.
+- Restaurant management: order bell, restaurant core, restaurant manual, portable menu, restock orders and work-area selection.
+- Supported cooking methods:
+  - Vanilla —— Crafting Table
+  - Kaleidoscope Cookery —— Pot, Stockpot, Steamer, Teapot, Chopping Board
+  - Kaleidoscope Tavern —— Shaker
+  - Farmers' Delight —— Cooking Pot
+  - Bakeries —— Oven, Blender, Fermentation Box, Flour Sieve, Dough Crafting Table
+- Supported storage: any Forge item handler (chests, barrels...), Kaleidoscope Cookery Table and Fruit Basket, AE2 terminals, Refined Storage terminals.
 
 ## License agreement
 

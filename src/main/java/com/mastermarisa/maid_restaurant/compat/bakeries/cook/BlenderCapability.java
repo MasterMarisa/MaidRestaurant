@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
@@ -70,14 +71,14 @@ public class BlenderCapability implements ICookCapability {
     }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         if (level.getBlockEntity(pos) instanceof BlenderBlockEntity be) {
             IItemHandler items = be.getInventory();
             for (int i = 0; i < 10; i++) {
                 ItemStack stack = items.getStackInSlot(i);
                 if (!stack.isEmpty()) {
-                    inputs.add(stack);
+                    inputs.add(CountedItem.of(stack));
                 }
             }
 
@@ -86,7 +87,7 @@ public class BlenderCapability implements ICookCapability {
             if (recipe != null && !result.isEmpty()) {
                 for (var ingredient : recipe.getIngredients()) {
                     if (!ingredient.isEmpty()) {
-                        inputs.add(ingredient.getItems()[0].copyWithCount(result.getCount()));
+                        inputs.add(CountedItem.of(ingredient.getItems()[0], result.getCount()));
                     }
                 }
             }

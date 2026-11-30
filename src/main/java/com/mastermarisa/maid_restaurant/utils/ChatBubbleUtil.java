@@ -15,8 +15,9 @@ public class ChatBubbleUtil {
 
     public static void setChatBubble(EntityMaid maid, IChatBubbleData bubble) {
         ChatBubbleManager manager = maid.getChatBubbleManager();
-        if (cacheMap.containsKey(maid.getUUID())) {
-            manager.removeChatBubble(cacheMap.get(maid.getUUID()));
+        Long previous = cacheMap.remove(maid.getUUID());
+        if (previous != null) {
+            manager.removeChatBubble(previous);
         }
         cacheMap.put(maid.getUUID(), manager.addChatBubble(bubble));
     }
@@ -26,9 +27,13 @@ public class ChatBubbleUtil {
     }
 
     public static void removeChatBubble(EntityMaid maid) {
-        ChatBubbleManager manager = maid.getChatBubbleManager();
-        if (cacheMap.containsKey(maid.getUUID())) {
-            manager.removeChatBubble(cacheMap.get(maid.getUUID()));
+        Long bubbleId = cacheMap.remove(maid.getUUID());
+        if (bubbleId != null) {
+            maid.getChatBubbleManager().removeChatBubble(bubbleId);
         }
+    }
+
+    public static void clear(UUID uuid) {
+        cacheMap.remove(uuid);
     }
 }

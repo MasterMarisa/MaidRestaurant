@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
@@ -41,18 +42,18 @@ public class OvenCapability implements ICookCapability {
     public RecipeType<?> getRecipeType() { return OvenRecipe.Type.INSTANCE; }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         OvenRecipe recipe = (OvenRecipe) node.getRecipe(LevelRecipeLookup.of(level));
         if (recipe != null && level.getBlockEntity(pos) instanceof OvenBlockEntity be) {
             Ingredient ingredient = recipe.getIngredients().get(0);
-            ItemStack result = recipe.getResultItem(level.registryAccess()).copy();
+            ItemStack result = recipe.getResultItem(level.registryAccess());
             for (int i = 0; i < 6; i++) {
                 ItemStack stack = be.getItem(i);
                 if (ingredient.test(stack)) {
-                    inputs.add(stack);
+                    inputs.add(CountedItem.of(stack));
                 } else if (ItemStack.isSameItem(stack, result)) {
-                    inputs.add(ingredient.getItems()[0].copy());
+                    inputs.add(CountedItem.of(ingredient.getItems()[0]));
                 }
             }
         }

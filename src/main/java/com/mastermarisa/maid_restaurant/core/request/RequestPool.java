@@ -128,13 +128,29 @@ public class RequestPool<T extends INBTSerializable<CompoundTag>> {
     public void load(ListTag list) {
         entries.clear();
         for (int i = 0; i < list.size(); i++) {
-            Entry e = new Entry();
-            e.deserializeNBT(list.getCompound(i));
-            entries.add(e);
+            Entry entry = entryFromNBT(list.getCompound(i));
+            if (entry != null) {
+                entries.add(entry);
+            }
         }
     }
 
-    public class Entry implements INBTSerializable<CompoundTag> {
+    @Nullable
+    private Entry entryFromNBT(CompoundTag tag) {
+        T request = deserializer.apply(tag.getCompound("request"));
+        if (request == null) {
+            return null;
+        }
+        Entry entry = new Entry();
+        entry.id = tag.hasUUID("id") ? tag.getUUID("id") : UUID.randomUUID();
+        entry.request = request;
+        if (tag.contains("owner")) {
+            entry.owner = tag.getUUID("owner");
+        }
+        return entry;
+    }
+
+    public class Entry {
         private UUID id;
         private T request;
         @Nullable
@@ -159,7 +175,6 @@ public class RequestPool<T extends INBTSerializable<CompoundTag>> {
             return this.owner;
         }
 
-        @Override
         public CompoundTag serializeNBT() {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("id", this.id);
@@ -168,15 +183,6 @@ public class RequestPool<T extends INBTSerializable<CompoundTag>> {
                 tag.putUUID("owner", owner);
             }
             return tag;
-        }
-
-        @Override
-        public void deserializeNBT(CompoundTag tag) {
-            this.id = tag.hasUUID("id") ? tag.getUUID("id") : UUID.randomUUID();
-            this.request = deserializer.apply(tag.getCompound("request"));
-            if (tag.contains("owner")) {
-                this.owner = tag.getUUID("owner");
-            }
         }
     }
 }

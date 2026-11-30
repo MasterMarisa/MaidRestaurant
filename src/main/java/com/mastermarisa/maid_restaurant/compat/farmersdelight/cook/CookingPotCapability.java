@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
@@ -75,19 +76,19 @@ public class CookingPotCapability implements ICookCapability {
     }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         if (level.getBlockEntity(pos) instanceof CookingPotBlockEntity pot) {
             ItemStackHandler inventory = pot.getInventory();
             for (int i = 0; i < 6; i++) {
                 ItemStack stack = inventory.getStackInSlot(i);
                 if (!stack.isEmpty()) {
-                    inputs.add(stack.copy());
+                    inputs.add(CountedItem.of(stack));
                 }
             }
             ItemStack container = inventory.getStackInSlot(CookingPotBlockEntity.CONTAINER_SLOT);
             if (!container.isEmpty()) {
-                inputs.add(container.copy());
+                inputs.add(CountedItem.of(container));
             }
         }
         return inputs;

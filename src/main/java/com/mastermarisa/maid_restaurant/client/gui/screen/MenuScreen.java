@@ -12,7 +12,6 @@ import com.mastermarisa.maid_restaurant.network.message.SubmitOrdersMessage;
 import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -26,9 +25,6 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class MenuScreen extends ModScreen {
-    private static final Minecraft MINECRAFT;
-    private static final Font FONT;
-
     private static final ImageData MENU;
     private static final ImageData CLIPBOARD;
     private static final ImageData CROSS_MARK;
@@ -116,10 +112,10 @@ public class MenuScreen extends ModScreen {
                 MenuEntry entry = this.menuEntries.get(currentPage * 4 + i);
                 Component text = Component.literal(entry.getName()).withStyle(ChatFormatting.BOLD);
                 graphics.renderItem(entry.getInfo().output(), x + 1, y - 1);
-                RenderUtil.drawString(graphics, font, text, x + 19, y + 4, 1F, COMMON.getRGB());
+                RenderUtil.drawString(graphics, this.font, text, x + 19, y + 4, 1F, COMMON.getRGB());
             }
         }
-        RenderUtil.drawCenteredString(graphics, font, "%d/%d".formatted(currentPage + 1, maxPage),
+        RenderUtil.drawCenteredString(graphics, this.font, "%d/%d".formatted(currentPage + 1, maxPage),
                 centerX + 90, centerY + 79, 0, 0.6F, COMMON.getRGB(), false);
 
         CLIPBOARD.renderCentered(graphics, getScreenCenterX() - 100, getScreenCenterY() - 5);
@@ -134,8 +130,8 @@ public class MenuScreen extends ModScreen {
             RecipeInfo info = entry.getInfo();
             graphics.renderItem(info.output(), x, y + 18 * i);
             Component text = Component.literal(entry.getName()).withStyle(ChatFormatting.BOLD);
-            graphics.drawString(FONT, text, x + 17, y + 5 + 18 * i, COMMON.getRGB(), false);
-            graphics.drawString(FONT, "x%d".formatted(pending.entry().getCount()), x + 100, y + 5 + 18 * i, COMMON.getRGB(), false);
+            graphics.drawString(this.font, text, x + 17, y + 5 + 18 * i, COMMON.getRGB(), false);
+            graphics.drawString(this.font, "x%d".formatted(pending.entry().getCount()), x + 100, y + 5 + 18 * i, COMMON.getRGB(), false);
             if (this.cancelBtns[i].contains(mouseX, mouseY)) {
                 CROSS_MARK_HOVERED.render(graphics, cancelBtns[i].x, cancelBtns[i].y);
             } else {
@@ -160,7 +156,7 @@ public class MenuScreen extends ModScreen {
                     .map(pending -> new SubmitOrdersMessage.Order(pending.slot(), pending.entry().getCount()))
                     .toList();
             NetworkHandler.sendToServer(new SubmitOrdersMessage(this.kind, this.restaurant, orderList));
-            MINECRAFT.setScreen(null);
+            this.minecraft.setScreen(null);
             return true;
         }
 
@@ -235,16 +231,14 @@ public class MenuScreen extends ModScreen {
     }
 
     public static int getScreenCenterX() {
-        return MINECRAFT.getWindow().getGuiScaledWidth() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2;
     }
 
     public static int getScreenCenterY() {
-        return MINECRAFT.getWindow().getGuiScaledHeight() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2;
     }
 
     static {
-        MINECRAFT = Minecraft.getInstance();
-        FONT = MINECRAFT.font;
         MENU = new ImageData("textures/gui/restaurant_menu.png", 25, 11, 182, 185, 360, 358);
         CLIPBOARD = new ImageData("textures/gui/clipboard.png", 76, 13, 167, 224, 359, 278);
         CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);

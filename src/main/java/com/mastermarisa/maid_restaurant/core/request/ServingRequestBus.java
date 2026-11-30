@@ -22,11 +22,13 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
     }
 
     public static ServingRequestBus getInstance(ServerLevel level) {
-        return BUS_MAP.computeIfAbsent(level, l -> l.getDataStorage().computeIfAbsent(
+        ServingRequestBus bus = BUS_MAP.computeIfAbsent(level, l -> l.getDataStorage().computeIfAbsent(
                 ServingRequestBus::fromNBT,
                 ServingRequestBus::new,
                 "serving_request_bus"
         ));
+        bus.bind(level);
+        return bus;
     }
 
     private static ServingRequestBus fromNBT(CompoundTag tag) {

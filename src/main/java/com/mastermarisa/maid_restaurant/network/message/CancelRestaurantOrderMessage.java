@@ -53,7 +53,7 @@ public record CancelRestaurantOrderMessage(boolean cooking, UUID id) {
             } else {
                 ServingRequestBus.getInstance(level).cancel(restaurant.uuid(), message.id);
             }
-            NetworkHandler.sendToClientPlayer(RestaurantOrdersMessage.of(level, restaurant), player);
+            NetworkHandler.sendToClientPlayer(RestaurantOrdersMessage.of(level, restaurant, 0), player);
         });
         context.get().setPacketHandled(true);
     }

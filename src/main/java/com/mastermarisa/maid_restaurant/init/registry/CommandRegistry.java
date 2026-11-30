@@ -127,7 +127,7 @@ public class CommandRegistry {
 
         CookingRequest request = new CookingRequest(RecipeNode.fromNBT(CookingGuideItem.getRecipeRoot(itemInHand)));
         request.root.applyCount(LevelRecipeLookup.of(level), count);
-        CookingRequestBus.getInstance(level).enqueue(result.entry().uuid(), request);
+        CookingRequestBus.getInstance(level).enqueue(result.entry().uuid(), request, level.getGameTime());
         context.getSource().sendSuccess(() -> Component.translatable("command.maid_restaurant.request_sent").withStyle(ChatFormatting.GREEN), true);
     }
 }

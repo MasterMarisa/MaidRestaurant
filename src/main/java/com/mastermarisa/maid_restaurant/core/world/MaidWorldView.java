@@ -30,14 +30,14 @@ public final class MaidWorldView implements IWorldView {
     }
 
     @Override
-    public List<ItemStack> stacks() {
-        List<ItemStack> stacks = new ArrayList<>(maidInv.getSlots());
+    public List<CountedItem> contents() {
+        List<CountedItem> items = new ArrayList<>(maidInv.getSlots());
         for (int i = 0; i < maidInv.getSlots(); i++) {
             ItemStack stack = maidInv.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                stacks.add(stack);
+                items.add(CountedItem.of(stack));
             }
         }
-        return stacks;
+        return items;
     }
 }

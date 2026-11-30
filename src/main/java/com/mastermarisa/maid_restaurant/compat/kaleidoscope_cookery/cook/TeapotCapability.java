@@ -12,6 +12,7 @@ import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.FakePlayerUtil;
@@ -76,19 +77,19 @@ public class TeapotCapability implements ICookCapability {
     }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         if (level.getBlockEntity(pos) instanceof TeapotBlockEntity be) {
             if (be.getStatus() != 2) {
                 ResourceLocation teaFluidId = be.getTeaFluidId();
                 if (!teaFluidId.equals(TeapotRecipeSerializer.EMPTY_TEA_FLUID)) {
                     Fluid fluid = ForgeRegistries.FLUIDS.getValue(teaFluidId);
                     Item bucket = fluid == null ? Items.WATER_BUCKET : fluid.getBucket();
-                    inputs.add(bucket.getDefaultInstance());
+                    inputs.add(CountedItem.of(bucket.getDefaultInstance()));
                 }
-                ItemStack input = be.getInput().copy();
+                ItemStack input = be.getInput();
                 if (!input.isEmpty()) {
-                    inputs.add(input);
+                    inputs.add(CountedItem.of(input));
                 }
             } else {
                 ItemStack result = be.getResult();
@@ -98,9 +99,9 @@ public class TeapotCapability implements ICookCapability {
                     if (!teaFluidId.equals(TeapotRecipeSerializer.EMPTY_TEA_FLUID)) {
                         Fluid fluid = ForgeRegistries.FLUIDS.getValue(teaFluidId);
                         Item bucket = fluid == null ? Items.WATER_BUCKET : fluid.getBucket();
-                        inputs.add(bucket.getDefaultInstance());
+                        inputs.add(CountedItem.of(bucket.getDefaultInstance()));
                     }
-                    inputs.add(recipe.ingredient().getItems()[0].copyWithCount(recipe.ingredientCount()));
+                    inputs.add(CountedItem.of(recipe.ingredient().getItems()[0], recipe.ingredientCount()));
                 }
             }
         }

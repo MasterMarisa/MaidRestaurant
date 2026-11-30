@@ -1,36 +1,32 @@
 package com.mastermarisa.maid_restaurant.core.plan;
 
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class SupplyLedger {
-    private final List<ItemStack> pool;
+    private final List<CountedItem> pool;
     private final int[] remaining;
 
-    private SupplyLedger(List<ItemStack> pool) {
+    private SupplyLedger(List<CountedItem> pool) {
         this.pool = pool;
         this.remaining = new int[pool.size()];
         for (int i = 0; i < pool.size(); i++) {
-            this.remaining[i] = pool.get(i).getCount();
+            this.remaining[i] = pool.get(i).count();
         }
     }
 
-    public static SupplyLedger of(WorldContext world, List<ItemStack> inPlace) {
-        List<ItemStack> pool = new ArrayList<>(inPlace.size() + 16);
-        for (ItemStack stack : inPlace) {
-            if (!stack.isEmpty()) {
-                pool.add(stack);
-            }
+    public static SupplyLedger of(WorldContext world, List<CountedItem> inPlace) {
+        List<CountedItem> inventory = world.items().contents();
+        if (inPlace.isEmpty()) {
+            return new SupplyLedger(inventory);
         }
-        for (ItemStack stack : world.items().stacks()) {
-            if (!stack.isEmpty()) {
-                pool.add(stack);
-            }
-        }
+        List<CountedItem> pool = new ArrayList<>(inPlace.size() + inventory.size());
+        pool.addAll(inPlace);
+        pool.addAll(inventory);
         return new SupplyLedger(pool);
     }
 
@@ -41,10 +37,7 @@ public final class SupplyLedger {
         int claimed = 0;
         for (int i = 0; i < this.pool.size() && claimed < want; i++) {
             int available = this.remaining[i];
-            if (available <= 0) {
-                continue;
-            }
-            if (!ingredient.test(this.pool.get(i))) {
+            if (available <= 0 || !this.pool.get(i).matches(ingredient)) {
                 continue;
             }
             int take = Math.min(want - claimed, available);

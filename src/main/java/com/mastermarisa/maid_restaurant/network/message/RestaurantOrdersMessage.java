@@ -16,20 +16,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantOrderInfo> cooking,
+public record RestaurantOrdersMessage(RestaurantKey restaurant, int requestId, List<RestaurantOrderInfo> cooking,
                                       List<RestaurantOrderInfo> serving) {
     public static void encode(RestaurantOrdersMessage message, FriendlyByteBuf buf) {
         buf.writeUUID(message.restaurant.uuid());
         buf.writeUtf(message.restaurant.name());
+        buf.writeVarInt(message.requestId);
         buf.writeCollection(message.cooking, RestaurantOrderInfo::encode);
         buf.writeCollection(message.serving, RestaurantOrderInfo::encode);
     }
 
     public static RestaurantOrdersMessage decode(FriendlyByteBuf buf) {
         RestaurantKey restaurant = new RestaurantKey(buf.readUUID(), buf.readUtf());
+        int requestId = buf.readVarInt();
         List<RestaurantOrderInfo> cooking = buf.readList(RestaurantOrderInfo::decode);
         List<RestaurantOrderInfo> serving = buf.readList(RestaurantOrderInfo::decode);
-        return new RestaurantOrdersMessage(restaurant, cooking, serving);
+        return new RestaurantOrdersMessage(restaurant, requestId, cooking, serving);
     }
 
     public static void handle(RestaurantOrdersMessage message, Supplier<NetworkEvent.Context> context) {
@@ -37,7 +39,7 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
         context.get().setPacketHandled(true);
     }
 
-    public static RestaurantOrdersMessage of(ServerLevel level, RestaurantKey restaurant) {
+    public static RestaurantOrdersMessage of(ServerLevel level, RestaurantKey restaurant, int requestId) {
         List<RestaurantOrderInfo> cooking = new ArrayList<>();
         RequestPool<CookingRequest> cookingPool = CookingRequestBus.getInstance(level).pool(restaurant.uuid());
         if (cookingPool != null) {
@@ -58,6 +60,6 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
             }
         }
 
-        return new RestaurantOrdersMessage(restaurant, cooking, serving);
+        return new RestaurantOrdersMessage(restaurant, requestId, cooking, serving);
     }
 }

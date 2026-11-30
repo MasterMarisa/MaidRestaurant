@@ -8,6 +8,8 @@ import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantListMessage;
 import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
@@ -91,7 +93,7 @@ public class RestaurantKeySelector extends UIElement {
         this.actions = actions;
         this.palette = palette;
         this.maxRows = Math.max(3, maxRows);
-        this.editBox = new EditBox(font, field.x + 2, field.y + 1, field.width - 4, 14, Component.empty());
+        this.editBox = new EditBox(Minecraft.getInstance().font, field.x + 2, field.y + 1, field.width - 4, 14, Component.empty());
         this.editBox.setMaxLength(MAX_NAME_LENGTH);
         this.editBox.setBordered(false);
         this.editBox.setTextColor(palette.text().getRGB());
@@ -114,6 +116,7 @@ public class RestaurantKeySelector extends UIElement {
     public void render(GuiGraphics graphics, int mouseX, int mouseY) {
         this.refresh();
         this.hoverTooltip = null;
+        Font font = Minecraft.getInstance().font;
 
         boolean hovered = this.frame.contains(mouseX, mouseY);
         graphics.fill(this.frame.x, this.frame.y, this.frame.x + this.frame.width, this.frame.y + this.frame.height,
@@ -337,7 +340,7 @@ public class RestaurantKeySelector extends UIElement {
         Rectangle cross = crossRect(row);
         int textX = row.x + 6;
         graphics.enableScissor(textX, row.y, pencil.x - 2, row.y + ROW_HEIGHT);
-        graphics.drawString(font, entry.name(), textX, row.y + 4, this.palette.text().getRGB(), false);
+        graphics.drawString(Minecraft.getInstance().font, entry.name(), textX, row.y + 4, this.palette.text().getRGB(), false);
         graphics.disableScissor();
         if (pencil.contains(mouseX, mouseY)) {
             graphics.fill(pencil.x, pencil.y, pencil.x + pencil.width, pencil.y + pencil.height, this.palette.hover().getRGB());
@@ -372,6 +375,7 @@ public class RestaurantKeySelector extends UIElement {
             return;
         }
         Component label = Component.translatable("gui.maid_restaurant.restaurant.new");
+        Font font = Minecraft.getInstance().font;
         boolean hovered = row.contains(mouseX, mouseY);
         if (hovered) {
             graphics.fill(row.x, row.y, row.x + row.width, row.y + row.height, this.palette.hover().getRGB());
@@ -382,6 +386,7 @@ public class RestaurantKeySelector extends UIElement {
 
     private void drawGlyph(GuiGraphics graphics, Rectangle button, String glyph, int xOffset, int yOffset,
                            int mouseX, int mouseY) {
+        Font font = Minecraft.getInstance().font;
         boolean hovered = button.contains(mouseX, mouseY);
         if (hovered) {
             graphics.fill(button.x, button.y, button.x + button.width, button.y + button.height, this.palette.hover().getRGB());

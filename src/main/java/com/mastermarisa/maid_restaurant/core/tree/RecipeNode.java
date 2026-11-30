@@ -7,13 +7,11 @@ import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.world.IRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.common.util.INBTSerializable;
@@ -207,7 +205,7 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
         }
     }
 
-    public int required(WorldContext world, int parentCount, List<ItemStack> inPlace) {
+    public int required(WorldContext world, int parentCount) {
         int required;
         if (this.parent == null) {
             required = Math.max(0, getCount() - world.items().held(getIngredient()));
@@ -224,10 +222,7 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
             required = Math.max(0, needed - world.items().held(getIngredient()));
         }
 
-        if (required > 0 && !inPlace.isEmpty()) {
-            required -= InvUtil.count(inPlace, getIngredient());
-        }
-        return Math.max(0, required);
+        return required;
     }
 
     /**
@@ -243,9 +238,9 @@ public class RecipeNode implements INBTSerializable<CompoundTag> {
             tmp = tmp.parent;
         }
 
-        int required = nodes.get(nodes.size() - 1).required(world, 0, List.of());
+        int required = nodes.get(nodes.size() - 1).required(world, 0);
         for (int i = nodes.size() - 2; i >= 0 && required > 0; i--) {
-            required = nodes.get(i).required(world, required, List.of());
+            required = nodes.get(i).required(world, required);
         }
 
         return required;

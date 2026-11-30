@@ -10,6 +10,7 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.task_data.ChefInformation;
@@ -163,7 +164,7 @@ public class ChefScheduler {
 
         RecipeNode root = request.root;
         WorldContext world = WorldContext.of(maid, level);
-        PlanInput input = new PlanInput(0, world, List.of(), getExistedInputs(level, maid, root),
+        PlanInput input = new PlanInput(0, world, getExistedInputs(level, maid, root),
                 MaidSupplySource.of(level, maid));
         return search(level, maid, root, world, input, NodePlanner.requiredCount(root, input));
     }
@@ -207,7 +208,7 @@ public class ChefScheduler {
 
                 RecipeNode child = children.get(i);
                 PlanInput childInput = new PlanInput(craft.need().amount(), world,
-                        input.childrenInPlace(), getExistedInputs(level, maid, child), input.supply());
+                        getExistedInputs(level, maid, child), input.supply());
                 PlanAction action = search(level, maid, child, world, childInput, childNeed);
                 if (action != null) {
                     return action;
@@ -226,13 +227,13 @@ public class ChefScheduler {
         return new PlanAction(node, plan);
     }
 
-    public static List<ItemStack> getExistedInputs(ServerLevel level, EntityMaid maid, @Nullable RecipeNode node) {
+    public static List<CountedItem> getExistedInputs(ServerLevel level, EntityMaid maid, @Nullable RecipeNode node) {
         if (node == null || node.isLeaf()) {
             return List.of();
         }
 
         WorkBlockCache cache = maid.getData(ModTaskDataKeys.WORK_BLOCK_CACHE);
-        if (cache == null || BlockUsageUtil.isUsed(cache.getPos())) {
+        if (cache == null || BlockUsageUtil.isUsed(level, cache.getPos())) {
             return List.of();
         }
 

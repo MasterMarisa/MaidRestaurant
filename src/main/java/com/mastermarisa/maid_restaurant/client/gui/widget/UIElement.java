@@ -1,7 +1,6 @@
 package com.mastermarisa.maid_restaurant.client.gui.widget;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -15,9 +14,6 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public abstract class UIElement {
-    protected static final Minecraft mc;
-    protected static final Font font;
-
     public Rectangle frame;
     public List<Component> tooltip = new ArrayList<>();
     protected List<UIElement> children = new ArrayList<>();
@@ -42,7 +38,7 @@ public abstract class UIElement {
     }
 
     public final void renderTooltip(GuiGraphics graphics, ItemStack itemStack, List<? extends FormattedText> tooltip, int mouseX, int mouseY) {
-        graphics.renderComponentTooltip(font, tooltip, mouseX, mouseY, itemStack);
+        graphics.renderComponentTooltip(Minecraft.getInstance().font, tooltip, mouseX, mouseY, itemStack);
     }
 
     public boolean onMouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -133,10 +129,5 @@ public abstract class UIElement {
     public final void setSize(int width, int height) {
         this.setWidth(width);
         this.setHeight(height);
-    }
-
-    static {
-        mc = Minecraft.getInstance();
-        font = mc.font;
     }
 }

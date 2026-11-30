@@ -104,7 +104,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     }
 
     private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, RecipeNode node) {
-        if (BlockUsageUtil.isUsed(pos)) return;
+        if (BlockUsageUtil.isUsed(level, pos)) return;
 
         ICookCapability capability = node.getCapability();
         if (capability == null || !capability.isValidWorkBlock(level, pos)) {
@@ -112,7 +112,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         }
 
         node.setProgress(Progress.EXECUTING);
-        BlockUsageUtil.add(pos, maid.getUUID());
+        BlockUsageUtil.add(level, pos, maid.getUUID());
         MemoryUtil.setTarget(maid, new BlockPosTracker(pos), TargetType.EXECUTE_COOK_STEP);
         maid.setData(ModTaskDataKeys.WORK_BLOCK_CACHE, new WorkBlockCache(pos, capability.getID()));
     }
@@ -128,7 +128,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         if (zone == null) return null;
 
         BlockPos pos = cache.getPos();
-        if (BlockUsageUtil.isUsed(pos) || !zone.contains(pos)) return null;
+        if (BlockUsageUtil.isUsed(level, pos) || !zone.contains(pos)) return null;
         if (!capability.isValidWorkBlock(level, pos)) return null;
 
         return pos;

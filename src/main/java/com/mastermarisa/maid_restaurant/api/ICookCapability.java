@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.api;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,7 @@ public interface ICookCapability {
         return stack.getCount() * multiplier;
     }
 
-    List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node);
+    List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node);
 
     @Nullable
     default BlockPos searchWorkBlock(ServerLevel level, AbstractZone zone, EntityMaid maid) {
@@ -44,7 +45,7 @@ public interface ICookCapability {
 
         for (BlockPos pos : zone) {
             if (!isValidWorkBlock(level, pos)) continue;
-            if (BlockUsageUtil.isUsed(pos)) continue;
+            if (BlockUsageUtil.isUsed(level, pos)) continue;
 
             double dist = pos.distSqr(center);
             if (dist < bestDist) {

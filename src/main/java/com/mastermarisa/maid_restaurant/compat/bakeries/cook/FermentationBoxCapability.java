@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
@@ -42,8 +43,8 @@ public class FermentationBoxCapability implements ICookCapability {
     public RecipeType<?> getRecipeType() { return BakeriesRecipeTypes.FERMENTATION_BOX.get(); }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         FermentationBoxRecipe recipe = (FermentationBoxRecipe) node.getRecipe(LevelRecipeLookup.of(level));
         if (recipe != null && level.getBlockEntity(pos) instanceof FermentationBoxBlockEntity be) {
             Ingredient ingredient = recipe.getIngredients().get(0);
@@ -52,9 +53,9 @@ public class FermentationBoxCapability implements ICookCapability {
                 ItemStack stack = be.getItem(i);
                 if (!stack.isEmpty()) {
                     if (ingredient.test(stack)) {
-                        inputs.add(stack);
+                        inputs.add(CountedItem.of(stack));
                     } else if (ItemStack.isSameItem(result, stack)) {
-                        inputs.add(ingredient.getItems()[0].copy());
+                        inputs.add(CountedItem.of(ingredient.getItems()[0]));
                     }
                 }
             }

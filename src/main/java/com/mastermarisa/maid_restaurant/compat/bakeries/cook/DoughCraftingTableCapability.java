@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
@@ -38,7 +39,7 @@ public class DoughCraftingTableCapability implements ICookCapability {
     public RecipeType<?> getRecipeType() { return DoughCraftingRecipe.Type.INSTANCE; }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) { return List.of(); }
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) { return List.of(); }
 
     @Override
     public boolean isValidWorkBlock(ServerLevel level, BlockPos pos) {

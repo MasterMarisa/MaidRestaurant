@@ -16,6 +16,7 @@ import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.FakePlayerUtil;
@@ -94,24 +95,24 @@ public class StockpotCapability implements ICookCapability {
     }
 
     @Override
-    public List<ItemStack> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
-        List<ItemStack> inputs = new ArrayList<>();
+    public List<CountedItem> getExistedInputs(ServerLevel level, BlockPos pos, RecipeNode node) {
+        List<CountedItem> inputs = new ArrayList<>();
         if (level.getBlockEntity(pos) instanceof StockpotBlockEntity be) {
             for (ItemStack itemStack : be.getInputs()) {
                 if (!itemStack.isEmpty()) {
-                    inputs.add(itemStack);
+                    inputs.add(CountedItem.of(itemStack));
                 }
             }
 
             if (be.getStatus() != 0) {
                 Ingredient ingredient = getSoupBaseIngredient(be.getSoupBaseId());
                 if (!ingredient.isEmpty()) {
-                    inputs.add(ingredient.getItems()[0].copyWithCount(1));
+                    inputs.add(CountedItem.of(ingredient.getItems()[0], 1));
                 }
             }
 
             if (level.getBlockState(pos).getValue(StockpotBlock.HAS_LID)) {
-                inputs.add(ModItems.STOCKPOT_LID.get().getDefaultInstance());
+                inputs.add(CountedItem.of(ModItems.STOCKPOT_LID.get().getDefaultInstance()));
             }
 
             StockpotRecipe recipe = (StockpotRecipe) node.getRecipe(LevelRecipeLookup.of(level));
@@ -120,7 +121,7 @@ public class StockpotCapability implements ICookCapability {
                 if (!carrier.isEmpty() && be.getStatus() == 3) {
                     int count = recipe.result().getCount() - be.getTakeoutCount();
                     if (count != 0) {
-                        inputs.add(carrier.getItems()[0].copyWithCount(count));
+                        inputs.add(CountedItem.of(carrier.getItems()[0], count));
                     }
                 }
             }

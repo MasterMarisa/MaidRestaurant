@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +40,7 @@ public class RecipeSelectOverlay extends UIElement {
     private final UIRecipeEntry[] uiEntries;
     private final UIRecipeCategory[] uiCategories;
     private final Rectangle categoryFrame;
+    @Nullable
     private RecipeType<?> selectedType;
     private List<Recipe<?>> currentList;
     private int currentIndex;
@@ -73,15 +75,35 @@ public class RecipeSelectOverlay extends UIElement {
             this.uiEntries[i] = new UIRecipeEntry(new Rectangle(frame.x + 5, frame.y + i * 22 + 4, frame.width - 10, 20), callback, null);
         }
         this.uiCategories = new UIRecipeCategory[CATEGORIES];
+        RecipeType<?> firstType = this.recipeTypes.isEmpty() ? null : this.recipeTypes.get(0);
         for (int i = 0; i < CATEGORIES; i++) {
             Rectangle categoryFrame = new Rectangle(frame.x - 24, frame.y + i * 22 + 4, 20, 20);
             RecipeType<?> type = i < recipeTypes.size() ? recipeTypes.get(i) : null;
-            this.uiCategories[i] = new UIRecipeCategory(categoryFrame, recipeTypes.get(0), type, this::open);
+            this.uiCategories[i] = new UIRecipeCategory(categoryFrame, firstType, type, this::open);
         }
         this.categoryFrame = new Rectangle(frame.x - 26, frame.y + 2, 24, 22 * CATEGORIES + 2);
     }
 
+    public static boolean hasRecipes(Level level, @Nullable Ingredient output) {
+        if (output == null) {
+            return !CookCapabilityRegistry.getRegisteredTypes().isEmpty();
+        }
+        List<ResourceLocation> ids = RecipeCacheBuilder.MATCHED_RECIPE_MAP.get(output);
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+        for (ResourceLocation id : ids) {
+            if (level.getRecipeManager().byKey(id).isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void open(RecipeType<?> type) {
+        if (this.recipeTypes.isEmpty()) {
+            return;
+        }
         if (type == this.selectedType) {
             return;
         }
@@ -105,10 +127,14 @@ public class RecipeSelectOverlay extends UIElement {
         }
     }
 
+    @Nullable
     public RecipeType<?> getSelectedType() { return this.selectedType; }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (this.currentList == null) {
+            return;
+        }
         super.render(graphics, mouseX, mouseY);
         graphics.fill(getMinX(), getMinY(), getMaxX(), getMaxY(), BG.getRGB());
         for (var element : uiEntries) {
@@ -120,7 +146,7 @@ public class RecipeSelectOverlay extends UIElement {
             category.tryRenderTooltip(graphics, mouseX, mouseY);
         }
         String entryText = "%d/%d".formatted(Mth.positiveCeilDiv(currentIndex + 1, 8), Mth.positiveCeilDiv(currentList.size(), 8));
-        RenderUtil.drawCenteredString(graphics, font, entryText, getCenterX(), getMaxY() - 5, 0, 0.5F, Color.WHITE.getRGB());
+        RenderUtil.drawCenteredString(graphics, Minecraft.getInstance().font, entryText, getCenterX(), getMaxY() - 5, 0, 0.5F, Color.WHITE.getRGB());
     }
 
     @Override
@@ -168,20 +194,25 @@ public class RecipeSelectOverlay extends UIElement {
     }
 
     public void searchBoxContentChanged(String filter) {
+        List<Recipe<?>> list = recipeMap.get(selectedType);
+        if (list == null) {
+            return;
+        }
         this.currentIndex = 0;
-        this.currentList = filter(recipeMap.get(selectedType), filter);
+        this.currentList = filter(list, filter);
         for (int i = 0; i < ENTRIES; i++) {
             this.uiEntries[i].setRecipe(i < currentList.size() ? currentList.get(i) : null);
         }
     }
 
     private List<Recipe<?>> filter(List<Recipe<?>> input, String filter) {
-        if (mc.level == null) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
             return input;
         }
         return input.stream().filter(recipe -> {
             boolean id = recipe.getId().toString().contains(filter);
-            ItemStack result = recipe.getResultItem(mc.level.registryAccess());
+            ItemStack result = recipe.getResultItem(level.registryAccess());
             boolean descriptionId = result.getDescriptionId().contains(filter);
             boolean displayName = result.getDisplayName().getString().contains(filter);
             return id || descriptionId || displayName;
@@ -190,11 +221,12 @@ public class RecipeSelectOverlay extends UIElement {
 
     public static class UIRecipeCategory extends UIElement {
         private final Consumer<RecipeType<?>> callback;
+        @Nullable
         private RecipeType<?> selectedType;
         @Nullable
         private RecipeType<?> recipeType;
 
-        public UIRecipeCategory(Rectangle frame, RecipeType<?> selectedType, @Nullable RecipeType<?> recipeType, Consumer<RecipeType<?>> callback) {
+        public UIRecipeCategory(Rectangle frame, @Nullable RecipeType<?> selectedType, @Nullable RecipeType<?> recipeType, Consumer<RecipeType<?>> callback) {
             super(frame);
             this.selectedType = selectedType;
             this.recipeType = recipeType;
@@ -226,13 +258,13 @@ public class RecipeSelectOverlay extends UIElement {
         public void render(GuiGraphics graphics, int mouseX, int mouseY) {
             super.render(graphics, mouseX, mouseY);
             boolean hovered = frame.contains(mouseX, mouseY);
-            int color = recipeType == selectedType ? SELECTED.getRGB() : hovered ? HIGHLIGHT.getRGB() : COMMON.getRGB();
+            int color = recipeType != null && recipeType == selectedType ? SELECTED.getRGB() : hovered ? HIGHLIGHT.getRGB() : COMMON.getRGB();
             graphics.fill(frame.x, frame.y, getMaxX(), getMaxY(), color);
-            if (recipeType != null && mc.level != null) {
+            if (recipeType != null && Minecraft.getInstance().level != null) {
                 ICookCapability capability = CookCapabilityRegistry.get(recipeType);
                 if (capability != null) {
                     graphics.renderFakeItem(capability.getIcon(), frame.x + 2, frame.y + 2);
-                    graphics.renderItemDecorations(font, capability.getIcon(), frame.x + 2, frame.y + 2);
+                    graphics.renderItemDecorations(Minecraft.getInstance().font, capability.getIcon(), frame.x + 2, frame.y + 2);
                 }
             }
         }
@@ -269,15 +301,16 @@ public class RecipeSelectOverlay extends UIElement {
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY) {
             super.render(graphics, mouseX, mouseY);
-            if (recipe != null && mc.level != null) {
+            if (recipe != null && Minecraft.getInstance().level != null) {
+                Level level = Minecraft.getInstance().level;
                 int color = frame.contains(mouseX, mouseY) ? HIGHLIGHT.getRGB() : COMMON.getRGB();
                 graphics.fill(getMinX(), getMinY(), getMaxX(), getMaxY(), color);
-                graphics.renderFakeItem(recipe.getResultItem(mc.level.registryAccess()), getMinX() + 3, getMinY() + 2);
+                graphics.renderFakeItem(recipe.getResultItem(level.registryAccess()), getMinX() + 3, getMinY() + 2);
                 List<IngredientStack> ingredients = RecipeCacheBuilder.getIngredientStacks(recipe.getId());
                 for (int i = 0; i < ingredients.size(); i++) {
                     int x = getMinX() + i * 22 + 42;
                     int y = getMinY() + 2;
-                    RenderUtil.renderIngredientStack(graphics, x, y, ingredients.get(i), mc.level.getGameTime(), 20);
+                    RenderUtil.renderIngredientStack(graphics, x, y, ingredients.get(i), level.getGameTime(), 20);
                 }
             }
         }
