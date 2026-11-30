@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -62,9 +64,7 @@ public class PortableMenuItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        if (level.isClientSide()) {
-            MenuScreen.open(stack);
-        }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MenuScreen.open(stack));
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

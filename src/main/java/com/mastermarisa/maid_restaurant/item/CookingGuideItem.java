@@ -20,6 +20,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -38,9 +39,7 @@ public class CookingGuideItem extends Item {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        if (level.isClientSide()) {
-            CookingGuideScreen.open(stack);
-        }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CookingGuideScreen.open(stack));
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

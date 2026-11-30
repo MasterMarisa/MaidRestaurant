@@ -12,6 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,9 +34,7 @@ public class UnboundMenuItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        if (level.isClientSide()) {
-            UnboundMenuScreen.open(stack, player);
-        }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> UnboundMenuScreen.open(stack, player));
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

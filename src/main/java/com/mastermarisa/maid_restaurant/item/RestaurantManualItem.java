@@ -11,6 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -24,14 +26,13 @@ public class RestaurantManualItem extends Item {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        if (level.isClientSide()) {
-            RestaurantKey restaurant = RestaurantKey.get(stack);
-            if (restaurant.isEmpty() || player.isSecondaryUseActive()) {
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            if (RestaurantKey.get(stack).isEmpty() || player.isSecondaryUseActive()) {
                 RestaurantManualBindingScreen.open(stack);
             } else {
                 RestaurantManualScreen.open(stack);
             }
-        }
+        });
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

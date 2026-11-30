@@ -31,6 +31,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -49,8 +50,8 @@ public class BellMenuItem extends Item {
         }
 
         CompoundTag tag = stack.getOrCreateTag();
-        if (level.isClientSide() && !tag.contains(TAG_ORDER_ENTRIES)) {
-            MenuScreen.open(stack);
+        if (!tag.contains(TAG_ORDER_ENTRIES)) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MenuScreen.open(stack));
         }
 
         if (tag.contains(TAG_ORDER_ENTRIES)) {
