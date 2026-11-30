@@ -2,6 +2,8 @@ package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.client.event.ClientRestaurantList;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,7 +40,8 @@ public record RestaurantListMessage(List<Entry> entries, @Nullable UUID created,
     }
 
     public static void handle(RestaurantListMessage message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> ClientRestaurantList.accept(message));
+        context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> ClientRestaurantList.accept(message)));
         context.get().setPacketHandled(true);
     }
 }

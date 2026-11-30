@@ -10,6 +10,8 @@ import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantOrderInfo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.ArrayList;
@@ -35,7 +37,8 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, int requestId, L
     }
 
     public static void handle(RestaurantOrdersMessage message, Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(() -> RestaurantManualScreen.accept(message));
+        context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> RestaurantManualScreen.accept(message)));
         context.get().setPacketHandled(true);
     }
 
