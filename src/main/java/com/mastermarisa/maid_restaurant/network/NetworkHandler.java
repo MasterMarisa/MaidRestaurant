@@ -17,7 +17,7 @@ import java.util.Optional;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.6.0";
+    private static final String PROTOCOL_VERSION = "1.7.0";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(MaidRestaurant.modLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
@@ -37,6 +37,7 @@ public class NetworkHandler {
         CHANNEL.registerMessage(packetId++, RestaurantListMessage.class, RestaurantListMessage::encode, RestaurantListMessage::decode, RestaurantListMessage::handle, toClient());
         CHANNEL.registerMessage(packetId++, SelectZoneMessage.class, SelectZoneMessage::encode, SelectZoneMessage::decode, SelectZoneMessage::handle, toServer());
         CHANNEL.registerMessage(packetId++, UnsubscribeRestaurantOrdersMessage.class, UnsubscribeRestaurantOrdersMessage::encode, UnsubscribeRestaurantOrdersMessage::decode, UnsubscribeRestaurantOrdersMessage::handle, toServer());
+        CHANNEL.registerMessage(packetId++, SetRestockOrderMaxBatchMessage.class, SetRestockOrderMaxBatchMessage::encode, SetRestockOrderMaxBatchMessage::decode, SetRestockOrderMaxBatchMessage::handle, toServer());
     }
 
     private static Optional<NetworkDirection> toServer() {

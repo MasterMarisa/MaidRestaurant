@@ -30,9 +30,9 @@ public class RestockOrderContainer extends AbstractContainerMenu {
 
         for (int si = 0; si < 3; ++si)
             for (int sj = 0; sj < 9; ++sj)
-                this.addSlot(new Slot(playerInv, sj + (si + 1) * 9, 8 + sj * 18, 84 + si * 18));
+                this.addSlot(new Slot(playerInv, sj + (si + 1) * 9, 8 + sj * 18, 98 + si * 18));
         for (int si = 0; si < 9; ++si)
-            this.addSlot(new Slot(playerInv, si, 8 + si * 18, 142));
+            this.addSlot(new Slot(playerInv, si, 8 + si * 18, 156));
     }
 
     public RestockOrderContainer(int id, Inventory playerInv, FriendlyByteBuf extraData) {

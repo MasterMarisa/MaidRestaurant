@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class RestockOrderProcessor implements ISpecialOrder {
     public static final RestockOrderProcessor INSTANCE = new RestockOrderProcessor();
-    private static final int MAX_BATCH = 64;
+    public static final int MAX_BATCH = 64;
     private static final int MAX_TARGETS = 16;
     public static final int MAX_VOLUME = 128;
     private static final long CACHE_TICKS = 2400L;
@@ -75,7 +75,8 @@ public class RestockOrderProcessor implements ISpecialOrder {
             return changed;
         }
 
-        int batch = Math.min(deficit, MAX_BATCH);
+        int maxBatch = RestockOrderItem.getMaxBatch(order);
+        int batch = Math.min(deficit, maxBatch > 0 ? maxBatch : MAX_BATCH);
         CookingRequest request = new CookingRequest(recipe.copy());
         request.source = orderId;
         request.root.applyCount(LevelRecipeLookup.of(level), batch);

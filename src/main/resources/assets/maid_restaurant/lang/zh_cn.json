@@ -66,6 +66,8 @@
   "gui.maid_restaurant.area" : "区域",
   "gui.maid_restaurant.recipe" : "配方",
   "gui.maid_restaurant.amount" : "数量",
+  "gui.maid_restaurant.max_batch" : "单次上限 %s",
+  "gui.maid_restaurant.unlimited" : "无上限",
   "gui.maid_restaurant.target" : "目标：%s",
   "gui.maid_restaurant.zone_too_large" : "区域过大，请缩小选区",
   "gui.maid_restaurant.select_entry" : "请选择需要编辑的条目",
@@ -107,6 +109,7 @@
   "tooltip.maid_restaurant.product" : "产物：%s",
   "tooltip.maid_restaurant.target" : "目标：%s",
   "tooltip.maid_restaurant.count" : "数量：%d",
+  "tooltip.maid_restaurant.max_batch" : "单次上限：%s",
   "tooltip.maid_restaurant.no_zone" : "未设置区域",
   "tooltip.maid_restaurant.zone_too_large" : "区域过大：%d 格（上限 %d 格）"
 }

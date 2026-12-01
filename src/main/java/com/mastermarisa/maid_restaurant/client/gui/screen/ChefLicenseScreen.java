@@ -29,11 +29,11 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class ChefLicenseScreen extends ModScreen {
-    private static final ResourceLocation BACKGROUND = MaidRestaurant.modLoc("textures/gui/chef_license.png");
-    private static final ImageData CUBOID_ICON = new ImageData("textures/gui/cuboid.png", 0, 0, 16, 16, 16, 16);
-    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
-    private static final ImageData POINTSET_ICON = new ImageData("textures/gui/pointset.png", 0, 0, 16, 16, 16, 16);
-    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final ResourceLocation BACKGROUND = MaidRestaurant.modLoc("textures/gui/chef_license/chef_license.png");
+    private static final ImageData CUBOID_ICON = new ImageData("textures/gui/chef_license/cuboid.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/chef_license/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final ImageData POINTSET_ICON = new ImageData("textures/gui/chef_license/pointset.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/chef_license/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final int PANEL_WIDTH = 176;
     private static final int PANEL_HEIGHT = 128;
     private static final int LABEL_COLOR = 0xFFDAE4E4;
@@ -105,7 +105,7 @@ public class ChefLicenseScreen extends ModScreen {
             AbstractZone zone = ZoneStorage.get(license, row.slot());
             if (zone != null) {
                 Component value = ZoneSummary.shortSummary(zone).copy().withStyle(ChatFormatting.BOLD);
-                int labelX = this.leftPos + 77 - font.width(value) / 2;
+                int labelX = this.leftPos + 96 - font.width(value) / 2;
                 int labelY = y + 9 - font.lineHeight / 2;
                 graphics.drawString(font, value, labelX, labelY, LABEL_COLOR, false);
             }

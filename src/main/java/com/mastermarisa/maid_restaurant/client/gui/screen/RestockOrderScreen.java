@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.client.gui.widget.IconButton;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
+import com.mastermarisa.maid_restaurant.client.gui.widget.IntSliderButton;
 import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
@@ -11,6 +12,7 @@ import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.SelectZoneMessage;
 import com.mastermarisa.maid_restaurant.network.message.SetRestockOrderCountMessage;
+import com.mastermarisa.maid_restaurant.network.message.SetRestockOrderMaxBatchMessage;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -36,15 +38,20 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
     private static final Color SLOT_BORDER = new Color(90, 74, 66);
     private static final Color SLOT_BACKGROUND = new Color(60, 49, 44);
     private static final int TOO_LARGE_COLOR = 0xFF5555;
-    private static final ImageData CUBOID_ICON = new ImageData("textures/gui/cuboid.png", 0, 0, 16, 16, 16, 16);
-    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
-    private static final ImageData POINTSET_ICON = new ImageData("textures/gui/pointset.png", 0, 0, 16, 16, 16, 16);
-    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final ImageData CUBOID_ICON = new ImageData("textures/gui/chef_license/cuboid.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/chef_license/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final ImageData POINTSET_ICON = new ImageData("textures/gui/chef_license/pointset.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/chef_license/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final int BUTTON_X = 8;
     private static final int BUTTON_Y = 34;
+    private static final int SLIDER_X = 68;
+    private static final int SLIDER_Y = 54;
+    private static final int SLIDER_WIDTH = 88;
+    private static final int SLIDER_HEIGHT = 14;
 
     private final List<IconButton> buttons = new ArrayList<>();
     private EditBox countBox;
+    private IntSliderButton batchSlider;
     private String targetName;
     private Component zoneText = ZoneSummary.shortSummary(null);
     private boolean zoneTooLarge;
@@ -52,7 +59,7 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
     public RestockOrderScreen(RestockOrderContainer container, Inventory inventory, Component title) {
         super(container, inventory, title);
         this.imageWidth = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 180;
     }
 
     @Override
@@ -65,6 +72,13 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
         this.countBox.setFilter(text -> text.isEmpty() || text.chars().allMatch(Character::isDigit));
         this.countBox.setValue(String.valueOf(RestockOrderItem.getCount(this.menu.getOrder())));
         this.addRenderableWidget(this.countBox);
+
+        this.batchSlider = new IntSliderButton(this.leftPos + SLIDER_X, this.topPos + SLIDER_Y,
+                SLIDER_WIDTH, SLIDER_HEIGHT, 0, RestockOrderProcessor.MAX_BATCH,
+                RestockOrderItem.getMaxBatch(this.menu.getOrder()),
+                value -> Component.translatable("gui.maid_restaurant.max_batch", RestockOrderItem.describeMaxBatch(value)),
+                value -> NetworkHandler.sendToServer(new SetRestockOrderMaxBatchMessage(value)));
+        this.addRenderableWidget(this.batchSlider);
 
         this.buttons.clear();
         int y = this.topPos + BUTTON_Y;
@@ -94,6 +108,14 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (this.batchSlider != null && this.getFocused() == this.batchSlider) {
+            return this.batchSlider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.countBox.isFocused()) {
             return super.keyPressed(keyCode, scanCode, modifiers);
@@ -120,9 +142,9 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
 
         for (int si = 0; si < 3; ++si)
             for (int sj = 0; sj < 9; ++sj)
-                this.renderSlotFrame(graphics, 8 + sj * 18, 84 + si * 18);
+                this.renderSlotFrame(graphics, 8 + sj * 18, 98 + si * 18);
         for (int si = 0; si < 9; ++si)
-            this.renderSlotFrame(graphics, 8 + si * 18, 142);
+            this.renderSlotFrame(graphics, 8 + si * 18, 156);
 
         this.buttons.forEach(button -> button.render(graphics, mouseX, mouseY));
     }
@@ -136,7 +158,7 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
         graphics.drawString(this.font, this.zoneText, 8, 58,
                 this.zoneTooLarge ? TOO_LARGE_COLOR : LINE.getRGB(), false);
         if (this.targetName != null) {
-            graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.target", this.targetName), 8, 70, LINE.getRGB(), false);
+            graphics.drawString(this.font, Component.translatable("gui.maid_restaurant.target", this.targetName), 8, 84, LINE.getRGB(), false);
         }
     }
 
@@ -159,8 +181,12 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
     @Override
     public void resize(Minecraft minecraft, int width, int height) {
         String text = this.countBox != null ? this.countBox.getValue() : "";
+        int batch = this.batchSlider != null ? this.batchSlider.getIntValue() : -1;
         super.resize(minecraft, width, height);
         this.countBox.setValue(text);
+        if (batch >= 0) {
+            this.batchSlider.setIntValue(batch);
+        }
     }
 
     private void renderSlotFrame(GuiGraphics graphics, int x, int y) {

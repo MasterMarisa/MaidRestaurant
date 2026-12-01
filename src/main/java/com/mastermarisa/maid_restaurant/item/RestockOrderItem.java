@@ -37,6 +37,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider, 
     private static final String TAG_ORDER_ID = "order_id";
     private static final String TAG_INVENTORY = "inventory";
     private static final String TAG_COUNT = "count";
+    private static final String TAG_MAX_BATCH = "max_batch";
     private static final Set<ZoneSlot> ZONE_SLOTS = Set.of(ZoneSlot.AREA);
     public static final int SLOT_RECIPE = 0;
     public static final int MAX_COUNT = 4096;
@@ -103,6 +104,24 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider, 
 
     public static void setCount(ItemStack itemStack, int count) {
         itemStack.getOrCreateTag().putInt(TAG_COUNT, Mth.clamp(count, 0, MAX_COUNT));
+    }
+
+    public static int getMaxBatch(ItemStack itemStack) {
+        CompoundTag tag = itemStack.getTag();
+        if (tag == null || !tag.contains(TAG_MAX_BATCH)) {
+            return 0;
+        }
+        return Mth.clamp(tag.getInt(TAG_MAX_BATCH), 0, RestockOrderProcessor.MAX_BATCH);
+    }
+
+    public static void setMaxBatch(ItemStack itemStack, int maxBatch) {
+        itemStack.getOrCreateTag().putInt(TAG_MAX_BATCH, Mth.clamp(maxBatch, 0, RestockOrderProcessor.MAX_BATCH));
+    }
+
+    public static Component describeMaxBatch(int maxBatch) {
+        return maxBatch > 0
+                ? Component.literal(String.valueOf(maxBatch))
+                : Component.translatable("gui.maid_restaurant.unlimited");
     }
 
     @Nullable
@@ -183,6 +202,8 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider, 
                     .withStyle(ChatFormatting.GRAY);
             tooltip.add(value);
             tooltip.add(Component.translatable("tooltip.maid_restaurant.count", getCount(stack)).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.maid_restaurant.max_batch",
+                    describeMaxBatch(getMaxBatch(stack))).withStyle(ChatFormatting.GRAY));
         }
         AbstractZone zone = getZone(stack);
         if (zone == null) {

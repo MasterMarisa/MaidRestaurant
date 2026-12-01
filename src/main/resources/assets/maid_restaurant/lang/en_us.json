@@ -66,6 +66,8 @@
   "gui.maid_restaurant.area" : "Area",
   "gui.maid_restaurant.recipe" : "Recipe",
   "gui.maid_restaurant.amount" : "Amount",
+  "gui.maid_restaurant.max_batch" : "Max/order %s",
+  "gui.maid_restaurant.unlimited" : "Unlimited",
   "gui.maid_restaurant.target" : "Target: %s",
   "gui.maid_restaurant.zone_too_large" : "Area too large, please shrink the selection",
   "gui.maid_restaurant.select_entry" : "Select an entry to edit",
@@ -107,6 +109,7 @@
   "tooltip.maid_restaurant.product" : "Product: %s",
   "tooltip.maid_restaurant.target" : "Target: %s",
   "tooltip.maid_restaurant.count" : "Amount: %d",
+  "tooltip.maid_restaurant.max_batch" : "Max per order: %s",
   "tooltip.maid_restaurant.no_zone" : "No area set",
   "tooltip.maid_restaurant.zone_too_large" : "Area too large: %d blocks (max %d)"
 }
