@@ -13,6 +13,7 @@ import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import com.mastermarisa.maid_restaurant.network.message.SelectZoneMessage;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -30,22 +31,20 @@ import java.util.List;
 public class ChefLicenseScreen extends ModScreen {
     private static final ResourceLocation BACKGROUND = MaidRestaurant.modLoc("textures/gui/chef_license.png");
     private static final ImageData CUBOID_ICON = new ImageData("textures/gui/cuboid.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final ImageData POINTSET_ICON = new ImageData("textures/gui/pointset.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final int PANEL_WIDTH = 176;
-    private static final int PANEL_HEIGHT = 98;
-    private static final int LABEL_COLOR = 0xFF3A477D;
-    private static final int VALUE_COLOR = 0xFF3A477D;
-    private static final int LABEL_GAP = 6;
-    private static final int VALUE_GAP = 8;
-    private static final int BUTTONS_WIDTH = 34;
+    private static final int PANEL_HEIGHT = 128;
+    private static final int LABEL_COLOR = 0xFFDAE4E4;
 
     private record Row(ZoneSlot slot, int y) {
     }
 
     private static final Row[] ROWS = new Row[]{
-            new Row(ZoneSlot.WORK, 38),
-            new Row(ZoneSlot.STORAGE, 56),
-            new Row(ZoneSlot.PREP, 74)
+            new Row(ZoneSlot.WORK, 50),
+            new Row(ZoneSlot.STORAGE, 68),
+            new Row(ZoneSlot.PREP, 86)
     };
 
     private final ItemStack license;
@@ -69,16 +68,18 @@ public class ChefLicenseScreen extends ModScreen {
         this.leftPos = (this.width - PANEL_WIDTH) / 2;
         this.topPos = (this.height - PANEL_HEIGHT) / 2;
 
-        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
+        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 45, this.topPos + 13, 100, 17), 4,
                 RestaurantKeySelector.defaultActions(null), RestaurantKeySelector.BLUE);
         this.selector.setCurrent(RestaurantKey.get(this.license), RestaurantKey.getOwner(this.license));
 
         this.buttons.clear();
         for (Row row : ROWS) {
-            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16), CUBOID_ICON,
+            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16),
+                    CUBOID_ICON, CUBOID_ICON_HOVERED,
                     Component.translatable("gui.maid_restaurant.zone.select_cuboid"),
                     () -> this.select(row.slot(), SelectZoneMessage.Action.CUBOID)));
-            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16), POINTSET_ICON,
+            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16),
+                    POINTSET_ICON, POINTSET_ICON_HOVERED,
                     Component.translatable("gui.maid_restaurant.zone.select_pointset"),
                     () -> this.select(row.slot(), SelectZoneMessage.Action.POINTSET)));
         }
@@ -89,42 +90,33 @@ public class ChefLicenseScreen extends ModScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
-        graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, 256, 256);
+        graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
         super.render(graphics, mouseX, mouseY, partialTick);
 
         ItemStack license = this.currentLicense();
-        int labelWidth = 0;
-        int valueWidth = 0;
-        for (Row row : ROWS) {
-            labelWidth = Math.max(labelWidth, this.font.width(Component.translatable(row.slot().labelKey())));
-            valueWidth = Math.max(valueWidth, this.font.width(ZoneSummary.shortSummary(ZoneStorage.get(license, row.slot()))));
-        }
-        int contentWidth = labelWidth + LABEL_GAP + BUTTONS_WIDTH + VALUE_GAP + valueWidth;
-        int startX = this.leftPos + (PANEL_WIDTH - contentWidth) / 2;
-        int buttonX = startX + labelWidth + LABEL_GAP;
-        int valueX = buttonX + BUTTONS_WIDTH + VALUE_GAP;
-
+        int x = this.leftPos + 8;
+        int slotWidth = 124;
         AbstractZone hovered = null;
         boolean overSelector = this.selector.isMouseOver(mouseX, mouseY);
         for (int i = 0; i < ROWS.length; i++) {
             Row row = ROWS[i];
             int y = this.topPos + row.y();
-            graphics.drawString(this.font, Component.translatable(row.slot().labelKey()), startX, y + 4, LABEL_COLOR, false);
 
             AbstractZone zone = ZoneStorage.get(license, row.slot());
-            Component value = ZoneSummary.shortSummary(zone);
-            graphics.drawString(this.font, value, valueX + (valueWidth - this.font.width(value)) / 2,
-                    y + 4, VALUE_COLOR, false);
+            if (zone != null) {
+                Component value = ZoneSummary.shortSummary(zone).copy().withStyle(ChatFormatting.BOLD);
+                int labelX = this.leftPos + 77 - font.width(value) / 2;
+                int labelY = y + 9 - font.lineHeight / 2;
+                graphics.drawString(font, value, labelX, labelY, LABEL_COLOR, false);
+            }
 
             IconButton cuboid = this.buttons.get(i * 2);
             IconButton pointset = this.buttons.get(i * 2 + 1);
-            cuboid.setMinX(buttonX);
-            cuboid.setMinY(y);
-            pointset.setMinX(buttonX + 18);
-            pointset.setMinY(y);
+            cuboid.frame.setLocation(this.leftPos + 134, y);
+            pointset.frame.setLocation(this.leftPos + 152, y);
 
             if (zone != null && !overSelector
-                    && mouseX >= valueX && mouseX < valueX + valueWidth
+                    && mouseX >= x && mouseX < x + slotWidth
                     && mouseY >= y && mouseY < y + 16) {
                 hovered = zone;
             }

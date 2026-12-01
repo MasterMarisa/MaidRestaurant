@@ -6,8 +6,8 @@ import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSummary;
-import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.item.RestockOrderItem;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.SelectZoneMessage;
 import com.mastermarisa.maid_restaurant.network.message.SetRestockOrderCountMessage;
@@ -37,7 +37,9 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
     private static final Color SLOT_BACKGROUND = new Color(60, 49, 44);
     private static final int TOO_LARGE_COLOR = 0xFF5555;
     private static final ImageData CUBOID_ICON = new ImageData("textures/gui/cuboid.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final ImageData POINTSET_ICON = new ImageData("textures/gui/pointset.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
     private static final int BUTTON_X = 8;
     private static final int BUTTON_Y = 34;
 
@@ -66,10 +68,12 @@ public class RestockOrderScreen extends AbstractContainerScreen<RestockOrderCont
 
         this.buttons.clear();
         int y = this.topPos + BUTTON_Y;
-        this.buttons.add(new IconButton(new Rectangle(this.leftPos + BUTTON_X, y, 16, 16), CUBOID_ICON,
+        this.buttons.add(new IconButton(new Rectangle(this.leftPos + BUTTON_X, y, 16, 16),
+                CUBOID_ICON, CUBOID_ICON_HOVERED,
                 Component.translatable("gui.maid_restaurant.zone.select_cuboid"),
                 () -> this.select(SelectZoneMessage.Action.CUBOID)));
-        this.buttons.add(new IconButton(new Rectangle(this.leftPos + BUTTON_X + 18, y, 16, 16), POINTSET_ICON,
+        this.buttons.add(new IconButton(new Rectangle(this.leftPos + BUTTON_X + 18, y, 16, 16),
+                POINTSET_ICON, POINTSET_ICON_HOVERED,
                 Component.translatable("gui.maid_restaurant.zone.select_pointset"),
                 () -> this.select(SelectZoneMessage.Action.POINTSET)));
         this.refreshTarget();
