@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.widget.IconButton;
 import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
-import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
 import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantSelector;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
@@ -52,8 +51,7 @@ public class ChefLicenseScreen extends ModScreen {
 
     private final ItemStack license;
     private final List<IconButton> buttons = new ArrayList<>();
-    private RestaurantKeySelector selector;
-    private RestaurantSelector selector1;
+    private RestaurantSelector selector;
     private int leftPos;
     private int topPos;
 
@@ -72,11 +70,8 @@ public class ChefLicenseScreen extends ModScreen {
         this.leftPos = (this.width - PANEL_WIDTH) / 2;
         this.topPos = (this.height - PANEL_HEIGHT) / 2;
 
-        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 45, this.topPos + 13, 100, 17), 4,
-                RestaurantKeySelector.defaultActions(null), RestaurantKeySelector.BLUE);
+        this.selector = new RestaurantSelector(new Rectangle(this.leftPos + 44, this.topPos + 13, 107, 18));
         this.selector.setCurrent(RestaurantKey.get(this.license), RestaurantKey.getOwner(this.license));
-        this.selector1 = new RestaurantSelector(new Rectangle(this.leftPos + 44, this.topPos + 13, 107, 18));
-        this.selector1.setCurrent(RestaurantKey.get(this.license), RestaurantKey.getOwner(this.license));
 
         this.buttons.clear();
         for (Row row : ROWS) {
@@ -102,8 +97,8 @@ public class ChefLicenseScreen extends ModScreen {
         ItemStack license = this.currentLicense();
         int x = this.leftPos + 8;
         int slotWidth = 124;
-        AbstractZone hovered = null;
-        boolean overSelector = this.selector1.isMouseOver(mouseX, mouseY);
+        Component hovered = null;
+        boolean overSelector = this.selector.isMouseOver(mouseX, mouseY);
         for (int i = 0; i < ROWS.length; i++) {
             Row row = ROWS[i];
             int y = this.topPos + row.y();
@@ -132,18 +127,18 @@ public class ChefLicenseScreen extends ModScreen {
             if (zone != null && !overSelector
                     && mouseX >= x && mouseX < x + slotWidth
                     && mouseY >= y && mouseY < y + 16) {
-                hovered = zone;
+                hovered = Component.translatable("gui.maid_restaurant.zone.full_summary",
+                        Component.translatable(row.slot.labelKey()), zone.size());
             }
         }
 
         this.buttons.forEach(button -> button.render(graphics, mouseX, mouseY));
-        //this.selector.render(graphics, mouseX, mouseY);
-        this.selector1.render(graphics, mouseX, mouseY);
+        this.selector.render(graphics, mouseX, mouseY);
         if (!overSelector) {
             this.buttons.forEach(button -> button.tryRenderTooltip(graphics, mouseX, mouseY));
         }
         if (hovered != null) {
-            graphics.renderTooltip(this.font, ZoneSummary.fullSummary(hovered), mouseX, mouseY);
+            graphics.renderTooltip(this.font, hovered, mouseX, mouseY);
         }
     }
 
@@ -151,12 +146,11 @@ public class ChefLicenseScreen extends ModScreen {
     public void tick() {
         super.tick();
         this.selector.tick();
-        this.selector1.tick();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.selector1.onMouseClicked(mouseX, mouseY, button)) {
+        if (this.selector.onMouseClicked(mouseX, mouseY, button)) {
             return true;
         }
         for (IconButton iconButton : this.buttons) {
@@ -169,9 +163,6 @@ public class ChefLicenseScreen extends ModScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (this.selector1.onMouseScrolled(mouseX, mouseY, 0, delta)) {
-            return true;
-        }
         if (this.selector.onMouseScrolled(mouseX, mouseY, 0, delta)) {
             return true;
         }
@@ -180,7 +171,7 @@ public class ChefLicenseScreen extends ModScreen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.selector1.onMouseDragged(mouseX, mouseY, button)) {
+        if (this.selector.onMouseDragged(mouseX, mouseY, button)) {
             return true;
         }
         return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
@@ -188,7 +179,7 @@ public class ChefLicenseScreen extends ModScreen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.selector1.onMouseReleased(mouseX, mouseY, button)) {
+        if (this.selector.onMouseReleased(mouseX, mouseY, button)) {
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -196,9 +187,6 @@ public class ChefLicenseScreen extends ModScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.selector1.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        }
         if (this.selector.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
@@ -207,9 +195,6 @@ public class ChefLicenseScreen extends ModScreen {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        if (this.selector1.charTyped(codePoint, modifiers)) {
-            return true;
-        }
         if (this.selector.charTyped(codePoint, modifiers)) {
             return true;
         }

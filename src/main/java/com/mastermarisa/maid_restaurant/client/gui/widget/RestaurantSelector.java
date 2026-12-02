@@ -54,7 +54,9 @@ public class RestaurantSelector extends UIElement {
     private static final int ROW_WIDTH = 90;
     private static final int ADD_NEW_Y = 74;
     private static final int SLIDER_HEIGHT_REDUCTION = 6;
-    private static final int BUTTON_SIZE = 16;
+    private static final int BUTTON_SIZE = 12;
+    private static final int BUTTON_OFFSET_X = -4;
+    private static final int BUTTON_OFFSET_Y = -1;
 
     private final EditBox editBox;
     private final IconButton addNewButton;
@@ -317,9 +319,10 @@ public class RestaurantSelector extends UIElement {
         double fraction = max > 0 ? (double) this.scroll / (double) max : 0.0D;
         int x = slider.x + (slider.width - SLIDING_BLOCK.width()) / 2;
         int y = slider.y + SLIDER_HEIGHT_REDUCTION / 2 + (int) Math.round(fraction * (double) travel);
+        Rectangle handle = new Rectangle(x, y, SLIDING_BLOCK.width(), SLIDING_BLOCK.height());
         ImageData block = this.draggingSlider
                 ? SLIDING_BLOCK_CLICK
-                : (slider.contains(mouseX, mouseY) ? SLIDING_BLOCK_HOVERED : SLIDING_BLOCK);
+                : (handle.contains(mouseX, mouseY) ? SLIDING_BLOCK_HOVERED : SLIDING_BLOCK);
         block.render(graphics, x, y);
     }
 
@@ -405,11 +408,13 @@ public class RestaurantSelector extends UIElement {
     }
 
     private static Rectangle leftButtonRect(Rectangle row) {
-        return new Rectangle(row.x + row.width - BUTTON_SIZE * 2, row.y, BUTTON_SIZE, BUTTON_SIZE);
+        return new Rectangle(row.x + row.width - BUTTON_SIZE * 2 + BUTTON_OFFSET_X,
+                row.y + (ROW_HEIGHT - BUTTON_SIZE) / 2 + BUTTON_OFFSET_Y, BUTTON_SIZE, BUTTON_SIZE);
     }
 
     private static Rectangle rightButtonRect(Rectangle row) {
-        return new Rectangle(row.x + row.width - BUTTON_SIZE, row.y, BUTTON_SIZE, BUTTON_SIZE);
+        return new Rectangle(row.x + row.width - BUTTON_SIZE + BUTTON_OFFSET_X,
+                row.y + (ROW_HEIGHT - BUTTON_SIZE) / 2 + BUTTON_OFFSET_Y, BUTTON_SIZE, BUTTON_SIZE);
     }
 
     private void select(RestaurantListMessage.Entry entry) {
