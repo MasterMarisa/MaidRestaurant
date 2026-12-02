@@ -17,16 +17,16 @@ import java.util.Optional;
 
 @Mod.EventBusSubscriber(modid = MaidRestaurant.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1.7.0";
+    private static final String PROTOCOL_VERSION = "1.8.0";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(MaidRestaurant.modLoc("network"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
     private static int packetId = 0;
 
     public static void init() {
         CHANNEL.registerMessage(packetId++, BindRestaurantMessage.class, BindRestaurantMessage::encode, BindRestaurantMessage::decode, BindRestaurantMessage::handle, toServer());
         CHANNEL.registerMessage(packetId++, SaveRecipeTreeMessage.class, SaveRecipeTreeMessage::encode, SaveRecipeTreeMessage::decode, SaveRecipeTreeMessage::handle, toServer());
-        CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Remove.class, UpdateUnboundMenuMessage.Remove::encode, UpdateUnboundMenuMessage.Remove::decode, UpdateUnboundMenuMessage.Remove::handle, toServer());
-        CHANNEL.registerMessage(packetId++, UpdateUnboundMenuMessage.Update.class, UpdateUnboundMenuMessage.Update::encode, UpdateUnboundMenuMessage.Update::decode, UpdateUnboundMenuMessage.Update::handle, toServer());
-        CHANNEL.registerMessage(packetId++, BindMenuMessage.class, BindMenuMessage::encode, BindMenuMessage::decode, BindMenuMessage::handle, toServer());
+        CHANNEL.registerMessage(packetId++, UpdateMenuEntryMessage.Remove.class, UpdateMenuEntryMessage.Remove::encode, UpdateMenuEntryMessage.Remove::decode, UpdateMenuEntryMessage.Remove::handle, toServer());
+        CHANNEL.registerMessage(packetId++, UpdateMenuEntryMessage.Update.class, UpdateMenuEntryMessage.Update::encode, UpdateMenuEntryMessage.Update::decode, UpdateMenuEntryMessage.Update::handle, toServer());
+        CHANNEL.registerMessage(packetId++, BindMenuRestaurantMessage.class, BindMenuRestaurantMessage::encode, BindMenuRestaurantMessage::decode, BindMenuRestaurantMessage::handle, toServer());
         CHANNEL.registerMessage(packetId++, SubmitOrdersMessage.class, SubmitOrdersMessage::encode, SubmitOrdersMessage::decode, SubmitOrdersMessage::handle, toServer());
         CHANNEL.registerMessage(packetId++, RequestRestaurantOrdersMessage.class, RequestRestaurantOrdersMessage::encode, RequestRestaurantOrdersMessage::decode, RequestRestaurantOrdersMessage::handle, toServer());
         CHANNEL.registerMessage(packetId++, RestaurantOrdersMessage.class, RestaurantOrdersMessage::encode, RestaurantOrdersMessage::decode, RestaurantOrdersMessage::handle, toClient());

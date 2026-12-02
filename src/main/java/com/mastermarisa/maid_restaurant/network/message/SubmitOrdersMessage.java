@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
+import com.mastermarisa.maid_restaurant.data.menu.MenuData;
 import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
 import com.mastermarisa.maid_restaurant.data.menu.OrderEntry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
@@ -12,7 +13,6 @@ import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantRegistry;
 import com.mastermarisa.maid_restaurant.item.BellMenuItem;
 import com.mastermarisa.maid_restaurant.item.MenuKind;
 import com.mastermarisa.maid_restaurant.item.ServingTargets;
-import com.mastermarisa.maid_restaurant.item.UnboundMenuItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -70,7 +70,7 @@ public record SubmitOrdersMessage(MenuKind kind, RestaurantKey restaurant, List<
             }
             RestaurantRegistry.of(player).syncDisplay(itemStack);
 
-            List<OrderEntry> accepted = resolve(UnboundMenuItem.getEntries(itemStack), message.orders());
+            List<OrderEntry> accepted = resolve(MenuData.getEntries(itemStack), message.orders());
             if (accepted.isEmpty()) {
                 return;
             }

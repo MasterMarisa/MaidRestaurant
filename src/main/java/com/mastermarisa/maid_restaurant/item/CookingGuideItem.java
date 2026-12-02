@@ -39,7 +39,9 @@ public class CookingGuideItem extends Item {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CookingGuideScreen.open(stack));
+        if (level.isClientSide()) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> CookingGuideScreen.open(stack));
+        }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

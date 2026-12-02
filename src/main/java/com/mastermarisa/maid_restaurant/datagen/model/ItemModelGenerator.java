@@ -19,7 +19,6 @@ public class ItemModelGenerator extends ItemModelProvider {
     protected void registerModels() {
         basicItem(ModItems.CHEF_LICENSE.get());
         basicItem(ModItems.WAITER_LICENSE.get());
-        basicItem(ModItems.UNBOUND_MENU.get());
         basicItem(ModItems.PORTABLE_MENU.get());
         basicItem(ModItems.BELL_MENU.get());
         basicItem(ModItems.RESTAURANT_MANUAL.get());

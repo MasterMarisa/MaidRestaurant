@@ -64,7 +64,9 @@ public class PortableMenuItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MenuScreen.open(stack));
+        if (level.isClientSide()) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MenuScreen.open(stack));
+        }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

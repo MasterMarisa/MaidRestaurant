@@ -50,7 +50,7 @@ public class BellMenuItem extends Item {
         }
 
         CompoundTag tag = stack.getOrCreateTag();
-        if (!tag.contains(TAG_ORDER_ENTRIES)) {
+        if (!tag.contains(TAG_ORDER_ENTRIES) && level.isClientSide()) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MenuScreen.open(stack));
         }
 

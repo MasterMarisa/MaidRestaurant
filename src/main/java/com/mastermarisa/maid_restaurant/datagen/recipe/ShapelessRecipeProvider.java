@@ -23,7 +23,7 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(consumer);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.UNBOUND_MENU.get(), 1)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.PORTABLE_MENU.get(), 1)
                 .requires(Items.WRITABLE_BOOK)
                 .requires(ModItems.COOKING_GUIDE.get(), 3)
                 .unlockedBy("has_cooking_guide", has(ModItems.COOKING_GUIDE.get()))
@@ -52,10 +52,5 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .requires(ModItems.COOKING_GUIDE.get())
                 .unlockedBy("has_cooking_guide", has(ModItems.COOKING_GUIDE.get()))
                 .save(consumer, MaidRestaurant.modLoc("cooking_guide_clear_nbt"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.UNBOUND_MENU.get())
-                .requires(ModItems.UNBOUND_MENU.get())
-                .unlockedBy("has_unbound_menu", has(ModItems.UNBOUND_MENU.get()))
-                .save(consumer, MaidRestaurant.modLoc("unbound_menu_clear_nbt"));
     }
 }

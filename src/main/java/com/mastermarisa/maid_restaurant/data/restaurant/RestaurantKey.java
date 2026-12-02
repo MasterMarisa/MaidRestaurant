@@ -66,6 +66,17 @@ public record RestaurantKey(UUID uuid, String name) {
         itemStack.getOrCreateTag().put(TAG_RESTAURANT, tag);
     }
 
+    public static void clear(ItemStack itemStack) {
+        CompoundTag tag = itemStack.getTag();
+        if (tag == null) {
+            return;
+        }
+        tag.remove(TAG_RESTAURANT);
+        if (tag.isEmpty()) {
+            itemStack.setTag(null);
+        }
+    }
+
     public static void copy(ItemStack from, ItemStack to) {
         CompoundTag tag = from.getTag();
         if (tag == null || !tag.contains(TAG_RESTAURANT)) {

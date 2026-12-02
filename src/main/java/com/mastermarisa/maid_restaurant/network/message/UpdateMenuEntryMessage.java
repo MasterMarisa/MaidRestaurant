@@ -1,0 +1,106 @@
+package com.mastermarisa.maid_restaurant.network.message;
+
+import com.mastermarisa.maid_restaurant.data.menu.MenuAccess;
+import com.mastermarisa.maid_restaurant.data.menu.MenuData;
+import com.mastermarisa.maid_restaurant.data.menu.MenuEntry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.Map;
+import java.util.function.Supplier;
+
+public final class UpdateMenuEntryMessage {
+    public static final int MAX_INDEX = 255;
+    public static final int MAX_ENTRIES = 256;
+    public static final int MAX_NAME_LENGTH = 30;
+
+    private UpdateMenuEntryMessage() {
+    }
+
+    public record Remove(int index) {
+        public static void encode(Remove message, FriendlyByteBuf buf) {
+            buf.writeVarInt(message.index);
+        }
+
+        public static Remove decode(FriendlyByteBuf buf) {
+            return new Remove(buf.readVarInt());
+        }
+
+        public static void handle(Remove message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayer player = context.get().getSender();
+                ItemStack itemInHand = editableMenu(player);
+                if (itemInHand.isEmpty() || message.index < 0 || message.index > MAX_INDEX) {
+                    return;
+                }
+                Map<Integer, MenuEntry> map = MenuData.getEntries(itemInHand);
+                if (map.remove(message.index) == null) {
+                    return;
+                }
+                MenuData.setEntries(itemInHand, map);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public record Update(int index, CompoundTag tag) {
+        public static void encode(Update message, FriendlyByteBuf buf) {
+            buf.writeVarInt(message.index);
+            buf.writeNbt(message.tag);
+        }
+
+        public static Update decode(FriendlyByteBuf buf) {
+            int index = buf.readVarInt();
+            CompoundTag tag = buf.readNbt();
+            return new Update(index, tag);
+        }
+
+        public static void handle(Update message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayer player = context.get().getSender();
+                ItemStack itemInHand = editableMenu(player);
+                if (itemInHand.isEmpty() || message.index < 0 || message.index > MAX_INDEX) {
+                    return;
+                }
+                CompoundTag tag = message.tag;
+                if (tag == null || !tag.contains(MenuEntry.TAG_ROOT, Tag.TAG_COMPOUND)) {
+                    return;
+                }
+                String name = tag.getString(MenuEntry.TAG_NAME);
+                if (name.length() > MAX_NAME_LENGTH) {
+                    tag.putString(MenuEntry.TAG_NAME, name.substring(0, MAX_NAME_LENGTH));
+                }
+                MenuEntry entry = MenuEntry.fromNBT(tag);
+                if (entry.getRoot() == null) {
+                    return;
+                }
+                Map<Integer, MenuEntry> map = MenuData.getEntries(itemInHand);
+                if (!map.containsKey(message.index) && map.size() >= MAX_ENTRIES) {
+                    return;
+                }
+                map.put(message.index, entry);
+                MenuData.setEntries(itemInHand, map);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    private static ItemStack editableMenu(ServerPlayer player) {
+        if (player == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack itemInHand = player.getMainHandItem();
+        if (!MenuAccess.isMenu(itemInHand)) {
+            return ItemStack.EMPTY;
+        }
+        if (!MenuAccess.canEdit(player, itemInHand)) {
+            MenuAccess.notifyDenied(player);
+            return ItemStack.EMPTY;
+        }
+        return itemInHand;
+    }
+}

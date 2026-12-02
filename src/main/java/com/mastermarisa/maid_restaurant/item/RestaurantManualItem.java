@@ -26,13 +26,15 @@ public class RestaurantManualItem extends Item {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            if (RestaurantKey.get(stack).isEmpty() || player.isSecondaryUseActive()) {
-                RestaurantManualBindingScreen.open(stack);
-            } else {
-                RestaurantManualScreen.open(stack);
-            }
-        });
+        if (level.isClientSide()) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                if (RestaurantKey.get(stack).isEmpty() || player.isSecondaryUseActive()) {
+                    RestaurantManualBindingScreen.open(stack);
+                } else {
+                    RestaurantManualScreen.open(stack);
+                }
+            });
+        }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 

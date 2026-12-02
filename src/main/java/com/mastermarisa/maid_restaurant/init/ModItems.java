@@ -14,7 +14,6 @@ public interface ModItems {
     RegistryObject<Item> COOKING_GUIDE = ITEMS.register("cooking_guide", () -> new CookingGuideItem(new Item.Properties()));
     RegistryObject<Item> CHEF_LICENSE = ITEMS.register("chef_license", () -> new ChefLicenseItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> WAITER_LICENSE = ITEMS.register("waiter_license", () -> new WaiterLicenseItem(new Item.Properties().stacksTo(1)));
-    RegistryObject<Item> UNBOUND_MENU = ITEMS.register("unbound_menu", () -> new UnboundMenuItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> PORTABLE_MENU = ITEMS.register("portable_menu", () -> new PortableMenuItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> BELL_MENU = ITEMS.register("bell_menu", () -> new BellMenuItem(new Item.Properties().stacksTo(1)));
     RegistryObject<Item> RESTAURANT_MANUAL = ITEMS.register("restaurant_manual", () -> new RestaurantManualItem(new Item.Properties().stacksTo(1)));
