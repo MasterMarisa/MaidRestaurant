@@ -36,9 +36,9 @@
   "bakeries.cook_capability.oven.name" : "Oven",
   "farmersdelight.cook_capability.cooking_pot.name" : "Cooking Pot",
 
-  "gui.maid_restaurant.zone.work" : "Work Area",
-  "gui.maid_restaurant.zone.storage" : "Storage Area",
-  "gui.maid_restaurant.zone.prep" : "Prep Area",
+  "gui.maid_restaurant.zone.work" : "Work",
+  "gui.maid_restaurant.zone.storage" : "Storage",
+  "gui.maid_restaurant.zone.prep" : "Prep",
   "gui.maid_restaurant.zone.select_cuboid" : "Select cuboid",
   "gui.maid_restaurant.zone.select_pointset" : "Select point set",
   "gui.maid_restaurant.zone.none" : "Not set",

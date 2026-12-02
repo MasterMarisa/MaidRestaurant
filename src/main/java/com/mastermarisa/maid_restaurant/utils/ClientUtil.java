@@ -54,4 +54,8 @@ public class ClientUtil {
         Player player = Minecraft.getInstance().player;
         return player != null && player.getUUID().equals(uuid);
     }
+
+    public static boolean isChinese() {
+        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("zh");
+    }
 }
