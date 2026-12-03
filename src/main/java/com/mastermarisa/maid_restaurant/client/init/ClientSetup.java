@@ -1,17 +1,13 @@
 package com.mastermarisa.maid_restaurant.client.init;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.client.gui.screen.ChefLicenseScreen;
 import com.mastermarisa.maid_restaurant.client.gui.screen.RestaurantCoreScreen;
 import com.mastermarisa.maid_restaurant.client.gui.screen.RestockOrderScreen;
-import com.mastermarisa.maid_restaurant.client.gui.screen.WaiterLicenseScreen;
 import com.mastermarisa.maid_restaurant.client.render.block.OrderBellBlockEntityRender;
 import com.mastermarisa.maid_restaurant.init.ModBlocks;
 import com.mastermarisa.maid_restaurant.init.ModItems;
-import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
-import com.mastermarisa.maid_restaurant.inventory.container.RestaurantCoreContainer;
-import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
-import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
+import com.mastermarisa.maid_restaurant.menu.RestaurantCoreContainer;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.neoforged.api.distmarker.Dist;
@@ -30,8 +26,6 @@ public class ClientSetup {
 
     @SubscribeEvent
     public static void onRegisterMenuScreens(RegisterMenuScreensEvent event) {
-        event.register(ChefLicenseContainer.TYPE, ChefLicenseScreen::new);
-        event.register(WaiterLicenseContainer.TYPE, WaiterLicenseScreen::new);
         event.register(RestaurantCoreContainer.TYPE, RestaurantCoreScreen::new);
         event.register(RestockOrderContainer.TYPE, RestockOrderScreen::new);
     }

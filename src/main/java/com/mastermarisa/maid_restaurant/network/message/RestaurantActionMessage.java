@@ -32,10 +32,11 @@ public record RestaurantActionMessage(Action action, @Nullable UUID target, Stri
     }
 
     public void encode(FriendlyByteBuf buf) {
+        UUID target = this.target;
         buf.writeEnum(this.action);
-        buf.writeBoolean(this.target != null);
-        if (this.target != null) {
-            buf.writeUUID(this.target);
+        buf.writeBoolean(target != null);
+        if (target != null) {
+            buf.writeUUID(target);
         }
         buf.writeUtf(this.name);
     }
@@ -53,27 +54,33 @@ public record RestaurantActionMessage(Action action, @Nullable UUID target, Stri
                 return;
             }
             RestaurantRegistry registry = RestaurantRegistry.of(player);
+            UUID target = message.target;
             switch (message.action) {
                 case LIST -> sendList(player, registry, null, RestaurantRegistry.Fail.NONE);
                 case CREATE -> {
                     RestaurantRegistry.Result result = registry.create(player.getUUID(), message.name);
+                    RestaurantRegistry.Entry created = result.entry();
                     sendList(player, registry,
-                            result.isSuccess() ? result.entry().uuid() : null,
+                            created == null ? null : created.uuid(),
                             result.isSuccess() ? RestaurantRegistry.Fail.NONE : result.fail());
                 }
                 case RENAME -> {
-                    RestaurantRegistry.Result result = registry.rename(player.getUUID(), message.target, message.name);
+                    if (target == null) {
+                        sendList(player, registry, null, RestaurantRegistry.Fail.NOT_FOUND);
+                        return;
+                    }
+                    RestaurantRegistry.Result result = registry.rename(player.getUUID(), target, message.name);
                     sendList(player, registry, null,
                             result.isSuccess() ? RestaurantRegistry.Fail.NONE : result.fail());
                 }
                 case DELETE -> {
-                    if (message.target == null) {
+                    if (target == null) {
                         sendList(player, registry, null, RestaurantRegistry.Fail.NOT_FOUND);
                         return;
                     }
-                    RestaurantRegistry.Fail fail = registry.delete(player.getUUID(), message.target);
+                    RestaurantRegistry.Fail fail = registry.delete(player.getUUID(), target);
                     if (fail == RestaurantRegistry.Fail.NONE) {
-                        clearPools(player, message.target);
+                        clearPools(player, target);
                     }
                     sendList(player, registry, null, fail);
                 }

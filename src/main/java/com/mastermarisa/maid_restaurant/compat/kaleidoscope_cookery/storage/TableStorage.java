@@ -2,7 +2,7 @@ package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration.TableBlockEntity;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +18,7 @@ public class TableStorage implements IMaidStorage {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("kaleidoscope_cookery", "table");
 
     public static void register() {
-        StorageRegistry.register(new TableStorage());
+        MaidStorageRegistry.register(new TableStorage());
     }
 
     @Override

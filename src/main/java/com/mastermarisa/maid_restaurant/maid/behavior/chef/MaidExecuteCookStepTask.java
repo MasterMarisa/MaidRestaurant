@@ -3,7 +3,7 @@ package com.mastermarisa.maid_restaurant.maid.behavior.chef;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.ImmutableMap;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CookResult;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
@@ -11,7 +11,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidTickRateTask;
 import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
-import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.utils.MemoryUtil;
 import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.core.BlockPos;
@@ -41,7 +41,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos == null) return false;
 
-        if (!BlockUsageUtil.isUsing(pos, maid.getUUID())) return false;
+        if (!BlockUsageUtil.isUsing(level, pos, maid.getUUID())) return false;
 
         if (Math.abs(maid.getY() - pos.getY()) > PosUtil.VERTICAL_TOLERANCE) return false;
 
@@ -103,7 +103,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos != null) {
-            BlockUsageUtil.remove(pos, maid.getUUID());
+            BlockUsageUtil.remove(level, pos, maid.getUUID());
         }
         MemoryUtil.removeTarget(maid);
 

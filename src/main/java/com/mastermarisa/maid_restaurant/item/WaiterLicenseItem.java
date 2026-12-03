@@ -1,21 +1,19 @@
 package com.mastermarisa.maid_restaurant.item;
 
-import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
+import com.mastermarisa.maid_restaurant.client.gui.screen.WaiterLicenseScreen;
+import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
+import java.util.List;
 
-public class WaiterLicenseItem extends Item implements MenuProvider {
+public class WaiterLicenseItem extends Item {
     public WaiterLicenseItem(Properties properties) { super(properties); }
 
     @Override
@@ -24,21 +22,15 @@ public class WaiterLicenseItem extends Item implements MenuProvider {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
         }
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            // 1.21.1: NetworkHooks#openScreen is gone; vanilla ServerPlayer#openMenu carries the extra data
-            // through a RegistryFriendlyByteBuf, hence the ItemStack stream codec instead of the old writeItem.
-            serverPlayer.openMenu(this, buf -> ItemStack.STREAM_CODEC.encode(buf, stack));
+        if (level.isClientSide()) {
+            WaiterLicenseScreen.open(stack);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     @Override
-    public Component getDisplayName() {
-        return Component.empty();
-    }
-
-    @Override
-    public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
-        return new WaiterLicenseContainer(id, inv, player.getMainHandItem());
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        RestaurantKey.appendTooltipIfBound(stack, context.level(), tooltip);
     }
 }

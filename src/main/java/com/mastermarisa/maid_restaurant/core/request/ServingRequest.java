@@ -1,9 +1,9 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
+import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.TagSerializable;
-import com.mastermarisa.maid_restaurant.utils.CodecUtil;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -52,11 +52,8 @@ public class ServingRequest implements TagSerializable {
         return this.sources.getFirst();
     }
 
-    public @Nullable Source removeFirstSource() {
-        if (!this.sources.isEmpty()) {
-            return this.sources.removeFirst();
-        }
-        return null;
+    public void removeFirstSource() {
+        this.sources.remove(0);
     }
 
     
@@ -152,7 +149,7 @@ public class ServingRequest implements TagSerializable {
         );
 
         public static Kind kindAt(Level level, BlockPos pos) {
-            return StorageRegistry.tryGetAt(level, pos) != null ? Kind.STORAGE : Kind.PLACE_BLOCK;
+            return MaidStorageRegistry.tryGetAt(level, pos) != null ? Kind.STORAGE : Kind.PLACE_BLOCK;
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.mastermarisa.maid_restaurant.data.restaurant;
 
+import com.mastermarisa.maid_restaurant.client.event.ClientRestaurantList;
 import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.ChatFormatting;
@@ -69,6 +70,15 @@ public record RestaurantKey(UUID uuid, String name) {
         ItemData.save(itemStack, tag);
     }
 
+    public static void clear(ItemStack itemStack) {
+        CompoundTag tag = ItemData.get(itemStack);
+        if (!tag.contains(TAG_RESTAURANT)) {
+            return;
+        }
+        tag.remove(TAG_RESTAURANT);
+        ItemData.save(itemStack, tag);
+    }
+
     public static void copy(ItemStack from, ItemStack to) {
         CompoundTag tag = ItemData.peek(from);
         if (!tag.contains(TAG_RESTAURANT)) {
@@ -84,13 +94,46 @@ public record RestaurantKey(UUID uuid, String name) {
         if (restaurant.isEmpty()) {
             return;
         }
+        tooltip.add(nameComponent(itemStack, restaurant, level));
+    }
+
+    public static void appendTooltipIfBound(ItemStack itemStack, @Nullable Level level, List<Component> tooltip) {
+        RestaurantKey restaurant = get(itemStack);
+        if (restaurant.isEmpty() || isDeleted(itemStack, level)) {
+            return;
+        }
+        tooltip.add(nameComponent(itemStack, restaurant, level));
+    }
+
+    private static Component nameComponent(ItemStack itemStack, RestaurantKey restaurant, @Nullable Level level) {
         String text = restaurant.name();
+        if (level != null && level.isClientSide()) {
+            String live = ClientRestaurantList.nameOf(restaurant.uuid());
+            if (live != null) {
+                text = live;
+            }
+        }
         String ownerName = getOwnerName(itemStack);
         UUID owner = getOwner(itemStack);
         if (!ownerName.isEmpty() && owner != null && level != null && level.isClientSide()
                 && !ClientUtil.isLocalPlayer(owner)) {
             text = "%s（%s）".formatted(text, ownerName);
         }
-        tooltip.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
+        return Component.literal(text).withStyle(ChatFormatting.GRAY);
+    }
+
+    private static boolean isDeleted(ItemStack itemStack, @Nullable Level level) {
+        if (level == null || !level.isClientSide() || !ClientRestaurantList.received()) {
+            return false;
+        }
+        RestaurantKey restaurant = get(itemStack);
+        if (ClientRestaurantList.nameOf(restaurant.uuid()) != null) {
+            return false;
+        }
+        if (ClientRestaurantList.isRemoved(restaurant.uuid())) {
+            return true;
+        }
+        UUID owner = getOwner(itemStack);
+        return owner != null && ClientUtil.isLocalPlayer(owner);
     }
 }

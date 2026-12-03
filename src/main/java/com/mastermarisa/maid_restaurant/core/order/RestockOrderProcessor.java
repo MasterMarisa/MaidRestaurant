@@ -2,12 +2,8 @@ package com.mastermarisa.maid_restaurant.core.order;
 
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
-import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
-import com.mastermarisa.maid_restaurant.core.request.RequestPool;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
-import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.request.*;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
@@ -29,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class RestockOrderProcessor implements ISpecialOrder {
     public static final RestockOrderProcessor INSTANCE = new RestockOrderProcessor();
-    private static final int MAX_BATCH = 64;
+    public static final int MAX_BATCH = 64;
     private static final int MAX_TARGETS = 16;
     public static final int MAX_VOLUME = 128;
     private static final long CACHE_TICKS = 2400L;
@@ -40,7 +36,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
     @Override
     public boolean process(ServerLevel level, RestaurantKey restaurant, ItemStack order) {
         ItemStackHandler inventory = RestockOrderItem.getInventory(order);
-        AbstractZone zone = RestockOrderItem.getZone(inventory);
+        AbstractZone zone = RestockOrderItem.getZone(order);
         if (zone == null || zone.size() > MAX_VOLUME) {
             return false;
         }
@@ -79,13 +75,14 @@ public class RestockOrderProcessor implements ISpecialOrder {
             return changed;
         }
 
-        int batch = Math.min(deficit, MAX_BATCH);
+        int maxBatch = RestockOrderItem.getMaxBatch(order);
+        int batch = Math.min(deficit, maxBatch > 0 ? maxBatch : MAX_BATCH);
         CookingRequest request = new CookingRequest(recipe.copy());
         request.source = orderId;
         request.root.applyCount(LevelRecipeLookup.of(level), batch);
         ServingRequest bound = request.bindRequest(recipe.getIngredient(), batch);
         bound.targets = targets;
-        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request);
+        CookingRequestBus.getInstance(level).enqueue(restaurant.uuid(), request, level.getGameTime());
         return true;
     }
 
@@ -117,7 +114,7 @@ public class RestockOrderProcessor implements ISpecialOrder {
             if (++volume > MAX_VOLUME) {
                 break;
             }
-            IMaidStorage storage = StorageRegistry.tryGetAt(level, pos);
+            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, pos);
             if (storage != null) {
                 containers.add(new Container(pos, storage));
             }

@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery;
 
-import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.capability.*;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.cook.*;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.FruitBasketStorage;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.TableStorage;
 import net.neoforged.fml.ModList;

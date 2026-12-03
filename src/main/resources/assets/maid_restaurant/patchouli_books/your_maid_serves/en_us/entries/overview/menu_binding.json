@@ -1,21 +1,17 @@
 {
   "name": "Menu Binding",
-  "icon": "maid_restaurant:unbound_menu",
+  "icon": "maid_restaurant:portable_menu",
   "category": "maid_restaurant:overview",
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "maid_restaurant:unbound_menu",
-      "text": "$(#055864)Menus$() record a restaurant's dishes. Craft an $(#055864)Unbound Menu$() and bind recipes into it.$(br2)Bind a $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guide$()$() with recipes into the $(#055864)menu$(), then bind the restaurant. Only then can it be used to order.$(br2)See $(l:maid_restaurant:glossary/menu)$(#055864)$(n)Menus$()$() for the three forms."
+      "item": "maid_restaurant:portable_menu",
+      "text": "$(#055864)Menus$() record a restaurant's dishes.$(br2)Craft a $(#055864)Portable Menu$() from $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guides$()$(), open it, and click the $(#055864)bookmark$() in the top-right corner to enter edit mode. Bind recipes from your guides and choose a restaurant before it can be used to order.$(br2)See $(l:maid_restaurant:glossary/menu)$(#055864)$(n)Menus$()$() for the different forms."
     },
     {
       "type": "patchouli:text",
-      "title": "Binding a Menu",
-      "text": "Right-click while holding it to open the editor.$(br2)Click an empty slot on the right, then the $(#055864)$(bold)+$()$() on the clipboard on the left.$(br2)Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "When the recipes are bound, click the quill on the right side of the $(#055864)menu$(), enter the restaurant name, and confirm. The $(#055864)Unbound Menu$() becomes a $(#055864)Portable Menu$()."
+      "title": "Editing a Menu",
+      "text": "Open the menu and click the bookmark in the top-right corner to enter edit mode.$(br2)Click an empty slot on the right, then click the $(#055864)$(bold)+$()$() on the clipboard on the left. Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages, including pages that are still empty.$(br2)The selector at the top of the book binds or changes the $(#055864)restaurant$(). Once a menu is bound, only that restaurant's owner may edit it.$(br2)An unbound menu opens in edit mode; the bookmark will not exit it, so choose or create a restaurant in the selector at the top first."
     }
   ],
   "sortnum": 1

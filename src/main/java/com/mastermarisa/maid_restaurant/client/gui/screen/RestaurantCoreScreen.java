@@ -2,7 +2,7 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
 import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
-import com.mastermarisa.maid_restaurant.inventory.container.RestaurantCoreContainer;
+import com.mastermarisa.maid_restaurant.menu.RestaurantCoreContainer;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import net.minecraft.ChatFormatting;

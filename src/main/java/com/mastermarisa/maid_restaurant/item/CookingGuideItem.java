@@ -4,10 +4,12 @@ import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.client.gui.screen.CookingGuideScreen;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.ItemData;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -15,11 +17,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class CookingGuideItem extends Item {
     public static final ResourceLocation HAS_RECIPE_PROPERTY = MaidRestaurant.modLoc("has_recipe");
@@ -102,5 +107,20 @@ public class CookingGuideItem extends Item {
     @OnlyIn(Dist.CLIENT)
     public static float getTexture(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
         return hasRecipe(stack) ? 1.0F : 0.0F;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, tooltip, flag);
+        Ingredient ingredient = getRecipeIngredient(stack);
+        if (ingredient == null) {
+            return;
+        }
+        ItemStack[] items = ingredient.getItems();
+        if (items.length == 0) {
+            return;
+        }
+        tooltip.add(Component.translatable("tooltip.maid_restaurant.product", items[0].getHoverName())
+                .withStyle(ChatFormatting.GRAY));
     }
 }

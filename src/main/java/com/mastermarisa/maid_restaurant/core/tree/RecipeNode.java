@@ -3,17 +3,15 @@ package com.mastermarisa.maid_restaurant.core.tree;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.world.IRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
@@ -123,7 +121,7 @@ public class RecipeNode implements TagSerializable {
     @Nullable
     public ICookCapability getCapability() {
         if (step != null) {
-            return CapabilityRegistry.get(step.capabilityID());
+            return CookCapabilityRegistry.get(step.capabilityID());
         }
         return null;
     }
@@ -206,7 +204,7 @@ public class RecipeNode implements TagSerializable {
         }
     }
 
-    public int required(WorldContext world, int parentCount, List<ItemStack> inPlace) {
+    public int required(WorldContext world, int parentCount) {
         int required;
         if (this.parent == null) {
             required = Math.max(0, getCount() - world.items().held(getIngredient()));
@@ -223,10 +221,7 @@ public class RecipeNode implements TagSerializable {
             required = Math.max(0, needed - world.items().held(getIngredient()));
         }
 
-        if (required > 0 && !inPlace.isEmpty()) {
-            required -= InvUtil.count(inPlace, getIngredient());
-        }
-        return Math.max(0, required);
+        return required;
     }
 
     /**
@@ -242,9 +237,9 @@ public class RecipeNode implements TagSerializable {
             tmp = tmp.parent;
         }
 
-        int required = nodes.getLast().required(world, 0, List.of());
+        int required = nodes.get(nodes.size() - 1).required(world, 0);
         for (int i = nodes.size() - 2; i >= 0 && required > 0; i--) {
-            required = nodes.get(i).required(world, required, List.of());
+            required = nodes.get(i).required(world, required);
         }
 
         return required;

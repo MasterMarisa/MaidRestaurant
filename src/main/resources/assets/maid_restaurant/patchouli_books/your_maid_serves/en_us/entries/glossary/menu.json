@@ -5,27 +5,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A $(#055864)menu$() is used to place orders.$(br2)Any $(#055864)menu$() can be crafted with an $(#055864)Order Bell$() to become a $(#055864)Bell Menu$(); it can also be crafted alone to turn back into an $(#055864)Unbound Menu$()."
+      "text": "A $(#055864)menu$() is used to place orders.$(br2)Any $(#055864)menu$() can be crafted with an $(#055864)Order Bell$() to become a $(#055864)Bell Menu$().$(br2)Right-click a menu to order, or click the $(#055864)bookmark$() in the top-right corner to edit its dishes or bind a restaurant."
     },
     {
       "type": "patchouli:spotlight",
       "title": "Portable Menu",
       "item": "maid_restaurant:portable_menu",
-      "text": "Obtained through $(l:maid_restaurant:overview/menu_binding)$(#055864)$(n)Menu Binding$()$()."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)Serving spots$()$() are stored temporarily on the $(#055864)menu$(): right-click a block while holding it to select or deselect spots. They are cleared after ordering. Good for quick orders and places where the delivery spot changes often."
+      "text": "Crafted from $(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)Cooking Guides$()$(). Right-click to order.$(br2)$(l:maid_restaurant:glossary/serve_target)$(#055864)$(n)Serving spots$()$() are stored temporarily on the $(#055864)menu$(): right-click a block while holding it to select or deselect spots. They are cleared after ordering. Good for quick orders and places where the delivery spot changes often."
     },
     {
       "type": "patchouli:spotlight",
       "title": "Bell Menu",
       "item": "maid_restaurant:bell_menu",
-      "text": "Craft with an $(l:maid_restaurant:glossary/order_bell)$(#055864)$(n)Order Bell$()$()."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Choose dishes in the screen and send them, then right-click the $(#055864)Order Bell$() to submit the order. The $(#055864)serving spot$() is recorded by the $(#055864)Order Bell$(). Good for fixed seats; the $(#055864)menu$() only selects dishes."
+      "text": "Craft with an $(l:maid_restaurant:glossary/order_bell)$(#055864)$(n)Order Bell$()$().$(br2)Choose dishes in the screen and send them, then right-click the $(#055864)Order Bell$() to submit the order. The $(#055864)serving spot$() is recorded by the $(#055864)Order Bell$(). Good for fixed seats; the $(#055864)menu$() only selects dishes."
     }
   ],
   "sortnum": 7

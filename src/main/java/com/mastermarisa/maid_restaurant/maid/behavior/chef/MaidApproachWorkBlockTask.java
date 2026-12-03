@@ -9,6 +9,7 @@ import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.*;
@@ -83,11 +84,9 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         }
 
         ChatBubbleUtil.removeChatBubble(maid);
-        BlockPos walkPos = MergeUtil.mergeNullable(
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target),
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target.below()),
-                () -> PosUtil.findNearestSafePosHorizontal(level, maid, target.above())
-        );
+        BlockPos walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target);
+        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.below());
+        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.above());
         if (walkPos == null) walkPos = target.below();
 
         walkTo(maid, walkPos, target);
@@ -105,7 +104,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     }
 
     private void onReached(ServerLevel level, EntityMaid maid, BlockPos pos, RecipeNode node) {
-        if (BlockUsageUtil.isUsed(pos)) return;
+        if (BlockUsageUtil.isUsed(level, pos)) return;
 
         ICookCapability capability = node.getCapability();
         if (capability == null || !capability.isValidWorkBlock(level, pos)) {
@@ -113,7 +112,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         }
 
         node.setProgress(Progress.EXECUTING);
-        BlockUsageUtil.add(pos, maid.getUUID());
+        BlockUsageUtil.add(level, pos, maid.getUUID());
         MemoryUtil.setTarget(maid, new BlockPosTracker(pos), TargetType.EXECUTE_COOK_STEP);
         maid.setData(ModTaskDataKeys.WORK_BLOCK_CACHE, new WorkBlockCache(pos, capability.getID()));
     }
@@ -129,7 +128,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         if (zone == null) return null;
 
         BlockPos pos = cache.getPos();
-        if (BlockUsageUtil.isUsed(pos) || !zone.contains(pos)) return null;
+        if (BlockUsageUtil.isUsed(level, pos) || !zone.contains(pos)) return null;
         if (!capability.isValidWorkBlock(level, pos)) return null;
 
         return pos;

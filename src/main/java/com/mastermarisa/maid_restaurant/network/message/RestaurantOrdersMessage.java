@@ -19,7 +19,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.ArrayList;
 import java.util.List;
 
-public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantOrderInfo> cooking,
+public record RestaurantOrdersMessage(RestaurantKey restaurant, int requestId, List<RestaurantOrderInfo> cooking,
                                       List<RestaurantOrderInfo> serving) implements ModPacket {
     public static final CustomPacketPayload.Type<RestaurantOrdersMessage> TYPE =
             new CustomPacketPayload.Type<>(MaidRestaurant.modLoc("restaurant_orders"));
@@ -33,22 +33,24 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
     public void encode(FriendlyByteBuf buf) {
         buf.writeUUID(this.restaurant.uuid());
         buf.writeUtf(this.restaurant.name());
+        buf.writeVarInt(this.requestId);
         buf.writeCollection(this.cooking, RestaurantOrderInfo::encode);
         buf.writeCollection(this.serving, RestaurantOrderInfo::encode);
     }
 
     public static RestaurantOrdersMessage decode(FriendlyByteBuf buf) {
         RestaurantKey restaurant = new RestaurantKey(buf.readUUID(), buf.readUtf());
+        int requestId = buf.readVarInt();
         List<RestaurantOrderInfo> cooking = buf.readList(RestaurantOrderInfo::decode);
         List<RestaurantOrderInfo> serving = buf.readList(RestaurantOrderInfo::decode);
-        return new RestaurantOrdersMessage(restaurant, cooking, serving);
+        return new RestaurantOrdersMessage(restaurant, requestId, cooking, serving);
     }
 
     public static void handle(RestaurantOrdersMessage message, IPayloadContext context) {
         context.enqueueWork(() -> RestaurantManualScreen.accept(message));
     }
 
-    public static RestaurantOrdersMessage of(ServerLevel level, RestaurantKey restaurant) {
+    public static RestaurantOrdersMessage of(ServerLevel level, RestaurantKey restaurant, int requestId) {
         List<RestaurantOrderInfo> cooking = new ArrayList<>();
         RequestPool<CookingRequest> cookingPool = CookingRequestBus.getInstance(level).pool(restaurant.uuid());
         if (cookingPool != null) {
@@ -69,6 +71,6 @@ public record RestaurantOrdersMessage(RestaurantKey restaurant, List<RestaurantO
             }
         }
 
-        return new RestaurantOrdersMessage(restaurant, cooking, serving);
+        return new RestaurantOrdersMessage(restaurant, requestId, cooking, serving);
     }
 }

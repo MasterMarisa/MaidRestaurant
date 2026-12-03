@@ -34,10 +34,11 @@ public record RestaurantListMessage(List<Entry> entries, @Nullable UUID created,
     }
 
     public void encode(FriendlyByteBuf buf) {
+        UUID created = this.created;
         buf.writeCollection(this.entries, Entry::encode);
-        buf.writeBoolean(this.created != null);
-        if (this.created != null) {
-            buf.writeUUID(this.created);
+        buf.writeBoolean(created != null);
+        if (created != null) {
+            buf.writeUUID(created);
         }
         buf.writeUtf(this.error);
     }

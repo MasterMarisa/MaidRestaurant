@@ -4,7 +4,10 @@ import com.mastermarisa.maid_restaurant.api.ISpecialOrder;
 import com.mastermarisa.maid_restaurant.core.order.RestockOrderProcessor;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
-import com.mastermarisa.maid_restaurant.inventory.container.RestockOrderContainer;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneStorage;
+import com.mastermarisa.maid_restaurant.menu.RestockOrderContainer;
 import com.mastermarisa.maid_restaurant.utils.ItemData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
@@ -15,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,6 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.ItemStackHandler;
@@ -29,14 +34,16 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
+public class RestockOrderItem extends SpecialOrderItem implements MenuProvider, IZoneHolder {
     private static final String TAG_ORDER_ID = "order_id";
     private static final String TAG_INVENTORY = "inventory";
     private static final String TAG_COUNT = "count";
-    public static final int SLOT_ZONE = 0;
-    public static final int SLOT_RECIPE = 1;
+    private static final String TAG_MAX_BATCH = "max_batch";
+    private static final Set<ZoneSlot> ZONE_SLOTS = Set.of(ZoneSlot.AREA);
+    public static final int SLOT_RECIPE = 0;
     public static final int MAX_COUNT = 4096;
 
     public RestockOrderItem(Properties properties) {
@@ -49,10 +56,31 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
     }
 
     @Override
+    public boolean isFoil(ItemStack stack) {
+        return ZoneSelection.isSelecting(stack) || super.isFoil(stack);
+    }
+
+    @Override
+    public Set<ZoneSlot> zoneSlots() {
+        return ZONE_SLOTS;
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return ZoneSelectionHandler.onUseBlock(stack, context);
+    }
+
+    @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResultHolder.fail(stack);
+        }
+        if (ZoneSelection.isSelecting(stack)) {
+            if (!level.isClientSide()) {
+                ZoneSelectionHandler.onUseAir(stack, player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             // 1.21.1: NetworkHooks#openScreen is gone; vanilla ServerPlayer#openMenu carries the extra data
@@ -88,18 +116,29 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
         ItemData.save(itemStack, tag);
     }
 
-    @Nullable
-    public static AbstractZone getZone(ItemStack itemStack) {
-        return getZone(getInventory(itemStack));
+    public static int getMaxBatch(ItemStack itemStack) {
+        CompoundTag tag = ItemData.peek(itemStack);
+        if (!tag.contains(TAG_MAX_BATCH)) {
+            return 0;
+        }
+        return Mth.clamp(tag.getInt(TAG_MAX_BATCH), 0, RestockOrderProcessor.MAX_BATCH);
+    }
+
+    public static void setMaxBatch(ItemStack itemStack, int maxBatch) {
+        CompoundTag tag = ItemData.get(itemStack);
+        tag.putInt(TAG_MAX_BATCH, Mth.clamp(maxBatch, 0, RestockOrderProcessor.MAX_BATCH));
+        ItemData.save(itemStack, tag);
+    }
+
+    public static Component describeMaxBatch(int maxBatch) {
+        return maxBatch > 0
+                ? Component.literal(String.valueOf(maxBatch))
+                : Component.translatable("gui.maid_restaurant.unlimited");
     }
 
     @Nullable
-    public static AbstractZone getZone(ItemStackHandler inventory) {
-        ItemStack definition = inventory.getStackInSlot(SLOT_ZONE);
-        if (definition.getItem() instanceof ZoneDefinitionItem) {
-            return ZoneDefinitionItem.getZone(definition);
-        }
-        return null;
+    public static AbstractZone getZone(ItemStack itemStack) {
+        return ZoneStorage.get(itemStack, ZoneSlot.AREA);
     }
 
     @Nullable
@@ -141,7 +180,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
 
     /**
      * 1.21.1 NeoForge needs a registry lookup to (de)serialise item stacks. The order slots only accept
-     * {@link ZoneDefinitionItem}s and {@link CookingGuideItem}s whose payload is plain NBT, so the built-in
+     * {@link ZoneStorage} entries and {@link CookingGuideItem}s whose payload is plain NBT, so the built-in
      * fallback is sufficient; the running server's registries are preferred whenever they are around.
      */
     private static HolderLookup.Provider dataProvider() {
@@ -150,7 +189,7 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
     }
 
     public static ItemStackHandler getInventory(ItemStack stack) {
-        ItemStackHandler handler = new ItemStackHandler(2);
+        ItemStackHandler handler = new ItemStackHandler(1);
         CompoundTag tag = ItemData.peek(stack);
         if (tag.contains(TAG_INVENTORY)) {
             handler.deserializeNBT(dataProvider(), tag.getCompound(TAG_INVENTORY));
@@ -186,8 +225,10 @@ public class RestockOrderItem extends SpecialOrderItem implements MenuProvider {
                     .withStyle(ChatFormatting.GRAY);
             tooltip.add(value);
             tooltip.add(Component.translatable("tooltip.maid_restaurant.count", getCount(stack)).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.maid_restaurant.max_batch",
+                    describeMaxBatch(getMaxBatch(stack))).withStyle(ChatFormatting.GRAY));
         }
-        AbstractZone zone = getZone(inventory);
+        AbstractZone zone = getZone(stack);
         if (zone == null) {
             tooltip.add(Component.translatable("tooltip.maid_restaurant.no_zone").withStyle(ChatFormatting.DARK_GRAY));
         } else if (zone.size() > RestockOrderProcessor.MAX_VOLUME) {

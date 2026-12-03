@@ -7,12 +7,11 @@ import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.CancelRestaurantOrderMessage;
 import com.mastermarisa.maid_restaurant.network.message.RequestRestaurantOrdersMessage;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantOrdersMessage;
+import com.mastermarisa.maid_restaurant.network.message.UnsubscribeRestaurantOrdersMessage;
 import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -25,9 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @OnlyIn(Dist.CLIENT)
-public class RestaurantManualScreen extends Screen {
-    private static final Minecraft MINECRAFT;
-    private static final Font FONT;
+public class RestaurantManualScreen extends ModScreen {
     private static final ImageData CROSS_MARK;
     private static final ImageData CROSS_MARK_HOVERED;
 
@@ -46,6 +43,7 @@ public class RestaurantManualScreen extends Screen {
     private static final int CANCEL_SIZE = 12;
     private static final int PAGE_COOKING = 0;
     private static final int PAGE_SERVING = 1;
+    private static int requestCounter;
 
     private final RestaurantKey restaurant;
     private final String ownerName;
@@ -58,7 +56,7 @@ public class RestaurantManualScreen extends Screen {
     private List<RestaurantOrderInfo> serving;
     private int page;
     private float scrollOffset;
-    private int refreshTimer;
+    private int pendingRequest;
 
     public RestaurantManualScreen(ItemStack itemStack) {
         super(Component.empty());
@@ -74,12 +72,18 @@ public class RestaurantManualScreen extends Screen {
     }
 
     public static void open(ItemStack itemStack) {
-        MINECRAFT.setScreen(new RestaurantManualScreen(itemStack));
+        Minecraft.getInstance().setScreen(new RestaurantManualScreen(itemStack));
     }
 
     public static void accept(RestaurantOrdersMessage message) {
-        if (MINECRAFT.screen instanceof RestaurantManualScreen screen
+        if (Minecraft.getInstance().screen instanceof RestaurantManualScreen screen
                 && screen.restaurant.equals(message.restaurant())) {
+            if (message.requestId() != 0 && message.requestId() != screen.pendingRequest) {
+                return;
+            }
+            if (message.requestId() != 0) {
+                screen.pendingRequest = 0;
+            }
             screen.cooking = message.cooking();
             screen.serving = message.serving();
             screen.clampScroll();
@@ -94,16 +98,16 @@ public class RestaurantManualScreen extends Screen {
         this.cookingTab.setLocation(left + 8, top + 20);
         this.servingTab.setLocation(left + 80, top + 20);
         this.listArea.setLocation(left + 8, top + 40);
-        NetworkHandler.sendToServer(new RequestRestaurantOrdersMessage());
+        this.pendingRequest = ++this.requestCounter;
+        NetworkHandler.sendToServer(new RequestRestaurantOrdersMessage(this.pendingRequest));
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (++this.refreshTimer >= 20) {
-            this.refreshTimer = 0;
-            NetworkHandler.sendToServer(new RequestRestaurantOrdersMessage());
+    public void removed() {
+        if (Minecraft.getInstance().getConnection() != null) {
+            NetworkHandler.sendToServer(new UnsubscribeRestaurantOrdersMessage());
         }
+        super.removed();
     }
 
     @Override
@@ -119,9 +123,9 @@ public class RestaurantManualScreen extends Screen {
         graphics.fill(left, top, left + 1, top + PANEL_HEIGHT, LINE.getRGB());
         graphics.fill(left + PANEL_WIDTH - 1, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, LINE.getRGB());
 
-        graphics.drawString(FONT, this.restaurant.name(), left + 8, top + 6, LINE.getRGB(), false);
+        graphics.drawString(this.font, this.restaurant.name(), left + 8, top + 6, LINE.getRGB(), false);
         if (!this.ownerName.isEmpty()) {
-            graphics.drawString(FONT, this.ownerName, left + PANEL_WIDTH - 8 - FONT.width(this.ownerName),
+            graphics.drawString(this.font, this.ownerName, left + PANEL_WIDTH - 8 - this.font.width(this.ownerName),
                     top + 6, GRAY.getRGB(), false);
         }
 
@@ -133,7 +137,7 @@ public class RestaurantManualScreen extends Screen {
         graphics.enableScissor(this.listArea.x, this.listArea.y, this.listArea.x + this.listArea.width, this.listArea.y + this.listArea.height);
         if (orders.isEmpty()) {
             Component empty = Component.translatable("gui.maid_restaurant.no_orders");
-            graphics.drawString(FONT, empty, this.listArea.x + (this.listArea.width - FONT.width(empty)) / 2,
+            graphics.drawString(this.font, empty, this.listArea.x + (this.listArea.width - this.font.width(empty)) / 2,
                     this.listArea.y + this.listArea.height / 2 - 4, GRAY.getRGB(), false);
         } else {
             for (int i = 0; i < orders.size(); i++) {
@@ -201,7 +205,7 @@ public class RestaurantManualScreen extends Screen {
         if (selected) {
             graphics.fill(tab.x, tab.y + tab.height - 1, tab.x + tab.width, tab.y + tab.height, LINE.getRGB());
         }
-        graphics.drawString(FONT, label, tab.x + (tab.width - FONT.width(label)) / 2, tab.y + 4, LINE.getRGB(), false);
+        graphics.drawString(this.font, label, tab.x + (tab.width - this.font.width(label)) / 2, tab.y + 4, LINE.getRGB(), false);
     }
 
     private void renderRow(GuiGraphics graphics, RestaurantOrderInfo info, int rowY, int mouseX, int mouseY, boolean hovered) {
@@ -215,10 +219,10 @@ public class RestaurantManualScreen extends Screen {
             graphics.renderItem(dish, x + 2, rowY + 1);
         }
         Component name = dish.isEmpty() ? Component.translatable("gui.maid_restaurant.unknown_dish") : dish.getHoverName();
-        graphics.drawString(FONT, name, x + 22, rowY + 5, LINE.getRGB(), false);
-        graphics.drawString(FONT, Component.literal("x%d".formatted(info.count())), x + 120, rowY + 5, LINE.getRGB(), false);
+        graphics.drawString(this.font, name, x + 22, rowY + 5, LINE.getRGB(), false);
+        graphics.drawString(this.font, Component.literal("x%d".formatted(info.count())), x + 120, rowY + 5, LINE.getRGB(), false);
         Component status = Component.translatable(info.claimed() ? "gui.maid_restaurant.status.claimed" : "gui.maid_restaurant.status.queued");
-        graphics.drawString(FONT, status, x + 146, rowY + 5, info.claimed() ? CLAIMED.getRGB() : GRAY.getRGB(), false);
+        graphics.drawString(this.font, status, x + 146, rowY + 5, info.claimed() ? CLAIMED.getRGB() : GRAY.getRGB(), false);
         if (this.owner) {
             Rectangle frame = this.cancelFrame(rowY);
             if (frame.contains(mouseX, mouseY)) {
@@ -241,7 +245,7 @@ public class RestaurantManualScreen extends Screen {
         if (this.owner) {
             tooltip.add(Component.translatable("gui.maid_restaurant.click_cross_to_cancel").withStyle(ChatFormatting.DARK_GRAY));
         }
-        graphics.renderComponentTooltip(FONT, tooltip, mouseX, mouseY);
+        graphics.renderComponentTooltip(this.font, tooltip, mouseX, mouseY);
     }
 
     private Rectangle cancelFrame(int rowY) {
@@ -272,8 +276,6 @@ public class RestaurantManualScreen extends Screen {
     }
 
     static {
-        MINECRAFT = Minecraft.getInstance();
-        FONT = MINECRAFT.font;
         CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);
         CROSS_MARK_HOVERED = new ImageData("textures/gui/restaurant_menu/cross_mark_hovered.png", 0, 0, 12, 12, 12, 12);
     }

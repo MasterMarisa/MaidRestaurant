@@ -7,9 +7,7 @@ import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -18,9 +16,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import java.awt.*;
 
 @OnlyIn(Dist.CLIENT)
-public class RestaurantManualBindingScreen extends Screen {
-    private static final Minecraft MINECRAFT;
-    private static final Font FONT;
+public class RestaurantManualBindingScreen extends ModScreen {
     private static final Color LINE = new Color(178, 148, 135);
     private static final Color BACKGROUND = new Color(0, 0, 0, 160);
     private static final int PANEL_WIDTH = 160;
@@ -35,7 +31,7 @@ public class RestaurantManualBindingScreen extends Screen {
     }
 
     public static void open(ItemStack itemStack) {
-        MINECRAFT.setScreen(new RestaurantManualBindingScreen(itemStack));
+        Minecraft.getInstance().setScreen(new RestaurantManualBindingScreen(itemStack));
     }
 
     @Override
@@ -44,7 +40,7 @@ public class RestaurantManualBindingScreen extends Screen {
         int centerX = this.width / 2;
         int centerY = this.height / 2;
         this.selector = new RestaurantKeySelector(new Rectangle(centerX - 70, centerY - 5, 140, 14), 5,
-                RestaurantKeySelector.defaultActions(null, () -> MINECRAFT.execute(() -> MINECRAFT.setScreen(null))));
+                RestaurantKeySelector.defaultActions(null, () -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null))));
         this.selector.setCurrent(RestaurantKey.get(this.itemStack), RestaurantKey.getOwner(this.itemStack));
         NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
     }
@@ -59,7 +55,7 @@ public class RestaurantManualBindingScreen extends Screen {
                 centerX + PANEL_WIDTH / 2, centerY + PANEL_HEIGHT / 2, BACKGROUND.getRGB());
 
         Component title = Component.translatable("gui.maid_restaurant.bind_manual").withStyle(ChatFormatting.BOLD);
-        graphics.drawString(FONT, title, centerX - FONT.width(title) / 2, centerY - 24, LINE.getRGB(), false);
+        graphics.drawString(this.font, title, centerX - this.font.width(title) / 2, centerY - 24, LINE.getRGB(), false);
         this.selector.render(graphics, mouseX, mouseY);
     }
 
@@ -91,7 +87,7 @@ public class RestaurantManualBindingScreen extends Screen {
             return true;
         }
         if (keyCode == InputConstants.KEY_ESCAPE) {
-            MINECRAFT.setScreen(null);
+            this.minecraft.setScreen(null);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -108,10 +104,5 @@ public class RestaurantManualBindingScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    static {
-        MINECRAFT = Minecraft.getInstance();
-        FONT = MINECRAFT.font;
     }
 }

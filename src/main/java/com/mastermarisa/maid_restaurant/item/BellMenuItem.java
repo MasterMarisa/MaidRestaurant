@@ -102,7 +102,7 @@ public class BellMenuItem extends Item {
                         request.boundRequest.targets = new ArrayList<>(targets);
                     }
                 }
-                CookingRequestBus.getInstance((ServerLevel) level).enqueue(RestaurantKey.get(itemStack).uuid(), request);
+                CookingRequestBus.getInstance((ServerLevel) level).enqueue(RestaurantKey.get(itemStack).uuid(), request, level.getGameTime());
             }
             clearOrderEntries(itemStack);
             MutableComponent component = Component.translatable("message.maid_restaurant.order_success").withStyle(ChatFormatting.GREEN);

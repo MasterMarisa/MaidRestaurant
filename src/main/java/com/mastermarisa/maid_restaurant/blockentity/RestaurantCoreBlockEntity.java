@@ -66,9 +66,6 @@ public class RestaurantCoreBlockEntity extends BaseBlockEntity {
             return;
         }
         ISpecialOrder processor = specialOrder.getProcessor();
-        if (processor == null) {
-            return;
-        }
         if (processor.process(serverLevel, this.restaurant, order)) {
             this.setChanged();
         }

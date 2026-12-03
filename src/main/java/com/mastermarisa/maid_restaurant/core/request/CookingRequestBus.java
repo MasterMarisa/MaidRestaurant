@@ -1,9 +1,12 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.tree.RecipeStep;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
+import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.maid.task.TaskChef;
-import com.mastermarisa.maid_restaurant.utils.ChefScheduler;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -16,16 +19,19 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class CookingRequestBus extends RequestBus<CookingRequest> {
     private static final Map<ServerLevel, CookingRequestBus> BUS_MAP = new ConcurrentHashMap<>();
+    private static final long MAX_AGE_TICKS = 24000L;
 
     public CookingRequestBus() {
         super(CookingRequest::fromNBT);
     }
 
     public static CookingRequestBus getInstance(ServerLevel level) {
-        return BUS_MAP.computeIfAbsent(level, l -> l.getDataStorage().computeIfAbsent(
+        CookingRequestBus bus = BUS_MAP.computeIfAbsent(level, l -> l.getDataStorage().computeIfAbsent(
                 new SavedData.Factory<>(CookingRequestBus::new, CookingRequestBus::fromNBT),
                 "cooking_request_bus"
         ));
+        bus.bind(level);
+        return bus;
     }
 
     private static CookingRequestBus fromNBT(CompoundTag tag, HolderLookup.Provider registries) {
@@ -34,7 +40,10 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
         return bus;
     }
 
-    public void enqueue(UUID restaurant, CookingRequest request) {
+    public void enqueue(UUID restaurant, CookingRequest request, long gameTime) {
+        if (request.createdAt <= 0) {
+            request.createdAt = gameTime;
+        }
         super.enqueue(restaurant, request, request.id);
     }
 
@@ -55,6 +64,34 @@ public class CookingRequestBus extends RequestBus<CookingRequest> {
 
     @Override
     protected boolean isRequestValid(ServerLevel level, UUID restaurant, CookingRequest request) {
+        if (request.root == null || !isResolvable(level, request.root)) {
+            return false;
+        }
+        if (request.createdAt <= 0) {
+            request.createdAt = level.getGameTime();
+            return true;
+        }
+        return level.getGameTime() - request.createdAt <= MAX_AGE_TICKS;
+    }
+
+    private static boolean isResolvable(ServerLevel level, RecipeNode node) {
+        if (node.getIngredient().isEmpty()) {
+            return false;
+        }
+        RecipeStep step = node.getStep();
+        if (step != null) {
+            if (CookCapabilityRegistry.get(step.capabilityID()) == null) {
+                return false;
+            }
+            if (level.getRecipeManager().byKey(step.recipeId()).isEmpty()) {
+                return false;
+            }
+        }
+        for (RecipeNode child : node.getChildren()) {
+            if (!isResolvable(level, child)) {
+                return false;
+            }
+        }
         return true;
     }
 

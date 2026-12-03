@@ -1,8 +1,11 @@
 package com.mastermarisa.maid_restaurant.core.plan;
 
+import com.mastermarisa.maid_restaurant.api.ICookCapability;
+import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.core.world.CountedItem;
 import com.mastermarisa.maid_restaurant.core.world.WorldContext;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -34,15 +37,50 @@ public final class NodePlanner {
     }
 
     public static int requiredCount(RecipeNode node, PlanInput input) {
-        return node.required(input.world(), input.parentCount(), input.inPlace());
+        return node.required(input.world(), input.parentCount());
     }
 
-    private static List<Need> childNeeds(RecipeNode node, int parentCount, WorldContext world, List<ItemStack> inPlace) {
-        List<Need> needs = new ArrayList<>(node.getChildren().size());
-        for (RecipeNode child : node.getChildren()) {
-            needs.add(new Need(child.getIngredient(), child.required(world, parentCount, inPlace)));
+    public static int childDeficit(RecipeNode parent, RecipeNode child, int parentCount,
+                                   WorldContext world, List<CountedItem> inPlace) {
+        int index = parent.getChildren().indexOf(child);
+        if (index < 0) {
+            return 0;
+        }
+        return childNeeds(parent, parentCount, world, inPlace).get(index).amount();
+    }
+
+    private static List<Need> childNeeds(RecipeNode node, int parentCount, WorldContext world,
+                                         List<CountedItem> inPlace) {
+        List<RecipeNode> children = node.getChildren();
+        List<Need> needs = new ArrayList<>(children.size());
+        if (parentCount <= 0) {
+            for (RecipeNode child : children) {
+                needs.add(new Need(child.getIngredient(), 0));
+            }
+            return List.copyOf(needs);
+        }
+
+        ICookCapability capability = node.getCapability();
+        Recipe<?> recipe = node.getRecipe(world.recipes());
+        SupplyLedger ledger = SupplyLedger.of(world, inPlace);
+        for (RecipeNode child : children) {
+            int wanted = wantedCount(child, parentCount, capability, recipe, world);
+            needs.add(new Need(child.getIngredient(), ledger.deficit(child.getIngredient(), wanted)));
         }
         return List.copyOf(needs);
+    }
+
+    private static int wantedCount(RecipeNode child, int parentCount,
+                                   @Nullable ICookCapability capability, @Nullable Recipe<?> recipe,
+                                   WorldContext world) {
+        if (capability == null || recipe == null) {
+            return 0;
+        }
+        IngredientStack stack = child.getCachedIngredient();
+        if (stack == null) {
+            return 0;
+        }
+        return capability.getIngredientCount(recipe, parentCount, stack, world.recipes().registries());
     }
 
     private static boolean isReady(List<Need> children) {

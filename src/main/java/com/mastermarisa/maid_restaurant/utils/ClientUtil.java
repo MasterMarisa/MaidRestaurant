@@ -46,8 +46,16 @@ public class ClientUtil {
         return level != null ? level.getGameTime() : 0;
     }
 
+    public static boolean isInventoryKey(int keyCode, int scanCode) {
+        return Minecraft.getInstance().options.keyInventory.matches(keyCode, scanCode);
+    }
+
     public static boolean isLocalPlayer(UUID uuid) {
         Player player = Minecraft.getInstance().player;
         return player != null && player.getUUID().equals(uuid);
+    }
+
+    public static boolean isChinese() {
+        return Minecraft.getInstance().getLanguageManager().getSelected().startsWith("zh");
     }
 }

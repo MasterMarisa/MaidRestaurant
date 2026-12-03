@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.block;
 
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
-import com.mastermarisa.maid_restaurant.inventory.container.RestaurantCoreContainer;
+import com.mastermarisa.maid_restaurant.menu.RestaurantCoreContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;

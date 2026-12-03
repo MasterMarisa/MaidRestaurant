@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.client.gui.widget.RecipeSelectOverlay;
 import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
@@ -15,10 +15,8 @@ import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -38,9 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class CookingGuideScreen extends Screen {
-    private static final Minecraft minecraft;
-    private static final Font font;
+public class CookingGuideScreen extends ModScreen {
     private static final int ROW_HEIGHT = 22;
     private static final int INDENT_WIDTH = 36;
     private static final Color BG = new Color(24, 24, 24);
@@ -60,7 +56,7 @@ public class CookingGuideScreen extends Screen {
         super(Component.empty());
         this.entries = new ArrayList<>();
         this.buttons = new ArrayList<>();
-        this.searchBox = new EditBox(font, getScreenCenterX() - 109, getScreenCenterY() - 111, 90, 16, Component.empty());
+        this.searchBox = new EditBox(Minecraft.getInstance().font, getScreenCenterX() - 109, getScreenCenterY() - 111, 90, 16, Component.empty());
         this.searchBox.setMaxLength(50);
         this.searchBox.setEditable(true);
         CompoundTag tag = CookingGuideItem.getRecipeRoot(itemStack);
@@ -105,14 +101,14 @@ public class CookingGuideScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        var window = minecraft.getWindow();
+        var window = this.minecraft.getWindow();
         graphics.fill(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight(), BG.getRGB());
         PoseStack pose = graphics.pose();
         pose.pushPose();
         {
             pose.translate(offset.x, offset.y, 0);
             if (this.entries.size() <= 1) {
-                graphics.drawCenteredString(font, "+", 22, 26, Color.WHITE.getRGB());
+                graphics.drawCenteredString(this.font, "+", 22, 26, Color.WHITE.getRGB());
             } else {
                 for (int i = 0; i < this.entries.size(); i++) {
                     renderNode(graphics, i, this.entries.get(i), mouseX, mouseY);
@@ -155,8 +151,9 @@ public class CookingGuideScreen extends Screen {
                             ingredient = entry.node.getIngredient();
                             this.selectedNode = entry.node;
                         }
-                        if (minecraft.level != null) {
-                            openSelectOverlay(minecraft.level, ingredient);
+                        Level level = this.minecraft.level;
+                        if (level != null) {
+                            openSelectOverlay(level, ingredient);
                         }
                     }
                     return true;
@@ -218,7 +215,7 @@ public class CookingGuideScreen extends Screen {
     }
 
     private void openSelectOverlay(Level level, @Nullable Ingredient output) {
-        if (this.selectOverlay != null) {
+        if (this.selectOverlay != null || !RecipeSelectOverlay.hasRecipes(level, output)) {
             return;
         }
         Rectangle frame = new Rectangle(getScreenCenterX() - 110,
@@ -230,10 +227,13 @@ public class CookingGuideScreen extends Screen {
 
     private void onRecipeSelected(RecipeType<?> type, ResourceLocation recipeId) {
         if (this.selectOverlay != null) {
-            this.cachedType = this.selectOverlay.getSelectedType();
+            RecipeType<?> selected = this.selectOverlay.getSelectedType();
+            if (selected != null) {
+                this.cachedType = selected;
+            }
         }
         this.selectOverlay = null;
-        ICookCapability capability = CapabilityRegistry.get(type);
+        ICookCapability capability = CookCapabilityRegistry.get(type);
         if (capability != null) {
             if (this.selectedNode == null) {
                 this.root = fromRecipe(capability.getID(), recipeId);
@@ -293,7 +293,7 @@ public class CookingGuideScreen extends Screen {
      */
     private RecipeNode fromRecipe(ResourceLocation capabilityID, ResourceLocation recipeId) {
         RecipeNode node = new RecipeNode();
-        Level level = minecraft.level;
+        Level level = this.minecraft.level;
         if (level == null) {
             return node;
         }
@@ -314,7 +314,7 @@ public class CookingGuideScreen extends Screen {
             return;
         }
 
-        Level level = minecraft.level;
+        Level level = this.minecraft.level;
         if (level == null) {
             return;
         }
@@ -341,23 +341,24 @@ public class CookingGuideScreen extends Screen {
         if (capability != null) {
             icon = capability.getIcon();
         }
-        long gameTime = minecraft.level == null ? 0 : minecraft.level.getGameTime();
+        Level level = this.minecraft.level;
+        long gameTime = level == null ? 0 : level.getGameTime();
         graphics.renderFakeItem(icon, x, y);
         RenderUtil.renderIngredientStack(graphics, x + 18, y, new IngredientStack(node.getIngredient(), node.getCount()), gameTime, 20);
         if (!entry.node.isLeaf()) {
-            graphics.drawCenteredString(font, "-", x - 8, y + ROW_HEIGHT / 2 - 5, Color.WHITE.getRGB());
+            graphics.drawCenteredString(this.font, "-", x - 8, y + ROW_HEIGHT / 2 - 5, Color.WHITE.getRGB());
         }
         if (entry.canExpand && entry.node.isLeaf()) {
-            graphics.drawCenteredString(font, "+", x + 43, y + ROW_HEIGHT / 2 - 5, Color.WHITE.getRGB());
+            graphics.drawCenteredString(this.font, "+", x + 43, y + ROW_HEIGHT / 2 - 5, Color.WHITE.getRGB());
         }
     }
 
     public static int getScreenCenterX(){
-        return minecraft.getWindow().getGuiScaledWidth() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledWidth() / 2;
     }
 
     public static int getScreenCenterY(){
-        return minecraft.getWindow().getGuiScaledHeight() / 2;
+        return Minecraft.getInstance().getWindow().getGuiScaledHeight() / 2;
     }
 
     public record NodeEntry(RecipeNode node, int depth, @Nullable RecipeNode parent, boolean canExpand) {
@@ -367,9 +368,4 @@ public class CookingGuideScreen extends Screen {
     }
 
     public record ButtonEntry(Rectangle frame, int index, int button) {}
-
-    static {
-        minecraft = Minecraft.getInstance();
-        font = minecraft.font;
-    }
 }

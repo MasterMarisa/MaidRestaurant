@@ -24,8 +24,7 @@ public class RestaurantManualItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         if (level.isClientSide()) {
-            RestaurantKey restaurant = RestaurantKey.get(stack);
-            if (restaurant.isEmpty() || player.isSecondaryUseActive()) {
+            if (RestaurantKey.get(stack).isEmpty() || player.isSecondaryUseActive()) {
                 RestaurantManualBindingScreen.open(stack);
             } else {
                 RestaurantManualScreen.open(stack);

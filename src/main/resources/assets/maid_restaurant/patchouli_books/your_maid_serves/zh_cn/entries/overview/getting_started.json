@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "从零开始搭建一个餐厅需要了解的知识：$(br2)$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域定义$()$()：$(br)圈出$(#055864)工作区$()、$(#055864)储存区$()、$(#055864)备餐区$()。$(br2)$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()：$(br)写下要做的菜。$(br2)$(l:maid_restaurant:glossary/licenses)$(#055864)$(n)执照$()$()：$(br)把女仆和餐厅绑定。"
+      "text": "从零开始搭建一个餐厅需要了解的知识：$(br2)$(l:maid_restaurant:glossary/zone_definition)$(#055864)$(n)区域选取$()$()：$(br)圈出$(#055864)工作区$()、$(#055864)储存区$()、$(#055864)备餐区$()。$(br2)$(l:maid_restaurant:glossary/cooking_guide)$(#055864)$(n)烹饪指南$()$()：$(br)写下要做的菜。$(br2)$(l:maid_restaurant:glossary/licenses)$(#055864)$(n)执照$()$()：$(br)把女仆和餐厅绑定。"
     },
     {
       "type": "patchouli:text",

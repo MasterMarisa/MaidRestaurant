@@ -16,10 +16,7 @@ public interface ModCreativeTabs {
             .displayItems((par, output) -> {
                 output.accept(ModItems.CHEF_LICENSE.get());
                 output.accept(ModItems.WAITER_LICENSE.get());
-                output.accept(ModItems.POINTSET_ZONE_DEFINITION.get());
-                output.accept(ModItems.CUBOID_ZONE_DEFINITION.get());
                 output.accept(ModItems.COOKING_GUIDE.get());
-                output.accept(ModItems.UNBOUND_MENU.get());
                 output.accept(ModItems.PORTABLE_MENU.get());
                 output.accept(ModItems.BELL_MENU.get());
                 output.accept(ModItems.RESTAURANT_MANUAL.get());

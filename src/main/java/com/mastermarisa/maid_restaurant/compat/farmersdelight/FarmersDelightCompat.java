@@ -1,6 +1,6 @@
 package com.mastermarisa.maid_restaurant.compat.farmersdelight;
 
-import com.mastermarisa.maid_restaurant.compat.farmersdelight.capability.CookingPotCapability;
+import com.mastermarisa.maid_restaurant.compat.farmersdelight.cook.CookingPotCapability;
 import net.neoforged.fml.ModList;
 
 public class FarmersDelightCompat {

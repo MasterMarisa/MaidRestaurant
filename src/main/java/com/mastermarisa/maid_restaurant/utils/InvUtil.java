@@ -56,20 +56,7 @@ public class InvUtil {
     }
 
     /**
-     * 统计列表中所有匹配 ingredient 的物品总数。
-     */
-    public static int count(List<ItemStack> itemStacks, Ingredient ingredient) {
-        int count = 0;
-        for (ItemStack itemStack : itemStacks) {
-            if (ingredient.test(itemStack)) {
-                count += itemStack.getCount();
-            }
-        }
-        return count;
-    }
-
-    /**
-     * handler 内匹配 ingredient 的物品是否达到 count 个。
+     * 统计 handler 内匹配 ingredient 的物品是否达到 count 个。
      */
     public static boolean contains(IItemHandler handler, Ingredient ingredient, int count) {
         if (count <= 0) return true;

@@ -9,6 +9,10 @@ public record ImageData(ResourceLocation location, int u, int v, int width, int 
         this(MaidRestaurant.modLoc(path), u, v, width, height, textureWidth, textureHeight);
     }
 
+    public static ImageData gui(String path, int u, int v, int width, int height, int textureWidth, int textureHeight) {
+        return new ImageData(MaidRestaurant.modLoc("textures/gui/" + path), u, v, width, height, textureWidth, textureHeight);
+    }
+
     public void render(GuiGraphics graphics, int x, int y) {
         graphics.blit(location, x, y, u, v, width, height, textureWidth, textureHeight);
     }

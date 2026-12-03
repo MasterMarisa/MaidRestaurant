@@ -1,11 +1,11 @@
 package com.mastermarisa.maid_restaurant.init.registry;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
-import com.mastermarisa.maid_restaurant.capability.CraftingTableCapability;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -38,7 +38,7 @@ public class CommonRegistry {
     }
 
     private static void registerCapabilities() {
-        CapabilityRegistry.register(new CraftingTableCapability());
+        CookCapabilityRegistry.register(new CraftingTableCapability());
 
         runCompat("kaleidoscope_cookery", () ->
                 com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat.registerCapabilities());
@@ -51,8 +51,8 @@ public class CommonRegistry {
     }
 
     private static void registerStorages() {
-        StorageRegistry.register(new CommonStorage());
-        StorageRegistry.register(new CreativeCrateStorage());
+        MaidStorageRegistry.register(new CommonStorage());
+        MaidStorageRegistry.register(new CreativeCrateStorage());
 
         runCompat("kaleidoscope_cookery", () ->
                 com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat.registerStorages());

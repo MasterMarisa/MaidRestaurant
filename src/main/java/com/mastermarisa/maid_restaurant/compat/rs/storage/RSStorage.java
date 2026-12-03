@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.compat.rs.storage;
 
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.StorageRegistry;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNode;
@@ -26,7 +26,7 @@ public class RSStorage implements IMaidStorage {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("refinedstorage", "terminal");
 
     public static void register() {
-        StorageRegistry.register(new RSStorage());
+        MaidStorageRegistry.register(new RSStorage());
     }
 
     @Override

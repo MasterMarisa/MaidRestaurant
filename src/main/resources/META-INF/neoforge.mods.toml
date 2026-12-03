@@ -27,7 +27,7 @@ side = "BOTH"
 [[dependencies."${mod_id}"]]
 modId = "touhou_little_maid"
 type = "required"
-versionRange = "[1.4.0,)"
+versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
 

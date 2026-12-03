@@ -13,7 +13,8 @@ import java.util.function.Consumer;
 
 public record RecipeInfo(ItemStack output, List<Ingredient> inputs, List<ItemStack> workBlocks) {
     public static RecipeInfo fromNode(RecipeNode root) {
-        ItemStack output = root.getIngredient().getItems()[0];
+        ItemStack[] outputs = root.getIngredient().getItems();
+        ItemStack output = outputs.length == 0 ? ItemStack.EMPTY : outputs[0];
         List<Ingredient> inputs = new ArrayList<>();
         List<ItemStack> workBlocks = new ArrayList<>();
         traversalLeaf(root, node -> {
@@ -40,7 +41,10 @@ public record RecipeInfo(ItemStack output, List<Ingredient> inputs, List<ItemSta
         if (node.isLeaf()) {
             return;
         }
-        consumer.accept(node.getStep());
+        RecipeStep step = node.getStep();
+        if (step != null) {
+            consumer.accept(step);
+        }
         for (RecipeNode child : node.getChildren()) {
             traversalStep(child, consumer);
         }

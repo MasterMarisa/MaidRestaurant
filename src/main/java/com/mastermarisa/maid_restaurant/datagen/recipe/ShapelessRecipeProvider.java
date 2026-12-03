@@ -7,7 +7,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +24,7 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_paper", has(Items.PAPER))
                 .save(recipeOutput);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.UNBOUND_MENU.get(), 1)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.PORTABLE_MENU.get(), 1)
                 .requires(Items.WRITABLE_BOOK)
                 .requires(ModItems.COOKING_GUIDE.get(), 3)
                 .unlockedBy("has_cooking_guide", has(ModItems.COOKING_GUIDE.get()))
@@ -50,28 +49,9 @@ public class ShapelessRecipeProvider extends ModRecipeProvider {
                 .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
                 .save(recipeOutput);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CUBOID_ZONE_DEFINITION.get())
-                .requires(Items.PAPER)
-                .requires(Items.LIGHT_BLUE_DYE)
-                .requires(Items.CHEST)
-                .unlockedBy("has_paper", has(Items.PAPER))
-                .save(recipeOutput);
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.POINTSET_ZONE_DEFINITION.get())
-                .requires(Items.PAPER)
-                .requires(Items.LIGHT_BLUE_DYE)
-                .requires(ItemTags.WOODEN_BUTTONS)
-                .unlockedBy("has_paper", has(Items.PAPER))
-                .save(recipeOutput);
-
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.COOKING_GUIDE.get())
                 .requires(ModItems.COOKING_GUIDE.get())
                 .unlockedBy("has_cooking_guide", has(ModItems.COOKING_GUIDE.get()))
                 .save(recipeOutput, MaidRestaurant.modLoc("cooking_guide_clear_nbt"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.UNBOUND_MENU.get())
-                .requires(ModItems.UNBOUND_MENU.get())
-                .unlockedBy("has_unbound_menu", has(ModItems.UNBOUND_MENU.get()))
-                .save(recipeOutput, MaidRestaurant.modLoc("unbound_menu_clear_nbt"));
     }
 }

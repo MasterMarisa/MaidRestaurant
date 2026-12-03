@@ -3,15 +3,18 @@ package com.mastermarisa.maid_restaurant.data.menu;
 import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 public class MenuEntry implements TagSerializable {
-    private static final String TAG_ROOT = "root";
-    private static final String TAG_NAME = "name";
+    public static final String TAG_ROOT = "root";
+    public static final String TAG_NAME = "name";
 
     private RecipeNode root;
-    private String name;
+    private String name = "";
     @Nullable
     private RecipeInfo info;
 
@@ -19,15 +22,16 @@ public class MenuEntry implements TagSerializable {
 
     public MenuEntry(RecipeNode root, String name) {
         this.root = root;
-        this.name = name;
+        this.name = name == null ? "" : name;
     }
 
     public void setRoot(RecipeNode root) {
         this.root = root;
+        this.info = null;
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = name == null ? "" : name;
     }
 
     public RecipeNode getRoot() {
@@ -35,12 +39,14 @@ public class MenuEntry implements TagSerializable {
     }
 
     public String getName() {
-        return this.name;
+        return this.name == null ? "" : this.name;
     }
 
     public @NotNull RecipeInfo getInfo() {
         if (this.info == null) {
-            this.info = RecipeInfo.fromNode(this.root);
+            this.info = this.root == null
+                    ? new RecipeInfo(ItemStack.EMPTY, List.of(), List.of())
+                    : RecipeInfo.fromNode(this.root);
         }
         return this.info;
     }
@@ -51,20 +57,20 @@ public class MenuEntry implements TagSerializable {
         return entry;
     }
 
-    
+    @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.put(TAG_ROOT, this.root.serializeNBT());
-        tag.putString(TAG_NAME, this.name);
+        tag.putString(TAG_NAME, this.getName());
         return tag;
     }
 
-    
+    @Override
     public void deserializeNBT(CompoundTag tag) {
         if (tag.contains(TAG_ROOT)) {
             this.root = RecipeNode.fromNBT(tag.getCompound(TAG_ROOT));
         }
-        if (tag.contains("name")) {
+        if (tag.contains(TAG_NAME)) {
             this.name = tag.getString(TAG_NAME);
         }
     }

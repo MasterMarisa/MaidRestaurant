@@ -28,9 +28,10 @@ public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) imp
     }
 
     public void encode(FriendlyByteBuf buf) {
-        buf.writeBoolean(this.pos != null);
-        if (this.pos != null) {
-            buf.writeBlockPos(this.pos);
+        BlockPos pos = this.pos;
+        buf.writeBoolean(pos != null);
+        if (pos != null) {
+            buf.writeBlockPos(pos);
         }
         buf.writeUUID(this.restaurant);
     }
@@ -55,10 +56,11 @@ public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) imp
             if (entry == null) {
                 return;
             }
-            if (message.pos == null) {
+            BlockPos pos = message.pos;
+            if (pos == null) {
                 bindItem(player, entry);
             } else {
-                bindCore(player, message.pos, entry);
+                bindCore(player, pos, entry);
             }
         });
     }

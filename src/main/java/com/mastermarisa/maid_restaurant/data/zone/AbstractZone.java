@@ -23,10 +23,8 @@ public abstract class AbstractZone implements TagSerializable, Iterable<BlockPos
     public static void registerAll() {
         REGISTRY.register(CUBOID_ZONE, CuboidZone.class, CuboidZone::fromNBT);
         REGISTRY.register(POINTSET_ZONE, PointsetZone.class, PointsetZone::fromNBT);
-        REGISTRY.register(COMBINED_ZONE_WRAPPER, CombinedZoneWrapper.class, CombinedZoneWrapper::fromNBT);
     }
 
     public static final ResourceLocation CUBOID_ZONE = MaidRestaurant.modLoc("cuboid_zone");
     public static final ResourceLocation POINTSET_ZONE = MaidRestaurant.modLoc("pointset_zone");
-    public static final ResourceLocation COMBINED_ZONE_WRAPPER = MaidRestaurant.modLoc("combined_zone_wrapper");
 }

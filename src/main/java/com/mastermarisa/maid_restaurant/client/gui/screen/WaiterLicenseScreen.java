@@ -2,62 +2,59 @@ package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.inventory.container.WaiterLicenseContainer;
+import com.mastermarisa.maid_restaurant.item.WaiterLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import java.awt.*;
 
-import java.awt.*;
-
 @OnlyIn(Dist.CLIENT)
-public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseContainer> {
-    private RestaurantKeySelector selector;
+public class WaiterLicenseScreen extends ModScreen {
+    private static final int PANEL_WIDTH = 176;
+    private static final int PANEL_HEIGHT = 190;
 
-    public WaiterLicenseScreen(WaiterLicenseContainer container, Inventory inventory, Component title) {
-        super(container, inventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 190;
+    private final ItemStack license;
+    private RestaurantKeySelector selector;
+    private int leftPos;
+    private int topPos;
+
+    public WaiterLicenseScreen(ItemStack license) {
+        super(Component.empty());
+        this.license = license;
+    }
+
+    public static void open(ItemStack license) {
+        Minecraft.getInstance().setScreen(new WaiterLicenseScreen(license));
     }
 
     @Override
     protected void init() {
         super.init();
+        this.leftPos = (this.width - PANEL_WIDTH) / 2;
+        this.topPos = (this.height - PANEL_HEIGHT) / 2;
         this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
                 RestaurantKeySelector.defaultActions(null));
-        this.selector.setCurrent(RestaurantKey.get(this.menu.getItemStack()),
-                RestaurantKey.getOwner(this.menu.getItemStack()));
+        this.selector.setCurrent(RestaurantKey.get(this.currentLicense()), RestaurantKey.getOwner(this.currentLicense()));
         NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float pt) {
-        super.render(graphics, mouseX, mouseY, pt);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // 1.21.1: Screen#render already calls renderBackground(graphics, mouseX, mouseY, partialTick).
+        super.render(graphics, mouseX, mouseY, partialTick);
         this.selector.render(graphics, mouseX, mouseY);
-        if (!this.selector.isMouseOver(mouseX, mouseY)) {
-            this.renderTooltip(graphics, mouseX, mouseY);
-        }
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY) {
-        // 1.21.1: AbstractContainerScreen#renderBackground already dims the world and calls this hook,
-        // calling it again here would recurse.
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-    }
-
-    @Override
-    protected void containerTick() {
-        super.containerTick();
+    public void tick() {
+        super.tick();
         this.selector.tick();
     }
 
@@ -91,5 +88,19 @@ public class WaiterLicenseScreen extends AbstractContainerScreen<WaiterLicenseCo
             return true;
         }
         return super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private ItemStack currentLicense() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return this.license;
+        }
+        ItemStack held = player.getMainHandItem();
+        return held.getItem() instanceof WaiterLicenseItem ? held : this.license;
     }
 }

@@ -1,66 +1,155 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantKeySelector;
+import com.mastermarisa.maid_restaurant.client.gui.widget.IconButton;
+import com.mastermarisa.maid_restaurant.client.gui.widget.ImageData;
+import com.mastermarisa.maid_restaurant.client.gui.widget.RestaurantSelector;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
-import com.mastermarisa.maid_restaurant.inventory.container.ChefLicenseContainer;
+import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneStorage;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSummary;
+import com.mastermarisa.maid_restaurant.item.ChefLicenseItem;
 import com.mastermarisa.maid_restaurant.network.NetworkHandler;
 import com.mastermarisa.maid_restaurant.network.message.RestaurantActionMessage;
+import com.mastermarisa.maid_restaurant.network.message.SelectZoneMessage;
+import com.mastermarisa.maid_restaurant.utils.ClientUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import java.awt.*;
-
-import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContainer> {
-    private static final ResourceLocation backgroundImage = MaidRestaurant.modLoc("textures/gui/chef_license.png");
-    private static final Component workZoneLabel = Component.translatable("gui.maid_restaurant.zone.work").withStyle(ChatFormatting.BOLD);
-    private static final Component storageZoneLabel = Component.translatable("gui.maid_restaurant.zone.storage").withStyle(ChatFormatting.BOLD);
-    private static final Component prepZoneLabel = Component.translatable("gui.maid_restaurant.zone.prep").withStyle(ChatFormatting.BOLD);
+public class ChefLicenseScreen extends ModScreen {
+    private static final ResourceLocation BACKGROUND = MaidRestaurant.modLoc("textures/gui/chef_license/chef_license.png");
+    private static final ImageData CUBOID_ICON = new ImageData("textures/gui/chef_license/cuboid.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData CUBOID_ICON_HOVERED = new ImageData("textures/gui/chef_license/cuboid_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final ImageData POINTSET_ICON = new ImageData("textures/gui/chef_license/pointset.png", 0, 0, 16, 16, 16, 16);
+    private static final ImageData POINTSET_ICON_HOVERED = new ImageData("textures/gui/chef_license/pointset_hovered.png", 0, 0, 18, 18, 18, 18);
+    private static final int PANEL_WIDTH = 176;
+    private static final int PANEL_HEIGHT = 128;
+    private static final int LABEL_COLOR = 0xFFFFFFFF;
+    private static final int NUMBER_COLOR = 0xFFCBD7FF;
 
-    private RestaurantKeySelector selector;
+    private record Row(ZoneSlot slot, int y) {
+    }
 
-    public ChefLicenseScreen(ChefLicenseContainer container, Inventory inventory, Component title) {
-        super(container, inventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 190;
+    private static final Row[] ROWS = new Row[]{
+            new Row(ZoneSlot.WORK, 50),
+            new Row(ZoneSlot.STORAGE, 68),
+            new Row(ZoneSlot.PREP, 86)
+    };
+
+    private final ItemStack license;
+    private final List<IconButton> buttons = new ArrayList<>();
+    private RestaurantSelector selector;
+    private int leftPos;
+    private int topPos;
+
+    public ChefLicenseScreen(ItemStack license) {
+        super(Component.empty());
+        this.license = license;
+    }
+
+    public static void open(ItemStack license) {
+        Minecraft.getInstance().setScreen(new ChefLicenseScreen(license));
     }
 
     @Override
     protected void init() {
         super.init();
-        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
-                RestaurantKeySelector.defaultActions(null), RestaurantKeySelector.BLUE);
-        this.selector.setCurrent(RestaurantKey.get(this.menu.getLicense()),
-                RestaurantKey.getOwner(this.menu.getLicense()));
+        this.leftPos = (this.width - PANEL_WIDTH) / 2;
+        this.topPos = (this.height - PANEL_HEIGHT) / 2;
+
+        this.selector = new RestaurantSelector(new Rectangle(this.leftPos + 44, this.topPos + 13, 107, 18));
+        this.selector.setCurrent(RestaurantKey.get(this.license), RestaurantKey.getOwner(this.license));
+
+        this.buttons.clear();
+        for (Row row : ROWS) {
+            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16),
+                    CUBOID_ICON, CUBOID_ICON_HOVERED,
+                    Component.translatable("gui.maid_restaurant.zone.select_cuboid"),
+                    () -> this.select(row.slot(), SelectZoneMessage.Action.CUBOID)));
+            this.buttons.add(new IconButton(new Rectangle(0, 0, 16, 16),
+                    POINTSET_ICON, POINTSET_ICON_HOVERED,
+                    Component.translatable("gui.maid_restaurant.zone.select_pointset"),
+                    () -> this.select(row.slot(), SelectZoneMessage.Action.POINTSET)));
+        }
+
         NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float v, int i, int i1) {
-        graphics.blit(backgroundImage, this.leftPos, this.topPos, 0, 0, 176, 190, 256, 256);
-    }
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // 1.21.1: Screen#render already calls renderBackground(graphics, mouseX, mouseY, partialTick).
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.blit(BACKGROUND, this.leftPos, this.topPos, 0, 0, PANEL_WIDTH, PANEL_HEIGHT, PANEL_WIDTH, PANEL_HEIGHT);
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float pt) {
-        super.render(graphics, mouseX, mouseY, pt);
+        ItemStack license = this.currentLicense();
+        int x = this.leftPos + 8;
+        int slotWidth = 124;
+        Component hovered = null;
+        boolean overSelector = this.selector.isMouseOver(mouseX, mouseY);
+        for (int i = 0; i < ROWS.length; i++) {
+            Row row = ROWS[i];
+            int y = this.topPos + row.y();
+
+            Component label = Component.translatable(row.slot.labelKey());
+            if (ClientUtil.isChinese()) {
+                label = label.copy().withStyle(ChatFormatting.BOLD);
+            }
+            int labelX = this.leftPos + 41 - font.width(label) / 2;
+            int labelY = y + 8 - font.lineHeight / 2;
+            graphics.drawString(font, label, labelX, labelY, LABEL_COLOR, false);
+
+            AbstractZone zone = ZoneStorage.get(license, row.slot());
+            if (zone != null) {
+                Component value = ZoneSummary.shortSummary(zone).copy();
+                labelX = this.leftPos + 96 - font.width(value) / 2;
+                labelY = y + 9 - font.lineHeight / 2;
+                graphics.drawString(font, value, labelX, labelY, NUMBER_COLOR, false);
+            }
+
+            IconButton cuboid = this.buttons.get(i * 2);
+            IconButton pointset = this.buttons.get(i * 2 + 1);
+            cuboid.frame.setLocation(this.leftPos + 134, y);
+            pointset.frame.setLocation(this.leftPos + 152, y);
+
+            if (zone != null && !overSelector
+                    && mouseX >= x + 16 && mouseX < x + slotWidth
+                    && mouseY >= y && mouseY < y + 16) {
+                hovered = Component.translatable("gui.maid_restaurant.zone.full_summary",
+                        Component.translatable(row.slot.labelKey()), zone.size());
+            }
+
+            if (!overSelector && mouseX >= x && mouseX < x + 16
+                    && mouseY >= y && mouseY < y + 16) {
+                hovered = Component.translatable("gui.maid_restaurant.zone." + row.slot.key() + ".info");
+            }
+        }
+
+        this.buttons.forEach(button -> button.render(graphics, mouseX, mouseY));
         this.selector.render(graphics, mouseX, mouseY);
-        if (!this.selector.isMouseOver(mouseX, mouseY)) {
-            this.renderTooltip(graphics, mouseX, mouseY);
+        if (!overSelector) {
+            this.buttons.forEach(button -> button.tryRenderTooltip(graphics, mouseX, mouseY));
+        }
+        if (hovered != null) {
+            graphics.renderTooltip(this.font, hovered, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void containerTick() {
-        super.containerTick();
+    public void tick() {
+        super.tick();
         this.selector.tick();
     }
 
@@ -68,6 +157,11 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.selector.onMouseClicked(mouseX, mouseY, button)) {
             return true;
+        }
+        for (IconButton iconButton : this.buttons) {
+            if (iconButton.onMouseClicked(mouseX, mouseY, button)) {
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
@@ -78,6 +172,22 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (this.selector.onMouseDragged(mouseX, mouseY, button)) {
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (this.selector.onMouseReleased(mouseX, mouseY, button)) {
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
@@ -97,12 +207,21 @@ public class ChefLicenseScreen extends AbstractContainerScreen<ChefLicenseContai
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        int width = font.width(workZoneLabel);
-        graphics.drawString(font, workZoneLabel, 43 - width / 2, 42, 14737632, false);
-        width = font.width(storageZoneLabel);
-        graphics.drawString(font, storageZoneLabel, 88 - width / 2, 42, 14737632, false);
-        width = font.width(prepZoneLabel);
-        graphics.drawString(font, prepZoneLabel, 133 - width / 2, 42, 14737632, false);
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    private void select(ZoneSlot slot, SelectZoneMessage.Action action) {
+        NetworkHandler.sendToServer(new SelectZoneMessage(slot, action));
+        this.onClose();
+    }
+
+    private ItemStack currentLicense() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return this.license;
+        }
+        ItemStack held = player.getMainHandItem();
+        return held.getItem() instanceof ChefLicenseItem ? held : this.license;
     }
 }

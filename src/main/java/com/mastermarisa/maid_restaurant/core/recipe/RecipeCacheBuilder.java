@@ -1,7 +1,7 @@
 package com.mastermarisa.maid_restaurant.core.recipe;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.capability.CapabilityRegistry;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.HolderLookup;
@@ -46,12 +46,12 @@ public class RecipeCacheBuilder {
         Map<String, IngredientGroup> ingredientGroups = new LinkedHashMap<>();
         Map<Ingredient, String> keyCache = new IdentityHashMap<>();
         Map<ResourceLocation, Recipe<?>> recipes = new LinkedHashMap<>();
+        Map<Class<?>, ResourceLocation> warnedIngredients = new HashMap<>();
 
-        for (var capability : CapabilityRegistry.getAll()) {
+        for (var capability : CookCapabilityRegistry.getAll()) {
             for (RecipeHolder<?> holder : getAllRecipesFor(recipeManager, capability.getRecipeType())) {
                 ResourceLocation id = holder.id();
                 Recipe<?> recipe = holder.value();
-                recipes.putIfAbsent(id, recipe);
                 if (ingredientMap.containsKey(id)) {
                     continue;
                 }
@@ -64,8 +64,20 @@ public class RecipeCacheBuilder {
                         break;
                     }
 
+                    String key;
+                    try {
+                        key = keyOf(ingredient, keyCache);
+                    } catch (RuntimeException | LinkageError exception) {
+                        if (warnedIngredients.putIfAbsent(ingredient.getClass(), id) == null) {
+                            MaidRestaurant.LOGGER.warn("Skipping recipe {}: ingredient {} cannot be serialized: {}",
+                                    id, ingredient.getClass().getName(), exception.toString());
+                        }
+                        valid = false;
+                        break;
+                    }
+
                     // 保留配方原本的 Ingredient 实例：部分 capability 会用对象身份筛选配方材料
-                    ingredientGroups.computeIfAbsent(keyOf(ingredient, keyCache), key -> new IngredientGroup(ingredient))
+                    ingredientGroups.computeIfAbsent(key, k -> new IngredientGroup(ingredient))
                             .add(ingredient);
 
                     boolean matched = false;
@@ -81,6 +93,7 @@ public class RecipeCacheBuilder {
                     }
                 }
                 if (valid) {
+                    recipes.putIfAbsent(id, recipe);
                     ingredientMap.put(id, stacks);
                 }
             }
