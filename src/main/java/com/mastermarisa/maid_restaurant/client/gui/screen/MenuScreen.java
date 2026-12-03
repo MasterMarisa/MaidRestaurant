@@ -188,6 +188,9 @@ public class MenuScreen extends ModScreen {
             this.removeWidget(this.nameEditBox);
             this.addRenderableWidget(this.nameEditBox);
         }
+        if (!this.editing && RestaurantKey.get(this.currentStack()).isEmpty()) {
+            this.toggleEditing();
+        }
     }
 
     @Override
@@ -379,9 +382,14 @@ public class MenuScreen extends ModScreen {
         ImageData icon = hovered || this.editing ? BOOKMARK_HOVERED : BOOKMARK;
         icon.render(graphics, this.bookmarkBtn.x, this.bookmarkBtn.y);
         if (hovered) {
-            Component tooltip = Component.translatable(this.editing
-                    ? "gui.maid_restaurant.bookmark.exit"
-                    : "gui.maid_restaurant.bookmark.edit");
+            Component tooltip;
+            if (this.editing) {
+                tooltip = Component.translatable(this.restaurant.isEmpty()
+                        ? "message.maid_restaurant.bind_restaurant_first"
+                        : "gui.maid_restaurant.bookmark.exit");
+            } else {
+                tooltip = Component.translatable("gui.maid_restaurant.bookmark.edit");
+            }
             graphics.renderTooltip(this.font, tooltip, mouseX, mouseY);
         }
     }
@@ -539,9 +547,6 @@ public class MenuScreen extends ModScreen {
                     this.setFocused(null);
                     return true;
                 }
-            } else if (keyCode == InputConstants.KEY_ESCAPE) {
-                this.setEditing(false);
-                return true;
             }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -578,6 +583,14 @@ public class MenuScreen extends ModScreen {
         return false;
     }
 
+    private void showBindHint() {
+        if (this.minecraft != null && this.minecraft.player != null) {
+            this.minecraft.player.displayClientMessage(
+                    Component.translatable("message.maid_restaurant.bind_restaurant_first")
+                            .withStyle(ChatFormatting.RED), true);
+        }
+    }
+
     private void layout() {
         int centerX = getScreenCenterX();
         int centerY = getScreenCenterY();
@@ -606,6 +619,10 @@ public class MenuScreen extends ModScreen {
 
     private void toggleEditing() {
         if (this.editing) {
+            if (this.restaurant.isEmpty()) {
+                this.showBindHint();
+                return;
+            }
             this.setEditing(false);
             return;
         }

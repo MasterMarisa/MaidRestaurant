@@ -89,6 +89,7 @@
 
   "message.maid_restaurant.use_on_bell" : "Use this on an Order Bell!",
   "message.maid_restaurant.order_success" : "Order placed!",
+  "message.maid_restaurant.bind_restaurant_first" : "Bind a restaurant first",
   "message.maid_restaurant.vertex_overlap" : "Vertices overlap!",
   "message.maid_restaurant.selection_too_large" : "Selection too large!",
   "message.maid_restaurant.selecting_cuboid" : "Right-click two opposite corners, sneak + right-click to cancel",

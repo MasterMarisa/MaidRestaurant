@@ -11,7 +11,7 @@
     {
       "type": "patchouli:text",
       "title": "Editing a Menu",
-      "text": "Open the menu and click the bookmark in the top-right corner to enter edit mode.$(br2)Click an empty slot on the right, then click the $(#055864)$(bold)+$()$() on the clipboard on the left. Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages, including pages that are still empty.$(br2)The selector at the top of the book binds or changes the $(#055864)restaurant$(). Once a menu is bound, only that restaurant's owner may edit it."
+      "text": "Open the menu and click the bookmark in the top-right corner to enter edit mode.$(br2)Click an empty slot on the right, then click the $(#055864)$(bold)+$()$() on the clipboard on the left. Choose a $(#055864)Cooking Guide$() with recipes from your inventory, name the dish, and click the pencil to save. Each page holds 4 dishes; scroll to flip pages, including pages that are still empty.$(br2)The selector at the top of the book binds or changes the $(#055864)restaurant$(). Once a menu is bound, only that restaurant's owner may edit it.$(br2)An unbound menu opens in edit mode; the bookmark will not exit it, so choose or create a restaurant in the selector at the top first."
     }
   ],
   "sortnum": 1

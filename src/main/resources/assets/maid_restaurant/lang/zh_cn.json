@@ -92,6 +92,7 @@
 
   "message.maid_restaurant.use_on_bell" : "请对点餐铃使用!",
   "message.maid_restaurant.order_success" : "下单成功!",
+  "message.maid_restaurant.bind_restaurant_first" : "请先绑定餐厅",
   "message.maid_restaurant.vertex_overlap" : "顶点重叠!",
   "message.maid_restaurant.selection_too_large" : "选区过大!",
   "message.maid_restaurant.selecting_cuboid" : "右键两个对角方块完成长方体区域，潜行右键取消",
