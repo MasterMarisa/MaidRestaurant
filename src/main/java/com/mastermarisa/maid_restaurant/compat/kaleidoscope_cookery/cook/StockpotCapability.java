@@ -70,7 +70,8 @@ public class StockpotCapability implements ICookCapability {
         StockpotRecipe stockpotRecipe = (StockpotRecipe) recipe;
         ingredients.add(getSoupBaseIngredient(stockpotRecipe.soupBase()));
         if (!stockpotRecipe.carrier().isEmpty()) {
-            for (int i = 0; i < stockpotRecipe.result().getCount(); i++) {
+            int carrierCount = stockpotRecipe.syrup() ? 1 : stockpotRecipe.result().getCount();
+            for (int i = 0; i < carrierCount; i++) {
                 ingredients.add(stockpotRecipe.carrier());
             }
         }
@@ -80,8 +81,28 @@ public class StockpotCapability implements ICookCapability {
 
     @Override
     public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
-        ResourceLocation soupBaseId = ((StockpotRecipe) recipe).soupBase();
+        StockpotRecipe stockpotRecipe = (StockpotRecipe) recipe;
+        ResourceLocation soupBaseId = stockpotRecipe.soupBase();
         Ingredient ingredient = stack.getIngredient();
+
+        if (stockpotRecipe.syrup()) {
+            int batchOutput = batchOutput(stockpotRecipe);
+            if (batchOutput > 0) {
+                int batches = (int) Math.ceil((double) output / batchOutput);
+                if (IngredientUtil.equals(ingredient, stockpotRecipe.carrier())) {
+                    return output;
+                }
+                for (Ingredient input : stockpotRecipe.getIngredients()) {
+                    if (IngredientUtil.equals(ingredient, input)) {
+                        return stack.getCount() * batches;
+                    }
+                }
+                if (IngredientUtil.equals(ingredient, getSoupBaseIngredient(soupBaseId))) {
+                    return Math.min(2, batches);
+                }
+            }
+        }
+
         if (soupBaseId.equals(ModSoupBases.WATER)) {
             if (IngredientUtil.equals(ingredient, getSoupBaseIngredient(soupBaseId))) {
                 ItemStack result = recipe.getResultItem(registries);
@@ -285,6 +306,16 @@ public class StockpotCapability implements ICookCapability {
             return be.getSyrupUses() > 0 && recipe.soupBase().equals(be.getSoupBaseId());
         }
         return node.getIngredient().test(be.getResult());
+    }
+
+    private static int batchOutput(StockpotRecipe recipe) {
+        int count = 0;
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            if (!ingredient.isEmpty()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private void takeLid(ServerLevel level, EntityMaid maid, BlockPos pos, StockpotBlockEntity pot) {
