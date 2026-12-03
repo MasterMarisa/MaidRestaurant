@@ -133,7 +133,7 @@ dependencies {
     implementation "maven.modrinth:R0bDWFAW:tXG1TkGx"
 
     // Kaleidoscope
-    implementation "maven.modrinth:v17FatAc:g8w0b2ly"
+    implementation "maven.modrinth:v17FatAc:COtTVhOl"
     implementation "maven.modrinth:r9RZvhiJ:W9ILsQt7"
 
     // Patchouli

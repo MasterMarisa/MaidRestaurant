@@ -13,6 +13,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
+import com.mastermarisa.maid_restaurant.utils.MemoryUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
@@ -39,6 +40,7 @@ public class MaidStoreDishTask extends MaidMoveToTask {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
         if (!super.checkExtraStartConditions(level, maid)) return false;
+        if (MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)) return false;
 
         CookingRequest request = ChefScheduler.getOrClaimRequest(level, maid);
         return request != null && holdsDish(maid, request.root);

@@ -73,7 +73,7 @@ public abstract class MaidMoveToTask extends MaidCheckRateTask {
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (shouldClearTarget(maid)) {
+        if (shouldClearTarget(maid) && MemoryUtil.isTarget(maid, getTargetType())) {
             MemoryUtil.removeTarget(maid);
         }
         maid.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);

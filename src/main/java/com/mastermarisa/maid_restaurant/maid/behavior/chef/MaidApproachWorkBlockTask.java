@@ -46,6 +46,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
         if (!super.checkExtraStartConditions(level, maid)) return false;
+        if (MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)) return false;
 
         PlanAction action = ChefScheduler.nextAction(level, maid);
         if (action == null || !isReadyToCook(action.resolution())) return false;

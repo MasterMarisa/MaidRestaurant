@@ -6,7 +6,9 @@ import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
+import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
+import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidTickRateTask;
@@ -60,15 +62,18 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
 
     @Override
     protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTimeIn) {
+        if (!MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)) return false;
         if (ticksRemain > 0) return true;
-        return MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)
-                && checkExtraStartConditions(level, maid);
+        return checkExtraStartConditions(level, maid);
     }
 
     @Override
     protected void tick(ServerLevel level, EntityMaid maid, long gameTime) {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
-        if (pos == null) return;
+        if (pos == null) {
+            doStop(level, maid, gameTime);
+            return;
+        }
 
         if (gameTime % 10 == 0) {
             maintainMovement(maid, pos);
@@ -104,6 +109,10 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos != null) {
             BlockUsageUtil.remove(level, pos, maid.getUUID());
+        }
+        WorkBlockCache cache = maid.getData(ModTaskDataKeys.WORK_BLOCK_CACHE);
+        if (cache != null) {
+            BlockUsageUtil.remove(level, cache.getPos(), maid.getUUID());
         }
         MemoryUtil.removeTarget(maid);
 
