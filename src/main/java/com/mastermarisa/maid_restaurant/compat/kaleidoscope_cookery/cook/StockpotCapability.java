@@ -10,9 +10,9 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModSoupBases;
 import com.google.common.base.Suppliers;
+import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
-import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -111,19 +111,20 @@ public class StockpotCapability implements ICookCapability {
                 }
             }
 
-            if (level.getBlockState(pos).getValue(StockpotBlock.HAS_LID)) {
-                inputs.add(CountedItem.of(ModItems.STOCKPOT_LID.get().getDefaultInstance()));
-            }
-
-            StockpotRecipe recipe = (StockpotRecipe) node.getRecipe(LevelRecipeLookup.of(level));
-            if (recipe != null) {
-                Ingredient carrier = recipe.carrier();
-                if (!carrier.isEmpty() && be.getStatus() == 3) {
-                    int count = recipe.result().getCount() - be.getTakeoutCount();
-                    if (count != 0) {
-                        inputs.add(CountedItem.of(carrier.getItems()[0], count));
+            if (be.getSyrupUses() > 0) {
+                Recipe<?> recipe = node.getRecipe(LevelRecipeLookup.of(level));
+                if (recipe instanceof StockpotRecipe stockpotRecipe && stockpotRecipe.syrup()) {
+                    for (Ingredient ingredient : stockpotRecipe.getIngredients()) {
+                        ItemStack[] items = ingredient.getItems();
+                        if (items.length > 0) {
+                            inputs.add(CountedItem.of(items[0].copyWithCount(1), be.getSyrupUses()));
+                        }
                     }
                 }
+            }
+
+            if (level.getBlockState(pos).getValue(StockpotBlock.HAS_LID)) {
+                inputs.add(CountedItem.of(ModItems.STOCKPOT_LID.get().getDefaultInstance()));
             }
         }
         return inputs;
@@ -244,16 +245,23 @@ public class StockpotCapability implements ICookCapability {
 
     private CookResult cookTakeOut(ServerLevel level, EntityMaid maid, BlockPos pos,
                                    StockpotBlockEntity be, StockpotRecipe recipe, RecipeNode node) {
+        if (!isExpectedTakeOut(be, recipe, node)) {
+            maid.swing(InteractionHand.MAIN_HAND);
+            level.setBlockEntity(new StockpotBlockEntity(pos, level.getBlockState(pos)));
+            return CookResult.PROGRESS;
+        }
+
         IItemHandler maidInv = maid.getAvailableInv(false);
         FakePlayer fakePlayer = FakePlayerUtil.getPlayer(level);
         List<ItemStack> carriers;
+        int toExtract = Math.min(recipe.result().getCount(), node.calculateCount(WorldContext.of(maid, level)));
         if (recipe.carrier().isEmpty()) {
             carriers = new ArrayList<>();
-            for (int i = 0; i < recipe.result().getCount(); i++) {
+            for (int i = 0; i < toExtract; i++) {
                 carriers.add(ItemStack.EMPTY);
             }
         } else {
-            carriers = InvUtil.extractFull(maidInv, recipe.result().getCount(), recipe.carrier(), false);
+            carriers = InvUtil.extractFull(maidInv, toExtract, recipe.carrier(), false);
             if (carriers.isEmpty()) return CookResult.INTERRUPTED;
         }
 
@@ -264,6 +272,13 @@ public class StockpotCapability implements ICookCapability {
         InvUtil.getAllFromInv(fakePlayer.getInventory(), maid);
         maid.swing(InteractionHand.MAIN_HAND);
         return node.isFinished(WorldContext.of(maid, level)) ? CookResult.DONE : CookResult.PROGRESS;
+    }
+
+    private static boolean isExpectedTakeOut(StockpotBlockEntity be, StockpotRecipe recipe, RecipeNode node) {
+        if (recipe.syrup()) {
+            return be.getSyrupUses() > 0 && recipe.soupBase().equals(be.getSoupBaseId());
+        }
+        return node.getIngredient().test(be.getResult());
     }
 
     private void takeLid(ServerLevel level, EntityMaid maid, BlockPos pos, StockpotBlockEntity pot) {

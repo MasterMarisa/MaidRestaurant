@@ -18,6 +18,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.ChatBubbleUtil;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
+import com.mastermarisa.maid_restaurant.utils.MemoryUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -50,6 +51,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
         if (!super.checkExtraStartConditions(level, maid)) return false;
+        if (MemoryUtil.isTarget(maid, TargetType.EXECUTE_COOK_STEP)) return false;
 
         PlanAction action = ChefScheduler.nextAction(level, maid);
         if (action == null) return false;
