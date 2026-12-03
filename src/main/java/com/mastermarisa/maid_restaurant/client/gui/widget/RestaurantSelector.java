@@ -73,6 +73,8 @@ public class RestaurantSelector extends UIElement {
     private RestaurantKey current;
     @Nullable
     private UUID currentOwner;
+    @Nullable
+    private Component hoverTooltip;
 
     public RestaurantSelector(Rectangle frame) {
         super(frame);
@@ -84,7 +86,7 @@ public class RestaurantSelector extends UIElement {
         this.editBox.setCanLoseFocus(false);
         this.addNewButton = new IconButton(this.addNewRect(),
                 ADD_NEW, ADD_NEW_HOVERED,
-                Component.translatable("gui.maid_restaurant.restaurant.new"),
+                Component.translatable("gui.maid_restaurant.restaurant.create"),
                 this::addNew);
         this.upButton = new IconButton(new Rectangle(16, 16),
                 ARROW_UP, ARROW_UP_HOVERED,
@@ -105,6 +107,7 @@ public class RestaurantSelector extends UIElement {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY) {
         this.refresh();
+        this.hoverTooltip = null;
         Font font = Minecraft.getInstance().font;
         if (!this.expanded) {
             BACKGROUND_IDLE.render(graphics, this.frame.x, this.frame.y);
@@ -130,6 +133,9 @@ public class RestaurantSelector extends UIElement {
         this.renderSelected(graphics, font);
         this.renderEntries(graphics, font, mouseX, mouseY);
         this.renderAddRow(graphics, mouseX, mouseY);
+        if (this.hoverTooltip != null) {
+            graphics.renderTooltip(font, this.hoverTooltip, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -289,6 +295,11 @@ public class RestaurantSelector extends UIElement {
             Rectangle delete = rightButtonRect(rect);
             (rename.contains(mouseX, mouseY) ? RENAME_HOVERED : RENAME).render(graphics, rename.x, rename.y);
             (delete.contains(mouseX, mouseY) ? NO_HOVERED : NO).render(graphics, delete.x, delete.y);
+            if (rename.contains(mouseX, mouseY)) {
+                this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.rename");
+            } else if (delete.contains(mouseX, mouseY)) {
+                this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.delete");
+            }
         }
     }
 
@@ -298,6 +309,9 @@ public class RestaurantSelector extends UIElement {
             LINE_HOVERED.render(graphics, row.x, row.y);
             this.renderEditRow(graphics, row, mouseX, mouseY);
             return;
+        }
+        if (row.contains(mouseX, mouseY)) {
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.create");
         }
         this.addNewButton.render(graphics, mouseX, mouseY);
     }
@@ -311,6 +325,11 @@ public class RestaurantSelector extends UIElement {
         Rectangle no = rightButtonRect(row);
         (yes.contains(mouseX, mouseY) ? YES_HOVERED : YES).render(graphics, yes.x, yes.y);
         (no.contains(mouseX, mouseY) ? NO_HOVERED : NO).render(graphics, no.x, no.y);
+        if (yes.contains(mouseX, mouseY)) {
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.confirm");
+        } else if (no.contains(mouseX, mouseY)) {
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.cancel");
+        }
     }
 
     private void renderSliderHandle(GuiGraphics graphics, Rectangle slider, int mouseX, int mouseY) {

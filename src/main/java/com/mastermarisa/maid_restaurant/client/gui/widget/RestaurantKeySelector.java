@@ -365,7 +365,13 @@ public class RestaurantKeySelector extends UIElement {
             graphics.fill(pencil.x, pencil.y, pencil.x + pencil.width, pencil.y + pencil.height, this.palette.hover().getRGB());
         }
         PENCIL.render(graphics, pencil.x + 2, pencil.y + 2);
-        this.drawGlyph(graphics, crossRect(row), DELETE, 1, 5, mouseX, mouseY);
+        Rectangle cross = crossRect(row);
+        this.drawGlyph(graphics, cross, DELETE, 1, 5, mouseX, mouseY);
+        if (pencil.contains(mouseX, mouseY)) {
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.confirm");
+        } else if (cross.contains(mouseX, mouseY)) {
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.cancel");
+        }
     }
 
     private void renderCreateRow(GuiGraphics graphics, int index, int mouseX, int mouseY) {
@@ -379,6 +385,7 @@ public class RestaurantKeySelector extends UIElement {
         boolean hovered = row.contains(mouseX, mouseY);
         if (hovered) {
             graphics.fill(row.x, row.y, row.x + row.width, row.y + row.height, this.palette.hover().getRGB());
+            this.hoverTooltip = Component.translatable("gui.maid_restaurant.restaurant.create");
         }
         graphics.drawString(font, label, row.x + (row.width - font.width(label)) / 2, row.y + 4,
                 hovered ? this.palette.text().getRGB() : this.palette.muted().getRGB(), false);

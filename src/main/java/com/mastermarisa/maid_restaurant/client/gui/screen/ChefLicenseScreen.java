@@ -125,10 +125,15 @@ public class ChefLicenseScreen extends ModScreen {
             pointset.frame.setLocation(this.leftPos + 152, y);
 
             if (zone != null && !overSelector
-                    && mouseX >= x && mouseX < x + slotWidth
+                    && mouseX >= x + 16 && mouseX < x + slotWidth
                     && mouseY >= y && mouseY < y + 16) {
                 hovered = Component.translatable("gui.maid_restaurant.zone.full_summary",
                         Component.translatable(row.slot.labelKey()), zone.size());
+            }
+
+            if (!overSelector && mouseX >= x && mouseX < x + 16
+                    && mouseY >= y && mouseY < y + 16) {
+                hovered = Component.translatable("gui.maid_restaurant.zone." + row.slot.key() + ".info");
             }
         }
 
