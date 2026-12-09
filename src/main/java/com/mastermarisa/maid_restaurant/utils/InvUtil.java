@@ -284,23 +284,44 @@ public class InvUtil {
         List<ItemStack> extracted = from.extract(level, pos, ingredient, count, false);
         if (extracted.isEmpty()) return false;
 
+        return insertExtracted(level, pos, from, to, extracted, count) >= count;
+    }
+
+    public static int insertExtracted(ServerLevel level, BlockPos pos, IMaidStorage from,
+                                      IItemHandler to, List<ItemStack> extracted, int count) {
+        if (count <= 0) return 0;
+
         int remaining = count;
+        int inserted = 0;
         for (ItemStack stack : extracted) {
             if (stack.isEmpty()) continue;
 
-            ItemStack leftover = ItemHandlerHelper.insertItemStacked(to, stack, false);
-            remaining -= stack.getCount() - leftover.getCount();
+            ItemStack working = stack.copy();
+            if (remaining > 0) {
+                ItemStack toInsert = working.split(Math.min(working.getCount(), remaining));
+                ItemStack leftover = ItemHandlerHelper.insertItemStacked(to, toInsert, false);
+                int accepted = toInsert.getCount() - leftover.getCount();
+                inserted += accepted;
+                remaining -= accepted;
 
-            if (!leftover.isEmpty()) {
-                ItemStack back = from.insert(level, pos, leftover, false);
-                if (!back.isEmpty()) {
-                    ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, back);
-                    level.addFreshEntity(drop);
+                if (!leftover.isEmpty()) {
+                    returnToStorage(level, pos, from, leftover);
                 }
             }
-        }
 
-        return remaining <= 0;
+            if (!working.isEmpty()) {
+                returnToStorage(level, pos, from, working);
+            }
+        }
+        return inserted;
+    }
+
+    private static void returnToStorage(ServerLevel level, BlockPos pos, IMaidStorage from, ItemStack stack) {
+        ItemStack back = from.insert(level, pos, stack, false);
+        if (!back.isEmpty()) {
+            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, back);
+            level.addFreshEntity(drop);
+        }
     }
 
     /**

@@ -22,7 +22,11 @@ public abstract class MaidMoveToTask extends MaidCheckRateTask {
     protected final double closeEnoughDistSqr;
 
     protected MaidMoveToTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
-        super(ImmutableMap.of(ModEntities.TARGET_POS.get(), MemoryStatus.VALUE_ABSENT), maxInterval, 60);
+        this(maxInterval, movementSpeed, closeEnoughDist, 60);
+    }
+
+    protected MaidMoveToTask(int maxInterval, float movementSpeed, double closeEnoughDist, int duration) {
+        super(ImmutableMap.of(ModEntities.TARGET_POS.get(), MemoryStatus.VALUE_ABSENT), maxInterval, duration);
         this.movementSpeed = movementSpeed;
         this.closeEnoughDistSqr = closeEnoughDist * closeEnoughDist;
     }

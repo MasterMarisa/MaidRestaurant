@@ -5,6 +5,7 @@ import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
 import com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat;
 import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
+import com.mastermarisa.maid_restaurant.compat.create.CreateCompat;
 import com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat;
@@ -42,6 +43,7 @@ public class CommonRegistry {
         MaidStorageRegistry.register(new CommonStorage());
         MaidStorageRegistry.register(new CreativeCrateStorage());
         KaleidoscopeCookeryCompat.registerStorages();
+        CreateCompat.registerStorages();
         AE2Compat.registerStorages();
         RSCompat.registerStorages();
     }
