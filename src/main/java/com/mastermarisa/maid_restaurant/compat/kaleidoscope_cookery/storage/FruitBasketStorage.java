@@ -29,13 +29,16 @@ public class FruitBasketStorage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         if (level.getBlockEntity(pos) instanceof FruitBasketBlockEntity be) {
-            List<ItemStack> result = InvUtil.extractPartial(be.getItems(), amount, ingredient, simulate);
-            if (!simulate) be.refresh();
-            return result;
+            List<ItemStack> result = InvUtil.extractPartial(be.getItems(), amount, ingredient, false);
+            if (result.isEmpty()) {
+                return Extraction.failed();
+            }
+            be.refresh();
+            return Extraction.completed(result);
         }
-        return List.of();
+        return Extraction.failed();
     }
 
     @Override

@@ -4,10 +4,12 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.tartaricacid.touhoulittlemaid.inventory.handler.BaubleItemHandler;
 import com.github.tartaricacid.touhoulittlemaid.item.bauble.BaubleManager;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
+import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.plan.*;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequestBus;
+import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.CountedItem;
@@ -19,10 +21,14 @@ import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.init.ModItems;
 import com.mastermarisa.maid_restaurant.init.ModTaskDataKeys;
 import com.mastermarisa.maid_restaurant.utils.BlockUsageUtil;
+import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ChefScheduler {
@@ -166,7 +172,81 @@ public class ChefScheduler {
         WorldContext world = WorldContext.of(maid, level);
         PlanInput input = new PlanInput(0, world, getExistedInputs(level, maid, root),
                 MaidSupplySource.of(level, maid));
-        return search(level, maid, root, world, input, NodePlanner.requiredCount(root, input));
+        PlanAction action = search(level, maid, root, world, input, NodePlanner.requiredCount(root, input));
+        if (action != null && action.resolution() instanceof Resolution.Fetch fetch) {
+            List<Resolution.FetchEntry> batch = collectFetchBatch(level, maid, root, fetch.target(), world);
+            if (batch.size() > 1) {
+                return new PlanAction(action.node(), new Resolution.FetchBatch(batch, fetch.target()));
+            }
+        }
+        return action;
+    }
+
+    public static List<Resolution.FetchEntry> collectFetchBatch(ServerLevel level, EntityMaid maid,
+                                                                 RecipeNode root, SupplyTarget target,
+                                                                 WorldContext world) {
+        IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, target.pos());
+        if (storage == null) {
+            return List.of();
+        }
+
+        List<Resolution.FetchEntry> entries = new ArrayList<>();
+        List<Available> available = new ArrayList<>();
+        collectFetchNode(level, maid, root, root.calculateCount(world), world, storage, target.pos(), entries, available);
+        return entries;
+    }
+
+    private static void collectFetchNode(ServerLevel level, EntityMaid maid, RecipeNode node, int required,
+                                         WorldContext world, IMaidStorage storage, BlockPos pos,
+                                         List<Resolution.FetchEntry> entries, List<Available> available) {
+        if (required <= 0) {
+            return;
+        }
+
+        Ingredient ingredient = node.getIngredient();
+        int count = available(storage, level, pos, ingredient, available);
+        if (count > 0) {
+            int take = Math.min(required, count);
+            entries.add(new Resolution.FetchEntry(node, ingredient, take, required));
+            subtract(available, ingredient, take);
+            return;
+        }
+
+        if (node.getChildren().isEmpty()) {
+            return;
+        }
+
+        List<Need> needs = NodePlanner.childNeeds(node, required, world, getExistedInputs(level, maid, node));
+        List<RecipeNode> children = node.getChildren();
+        for (int i = 0; i < children.size(); i++) {
+            collectFetchNode(level, maid, children.get(i), needs.get(i).amount(), world, storage, pos, entries, available);
+        }
+    }
+
+    private static int available(IMaidStorage storage, ServerLevel level, BlockPos pos,
+                                 Ingredient ingredient, List<Available> available) {
+        for (Available entry : available) {
+            if (IngredientUtil.equals(entry.ingredient(), ingredient)) {
+                return entry.count();
+            }
+        }
+
+        int count = storage.count(level, pos, ingredient);
+        available.add(new Available(ingredient, count));
+        return count;
+    }
+
+    private static void subtract(List<Available> available, Ingredient ingredient, int amount) {
+        for (int i = 0; i < available.size(); i++) {
+            Available entry = available.get(i);
+            if (IngredientUtil.equals(entry.ingredient(), ingredient)) {
+                available.set(i, new Available(entry.ingredient(), entry.count() - amount));
+                return;
+            }
+        }
+    }
+
+    private record Available(Ingredient ingredient, int count) {
     }
 
     /**

@@ -35,7 +35,7 @@ public class RSStorage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         List<ItemStack> results = new ArrayList<>();
         if (level instanceof ServerLevel serverLevel) {
             INetwork network = getNetwork(serverLevel, pos);
@@ -44,16 +44,14 @@ public class RSStorage implements IMaidStorage {
                     ItemStack extracted = network.extractItem(key, amount, Action.SIMULATE);
                     if (extracted.isEmpty()) continue;
                     results.add(extracted);
-                    if (!simulate) {
-                        network.extractItem(key, extracted.getCount(), Action.PERFORM);
-                    }
+                    network.extractItem(key, extracted.getCount(), Action.PERFORM);
                     amount -= extracted.getCount();
                     if (amount <= 0)
                         break;
                 }
             }
         }
-        return results;
+        return results.isEmpty() ? Extraction.failed() : Extraction.completed(results);
     }
 
     @Override

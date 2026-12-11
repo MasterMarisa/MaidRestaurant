@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface IMaidStorage {
@@ -16,15 +17,27 @@ public interface IMaidStorage {
 
     boolean isValid(Level level, BlockPos pos);
 
-    List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate);
-
     ItemStack insert(Level level, BlockPos pos, ItemStack stack, boolean simulate);
 
     int count(Level level, BlockPos pos, Ingredient ingredient);
 
-    default Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
-        List<ItemStack> items = extract(level, pos, ingredient, amount, false);
+    Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount);
+
+    default Extraction beginExtractBatch(Level level, BlockPos pos, List<BatchRequest> requests) {
+        List<ItemStack> items = new ArrayList<>();
+        for (BatchRequest request : requests) {
+            Extraction extraction = beginExtract(level, pos, request.ingredient(), request.amount());
+            if (extraction == null) continue;
+            if (extraction.tick(level, null) == Extraction.Status.DONE) {
+                items.addAll(extraction.result());
+            } else {
+                extraction.cancel(level);
+            }
+        }
         return items.isEmpty() ? Extraction.failed() : Extraction.completed(items);
+    }
+
+    record BatchRequest(Ingredient ingredient, int amount) {
     }
 
     interface Extraction {

@@ -48,7 +48,7 @@ public class AE2Storage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         List<ItemStack> results = new ArrayList<>();
         MEStorage inv = getInv(level, pos);
         if (inv != null) {
@@ -60,9 +60,7 @@ public class AE2Storage implements IMaidStorage {
                     int scheduled = (int) Math.min(extract, key.getReadOnlyStack().getMaxStackSize());
                     if (scheduled != 0) {
                         results.add(key.getReadOnlyStack().copyWithCount(scheduled));
-                        if (!simulate) {
-                            inv.extract(key, scheduled, Actionable.MODULATE, IActionSource.empty());
-                        }
+                        inv.extract(key, scheduled, Actionable.MODULATE, IActionSource.empty());
                         extract -= scheduled;
                         amount -= scheduled;
                     } else break;
@@ -71,7 +69,7 @@ public class AE2Storage implements IMaidStorage {
                     break;
             }
         }
-        return results;
+        return results.isEmpty() ? Extraction.failed() : Extraction.completed(results);
     }
 
     @Override

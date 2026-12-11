@@ -49,8 +49,8 @@ public final class NodePlanner {
         return childNeeds(parent, parentCount, world, inPlace).get(index).amount();
     }
 
-    private static List<Need> childNeeds(RecipeNode node, int parentCount, WorldContext world,
-                                         List<CountedItem> inPlace) {
+    public static List<Need> childNeeds(RecipeNode node, int parentCount, WorldContext world,
+                                        List<CountedItem> inPlace) {
         List<RecipeNode> children = node.getChildren();
         List<Need> needs = new ArrayList<>(children.size());
         if (parentCount <= 0) {

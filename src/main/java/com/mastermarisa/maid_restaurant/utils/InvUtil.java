@@ -268,25 +268,6 @@ public class InvUtil {
         return result;
     }
 
-    /**
-     * 从 IMaidStorage 取物品放入 IItemHandler。
-     * <p>
-     * 取出的物品先尝试全部插入 to；插不进去的部分还回 from，
-     * 若 from 也放不下则掉落到地面上。
-     *
-     * @return 是否累计转移了至少 count 个物品
-     */
-    public static boolean take(ServerLevel level, BlockPos pos, IMaidStorage from,
-                               IItemHandler to, Ingredient ingredient, int count) {
-        if (count <= 0) return true;
-        if (!from.isValid(level, pos)) return false;
-
-        List<ItemStack> extracted = from.extract(level, pos, ingredient, count, false);
-        if (extracted.isEmpty()) return false;
-
-        return insertExtracted(level, pos, from, to, extracted, count) >= count;
-    }
-
     public static int insertExtracted(ServerLevel level, BlockPos pos, IMaidStorage from,
                                       IItemHandler to, List<ItemStack> extracted, int count) {
         if (count <= 0) return 0;
@@ -321,6 +302,14 @@ public class InvUtil {
         if (!back.isEmpty()) {
             ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, back);
             level.addFreshEntity(drop);
+        }
+    }
+
+    public static void returnExtracted(ServerLevel level, BlockPos pos, IMaidStorage from, List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty()) {
+                returnToStorage(level, pos, from, stack);
+            }
         }
     }
 

@@ -28,17 +28,18 @@ public class CommonStorage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         IItemHandler handler = getItemHandler(level,pos);
         if (blockEntity != null && handler != null) {
-            List<ItemStack> extracted = InvUtil.extractPartial(handler, amount, ingredient, simulate);
-            if (!simulate) {
-                blockEntity.setChanged();
+            List<ItemStack> extracted = InvUtil.extractPartial(handler, amount, ingredient, false);
+            if (extracted.isEmpty()) {
+                return Extraction.failed();
             }
-            return extracted;
+            blockEntity.setChanged();
+            return Extraction.completed(extracted);
         }
-        return List.of();
+        return Extraction.failed();
     }
 
     @Override
