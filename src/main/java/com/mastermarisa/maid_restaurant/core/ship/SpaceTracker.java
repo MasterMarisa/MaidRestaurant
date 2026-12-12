@@ -10,7 +10,7 @@ public final class SpaceTracker implements PositionTracker {
     private final EntityMaid maid;
     private final BlockPos logical;
 
-    private BlockPos cached;
+    private Vec3 cachedWorldCenter;
     private int cachedTick = Integer.MIN_VALUE;
 
     public SpaceTracker(EntityMaid maid, BlockPos logical) {
@@ -24,17 +24,17 @@ public final class SpaceTracker implements PositionTracker {
 
     @Override
     public Vec3 currentPosition() {
-        return Vec3.atCenterOf(this.currentBlockPosition());
+        int tick = this.maid.tickCount;
+        if (this.cachedTick != tick) {
+            this.cachedTick = tick;
+            this.cachedWorldCenter = Vec3.atCenterOf(SpaceSupport.of(this.maid).toWorld(this.logical));
+        }
+        return this.cachedWorldCenter;
     }
 
     @Override
     public BlockPos currentBlockPosition() {
-        int tick = this.maid.tickCount;
-        if (this.cachedTick != tick) {
-            this.cachedTick = tick;
-            this.cached = SpaceSupport.of(this.maid).toWorld(this.logical);
-        }
-        return this.cached;
+        return this.logical;
     }
 
     @Override

@@ -77,7 +77,7 @@ public final class SableSpaceContext implements SpaceContext {
     }
 
     private Vec3 localPosition() {
-        return this.ship.lastPose().transformPositionInverse(this.entity.position());
+        return this.ship.logicalPose().transformPositionInverse(this.entity.position());
     }
 
     private static @Nullable SubLevel resolveShip(Entity entity) {
