@@ -56,6 +56,8 @@ public class CommonRegistry {
 
         runCompat("kaleidoscope_cookery", () ->
                 com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat.registerStorages());
+        runCompat("create", () ->
+                com.mastermarisa.maid_restaurant.compat.create.CreateCompat.registerStorages());
         runCompat("ae2", () ->
                 com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat.registerStorages());
         runCompat("refinedstorage", () ->

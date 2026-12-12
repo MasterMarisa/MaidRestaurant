@@ -38,11 +38,11 @@ public class RSStorage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         List<ItemStack> results = new ArrayList<>();
         StorageNetworkComponent inv = getStorage(level, pos);
         if (inv != null) {
-            Action action = simulate ? Action.SIMULATE : Action.EXECUTE;
+            Action action = Action.EXECUTE;
             for (ItemStack key : ingredient.getItems()) {
                 ResourceKey resource = getResourceKey(key);
                 if (resource == null) continue;
@@ -59,7 +59,7 @@ public class RSStorage implements IMaidStorage {
                     break;
             }
         }
-        return results;
+        return results.isEmpty() ? Extraction.failed() : Extraction.completed(results);
     }
 
     @Override

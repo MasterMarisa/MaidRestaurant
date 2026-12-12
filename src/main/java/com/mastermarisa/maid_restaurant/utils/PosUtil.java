@@ -69,6 +69,14 @@ public class PosUtil {
         return best;
     }
 
+    public static BlockPos findSafeWalkPos(Level level, EntityMaid maid, BlockPos target) {
+        BlockPos walkPos = findNearestSafePosHorizontal(level, maid, target);
+        if (walkPos == null) walkPos = findNearestSafePosHorizontal(level, maid, target.below());
+        if (walkPos == null) walkPos = findNearestSafePosHorizontal(level, maid, target.above());
+        if (walkPos == null) walkPos = target.below();
+        return walkPos;
+    }
+
     public static Direction getHorizontalDirection(double x, double z) {
         double angle = Math.atan2(z, x) * (180 / Math.PI);
 

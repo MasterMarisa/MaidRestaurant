@@ -70,6 +70,8 @@ sourceSets.main.resources {
 }
 
 repositories {
+    mavenLocal()
+    mavenCentral()
     maven {
         name = "Modrinth"
         url = "https://api.modrinth.com/maven"
@@ -122,48 +124,35 @@ repositories {
         url = "https://maven.terraformersmc.com/"
     }
     maven {
-        name = "create maven"
-        url = "https://maven.tterrag.com/"
-        content {
-            includeGroup("com.simibubi.create")
-            includeGroup("com.jozufozu.flywheel")
-        }
+        url = "https://maven.ryanhcode.dev/releases"
     }
+    maven { url = "https://maven.createmod.net" }
+    maven { url = "https://mvn.devos.one/snapshots" }
+    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
     maven {
-        name = "CreateMaven"
-        url = "https://maven.createmod.net"
+        name = 'Jared maven'
+        url = 'https://maven.blamejared.com/'
     }
     maven {
         url = "https://maven.theillusivec4.top/"
     }
-    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
-    maven { url = "https://maven.architectury.dev" } // Arch API
-    maven { url = "https://maven.ryanhcode.dev/releases" } // Sable, Offroad, Simulated, Aeronautics
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
     maven {
-        name = "Squiddev maven cct"
-        url = "https://maven.squiddev.cc/"
+        url = "https://maven.squiddev.cc"
         content {
             includeGroup("cc.tweaked")
-            includeModule("org.squiddev", "Cobalt")
         }
     }
-
-    //Mixin^2
-    maven {
-        url = "https://maven.bawnorton.com/releases"
-        content {
-            includeGroup("com.github.bawnorton")
-        }
-    }
-    maven {
-        url = "https://maven.enjarai.dev/mirrors"
-        content {
-            includeGroup("io.github.llamalad7")
-            includeGroup("com.github.bawnorton")
-        }
-    }
-    maven { url = "https://mvn.devos.one/snapshots" }
 }
 
 

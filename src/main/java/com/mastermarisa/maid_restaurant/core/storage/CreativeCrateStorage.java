@@ -28,11 +28,11 @@ public class CreativeCrateStorage implements IMaidStorage {
     }
 
     @Override
-    public List<ItemStack> extract(Level level, BlockPos pos, Ingredient ingredient, int amount, boolean simulate) {
+    public Extraction beginExtract(Level level, BlockPos pos, Ingredient ingredient, int amount) {
         if (!ingredient.isEmpty()) {
-            return List.of(ingredient.getItems()[0].copyWithCount(amount));
+            return Extraction.completed(List.of(ingredient.getItems()[0].copyWithCount(amount)));
         }
-        return List.of();
+        return Extraction.failed();
     }
 
     @Override

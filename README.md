@@ -15,7 +15,7 @@ This is a mod developed for Minecraft Java Edition. This mod is committed to del
 ## Features
 
 - The teamwork of maids in cooking and serving dishes.
-- Supported mods: [Kaleidoscope Cookery](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-cookery), [Farmers' Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight), [Bakeries](https://www.curseforge.com/minecraft/mc-mods/bakeries).
+- Supported mods: [Kaleidoscope Cookery](https://www.curseforge.com/minecraft/mc-mods/kaleidoscope-cookery), [Farmers' Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight), [Bakeries](https://www.curseforge.com/minecraft/mc-mods/bakeries), [Create](https://www.curseforge.com/minecraft/mc-mods/create) (Stock Ticker as storage).
 
 ## License agreement
 
