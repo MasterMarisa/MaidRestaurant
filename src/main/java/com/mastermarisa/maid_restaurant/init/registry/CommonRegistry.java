@@ -13,6 +13,9 @@ import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
+import com.mastermarisa.maid_restaurant.core.serve.PlaceBlockServeBehavior;
+import com.mastermarisa.maid_restaurant.core.serve.ServeBehaviorRegistry;
+import com.mastermarisa.maid_restaurant.core.serve.StorageServeBehavior;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,6 +28,7 @@ public class CommonRegistry {
         event.enqueueWork(CommonRegistry::registerSerializers);
         event.enqueueWork(CommonRegistry::registerCapabilities);
         event.enqueueWork(CommonRegistry::registerStorages);
+        event.enqueueWork(CommonRegistry::registerServeBehaviors);
     }
 
     private static void registerSerializers() {
@@ -46,5 +50,13 @@ public class CommonRegistry {
         CreateCompat.registerStorages();
         AE2Compat.registerStorages();
         RSCompat.registerStorages();
+    }
+
+    private static void registerServeBehaviors() {
+        // 顺序无关（按 priority 排序），这里按"通用 → 专用"的直觉写
+        // storage = 5、place_block = 10（兜底），KC 的茶杯是 1
+        ServeBehaviorRegistry.register(new StorageServeBehavior());
+        ServeBehaviorRegistry.register(new PlaceBlockServeBehavior());
+        KaleidoscopeCookeryCompat.registerServeBehaviors();
     }
 }

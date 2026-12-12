@@ -1,6 +1,8 @@
 package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery;
 
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.cook.*;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.serve.CandiedSkewerServeBehavior;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.serve.TeacupServeBehavior;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.FruitBasketStorage;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.TableStorage;
 import net.minecraftforge.fml.ModList;
@@ -22,6 +24,13 @@ public class KaleidoscopeCookeryCompat {
         if (LOADED) {
             TableStorage.register();
             FruitBasketStorage.register();
+        }
+    }
+
+    public static void registerServeBehaviors() {
+        if (LOADED) {
+            TeacupServeBehavior.register();
+            CandiedSkewerServeBehavior.register();
         }
     }
 }
