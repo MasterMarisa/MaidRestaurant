@@ -78,7 +78,6 @@ repositories {
         }
     }
     maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
-    maven { url = "https://maven.createmod.net" }
     maven {
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
@@ -122,7 +121,51 @@ repositories {
         name = "TerraformersMC"
         url = "https://maven.terraformersmc.com/"
     }
+    maven {
+        name = "create maven"
+        url = "https://maven.tterrag.com/"
+        content {
+            includeGroup("com.simibubi.create")
+            includeGroup("com.jozufozu.flywheel")
+        }
+    }
+    maven {
+        name = "CreateMaven"
+        url = "https://maven.createmod.net"
+    }
+    maven {
+        url = "https://maven.theillusivec4.top/"
+    }
+    maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
+    maven { url = "https://maven.ithundxr.dev/snapshots" } // Registrate
+    maven { url = "https://maven.architectury.dev" } // Arch API
+    maven { url = "https://maven.ryanhcode.dev/releases" } // Sable, Offroad, Simulated, Aeronautics
+    maven {
+        name = "Squiddev maven cct"
+        url = "https://maven.squiddev.cc/"
+        content {
+            includeGroup("cc.tweaked")
+            includeModule("org.squiddev", "Cobalt")
+        }
+    }
+
+    //Mixin^2
+    maven {
+        url = "https://maven.bawnorton.com/releases"
+        content {
+            includeGroup("com.github.bawnorton")
+        }
+    }
+    maven {
+        url = "https://maven.enjarai.dev/mirrors"
+        content {
+            includeGroup("io.github.llamalad7")
+            includeGroup("com.github.bawnorton")
+        }
+    }
+    maven { url = "https://mvn.devos.one/snapshots" }
 }
+
 
 dependencies {
     // JEI
@@ -151,6 +194,19 @@ dependencies {
 
     // RS
     implementation "maven.modrinth:KDvYkUg3:fIZaajlN"
+
+    compileOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:1.1.3")
+    compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.4.2")
+    compileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.1.0")
+    compileOnly("foundry.veil:veil-neoforge-1.21.1:3.6.2") {
+        exclude group: "maven.modrinth"
+    }
+    compileOnly("com.tterrag.registrate:Registrate:MC1.21-1.3.0+67")
+    compileOnly("com.simibubi.create:create-1.21.1:6.0.10-281") { transitive = false }
+    compileOnly("net.createmod.ponder:ponder-neoforge:1.0.81+mc1.21.1")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6")
+    runtimeOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.1.0")
+    runtimeOnly("dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.1.0")
 }
 
 tasks.named('processResources', ProcessResources).configure {
