@@ -34,6 +34,7 @@
   "bakeries.cook_capability.fermentation_box.name" : "醒发箱",
   "bakeries.cook_capability.oven.name" : "烤箱",
   "farmersdelight.cook_capability.cooking_pot.name" : "烹饪锅",
+  "farmersdelight.cook_capability.cutting_board.name" : "砧板",
 
   "gui.maid_restaurant.zone.work" : "工作区",
   "gui.maid_restaurant.zone.storage" : "储存区",

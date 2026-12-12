@@ -20,6 +20,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.ChatBubbleUtil;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import com.mastermarisa.maid_restaurant.utils.MemoryUtil;
+import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -153,7 +154,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
                 if (gameTime % 10 == 0) {
-                    walkTo(maid, pickup);
+                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
                 }
                 super.tick(level, maid, gameTime);
             }
@@ -164,7 +165,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
                 if (gameTime % 10 == 0) {
-                    walkTo(maid, pickup);
+                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
                 }
                 super.tick(level, maid, gameTime);
                 return;
@@ -230,7 +231,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
 
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
-                walkTo(maid, pickup);
+                walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
             }
             return true;
         }
@@ -258,7 +259,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
 
         BlockPos pickup = extraction.pickupPos();
         if (pickup != null && !isCloseEnough(maid, pickup)) {
-            walkTo(maid, pickup);
+            walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
         }
         return true;
     }

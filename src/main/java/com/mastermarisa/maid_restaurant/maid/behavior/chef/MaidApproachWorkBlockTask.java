@@ -85,11 +85,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         }
 
         ChatBubbleUtil.removeChatBubble(maid);
-        BlockPos walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target);
-        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.below());
-        if (walkPos == null) walkPos = PosUtil.findNearestSafePosHorizontal(level, maid, target.above());
-        if (walkPos == null) walkPos = target.below();
-
+        BlockPos walkPos = PosUtil.findSafeWalkPos(level, maid, target);
         walkTo(maid, walkPos, target);
     }
 

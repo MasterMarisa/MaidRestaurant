@@ -19,7 +19,7 @@ This is a mod developed for Minecraft Java Edition. This mod is committed to del
   - Vanilla —— Crafting Table
   - Kaleidoscope Cookery —— Pot, Stockpot, Steamer, Teapot, Chopping Board
   - Kaleidoscope Tavern —— Shaker
-  - Farmers' Delight —— Cooking Pot
+  - Farmers' Delight —— Cooking Pot, Cutting Board
   - Bakeries —— Oven, Blender, Fermentation Box, Flour Sieve, Dough Crafting Table
 - Supported storage: any Forge item handler (chests, barrels...), Kaleidoscope Cookery Table and Fruit Basket, AE2 terminals, Refined Storage terminals.
 

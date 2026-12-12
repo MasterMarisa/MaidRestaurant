@@ -34,6 +34,7 @@
   "bakeries.cook_capability.fermentation_box.name" : "Fermentation Box",
   "bakeries.cook_capability.oven.name" : "Oven",
   "farmersdelight.cook_capability.cooking_pot.name" : "Cooking Pot",
+  "farmersdelight.cook_capability.cutting_board.name" : "Cutting Board",
 
   "gui.maid_restaurant.zone.work" : "Work",
   "gui.maid_restaurant.zone.storage" : "Storage",

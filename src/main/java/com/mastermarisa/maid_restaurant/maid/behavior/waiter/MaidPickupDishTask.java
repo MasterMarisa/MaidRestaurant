@@ -10,6 +10,7 @@ import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.MaidMoveToTask;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
+import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -128,7 +129,7 @@ public class MaidPickupDishTask extends MaidMoveToTask {
 
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
-                walkTo(maid, pickup);
+                walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
             }
         }
 
@@ -137,7 +138,7 @@ public class MaidPickupDishTask extends MaidMoveToTask {
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
                 if (gameTime % 10 == 0) {
-                    walkTo(maid, pickup);
+                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
                 }
                 super.tick(level, maid, gameTime);
             }
@@ -148,7 +149,7 @@ public class MaidPickupDishTask extends MaidMoveToTask {
             BlockPos pickup = extraction.pickupPos();
             if (pickup != null && !isCloseEnough(maid, pickup)) {
                 if (gameTime % 10 == 0) {
-                    walkTo(maid, pickup);
+                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
                 }
                 super.tick(level, maid, gameTime);
                 return;
