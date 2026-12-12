@@ -29,12 +29,10 @@ public class ItemModelGenerator extends ItemModelProvider {
         withExistingParent("restaurant_core", modLoc("block/restaurant_core"));
 
         ResourceLocation cookingGuide = BuiltInRegistries.ITEM.getKey(ModItems.COOKING_GUIDE.get());
-        if (cookingGuide != null) {
-            ItemModelBuilder noRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_no_recipe"));
-            ItemModelBuilder hasRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_has_recipe"));
-            getBuilder(cookingGuide.toString())
-                    .override().model(noRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 0.0F).end()
-                    .override().model(hasRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 1.0F).end();
-        }
+        ItemModelBuilder noRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_no_recipe"));
+        ItemModelBuilder hasRecipe = basicItem(MaidRestaurant.modLoc("cooking_guide_has_recipe"));
+        getBuilder(cookingGuide.toString())
+                .override().model(noRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 0.0F).end()
+                .override().model(hasRecipe).predicate(CookingGuideItem.HAS_RECIPE_PROPERTY, 1.0F).end();
     }
 }

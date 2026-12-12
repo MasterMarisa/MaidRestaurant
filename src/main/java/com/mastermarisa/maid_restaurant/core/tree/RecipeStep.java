@@ -5,7 +5,7 @@ import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public record RecipeStep(ResourceLocation capabilityID, ResourceLocation recipeId) {
     private static final String TAG_CAPABILITY_ID = "capability_id";

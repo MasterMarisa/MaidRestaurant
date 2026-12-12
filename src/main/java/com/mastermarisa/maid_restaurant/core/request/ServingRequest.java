@@ -48,14 +48,6 @@ public class ServingRequest implements TagSerializable {
         this.targets = new ArrayList<>();
     }
 
-    public Source getFirstSource() {
-        return this.sources.getFirst();
-    }
-
-    public void removeFirstSource() {
-        this.sources.remove(0);
-    }
-
     
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();

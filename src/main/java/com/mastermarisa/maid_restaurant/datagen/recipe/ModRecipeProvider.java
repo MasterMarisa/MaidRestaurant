@@ -19,10 +19,6 @@ public abstract class ModRecipeProvider extends RecipeProvider {
         super(output, registries);
     }
 
-    /**
-     * 1.21.1 replaced {@code Consumer<FinishedRecipe>} with {@link RecipeOutput}; subclasses of this
-     * class are only used to split the recipe list, they never run as a data provider themselves.
-     */
     @Override
     protected void buildRecipes(RecipeOutput recipeOutput) {
     }

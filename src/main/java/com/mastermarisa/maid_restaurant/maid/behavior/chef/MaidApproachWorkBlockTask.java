@@ -4,6 +4,8 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceFeedback;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
@@ -72,6 +74,11 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         if (workPos == null) workPos = capability.searchWorkBlock(level, zone, maid);
 
         if (workPos == null) {
+            if (SpaceFeedback.zoneUnavailable(maid, zone)) {
+                ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
+                        "message.maid_restaurant.work_zone_other_ship"));
+                return;
+            }
             ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
                     "message.maid_restaurant.no_free_block",
                     capability.getIcon().getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
@@ -125,6 +132,7 @@ public class MaidApproachWorkBlockTask extends MaidMoveToTask {
         if (zone == null) return null;
 
         BlockPos pos = cache.getPos();
+        if (!SpaceSupport.of(maid).accepts(pos, zone.getZoneSpace())) return null;
         if (BlockUsageUtil.isUsed(level, pos) || !zone.contains(pos)) return null;
         if (!capability.isValidWorkBlock(level, pos)) return null;
 

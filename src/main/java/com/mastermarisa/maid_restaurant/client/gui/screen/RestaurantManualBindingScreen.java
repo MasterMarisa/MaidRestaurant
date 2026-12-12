@@ -87,7 +87,9 @@ public class RestaurantManualBindingScreen extends ModScreen {
             return true;
         }
         if (keyCode == InputConstants.KEY_ESCAPE) {
-            this.minecraft.setScreen(null);
+            if (this.minecraft != null) {
+                this.minecraft.setScreen(null);
+            }
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

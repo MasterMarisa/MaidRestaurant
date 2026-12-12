@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.network;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.network.message.*;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -44,10 +43,6 @@ public class NetworkHandler {
         if (player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, message);
         }
-    }
-
-    public static void sendToTrackingEntity(ModPacket message, Entity centerEntity) {
-        PacketDistributor.sendToPlayersTrackingEntity(centerEntity, message);
     }
 
     public static void sendToServer(ModPacket message) {

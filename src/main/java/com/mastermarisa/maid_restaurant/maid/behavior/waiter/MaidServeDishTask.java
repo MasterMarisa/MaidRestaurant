@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.maid.behavior.waiter;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.maid.behavior.TargetType;
 import com.mastermarisa.maid_restaurant.maid.behavior.base.CheckRateHelper;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -97,7 +99,7 @@ public class MaidServeDishTask extends MaidMoveToTask {
         }
 
         IItemHandler maidInv = maid.getAvailableInv(false);
-        ServingRequest.Target target = request.targets.remove(0);
+        ServingRequest.Target target = request.targets.removeFirst();
         List<ItemStack> toInsert = InvUtil.extractPartial(maidInv, request.count, request.dish, false);
         if (toInsert.isEmpty()) {
             WaiterScheduler.submitRequest(level, maid);
@@ -145,8 +147,9 @@ public class MaidServeDishTask extends MaidMoveToTask {
                 .filter(s -> s.getItem() instanceof BlockItem)
                 .findAny()
                 .ifPresent(stack -> {
+                    Vec3 self = SpaceSupport.of(maid).positionIn(pos);
                     Direction dir = PosUtil.getHorizontalDirection(
-                            pos.getX() - maid.getX(), pos.getZ() - maid.getZ());
+                            pos.getX() - self.x, pos.getZ() - self.z);
                     ItemStack toPlace = stack.copyWithCount(1);
                     if (maid.placeItemBlock(InteractionHand.MAIN_HAND, pos, dir, toPlace)) {
                         stack.shrink(1);

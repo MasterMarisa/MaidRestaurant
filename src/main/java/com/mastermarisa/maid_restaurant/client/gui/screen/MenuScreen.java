@@ -426,7 +426,9 @@ public class MenuScreen extends ModScreen {
                     .map(pending -> new SubmitOrdersMessage.Order(pending.slot(), pending.entry().getCount()))
                     .toList();
             NetworkHandler.sendToServer(new SubmitOrdersMessage(this.kind, this.restaurant, orderList));
-            this.minecraft.setScreen(null);
+            if (this.minecraft != null) {
+                this.minecraft.setScreen(null);
+            }
             return true;
         }
 

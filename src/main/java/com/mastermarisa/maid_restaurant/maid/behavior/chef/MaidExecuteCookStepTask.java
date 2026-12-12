@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceTracker;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.data.task_data.WorkBlockCache;
 import com.mastermarisa.maid_restaurant.init.ModEntities;
@@ -18,10 +19,8 @@ import com.mastermarisa.maid_restaurant.utils.MemoryUtil;
 import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class MaidExecuteCookStepTask extends MaidTickRateTask {
     private static final int DEFAULT_INTERVAL = 20;
@@ -45,7 +44,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
 
         if (!BlockUsageUtil.isUsing(level, pos, maid.getUUID())) return false;
 
-        if (Math.abs(maid.getY() - pos.getY()) > PosUtil.VERTICAL_TOLERANCE) return false;
+        if (!PosUtil.isVerticallyClose(maid, pos)) return false;
 
         ICookCapability capability = node.getCapability();
         return capability != null && capability.isValidWorkBlock(level, pos);
@@ -56,7 +55,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         BlockPos pos = MemoryUtil.getTargetPos(maid);
         if (pos == null) return;
 
-        maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
+        maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new SpaceTracker(maid, pos));
         this.ticksRemain = 0;
     }
 
@@ -140,9 +139,7 @@ public class MaidExecuteCookStepTask extends MaidTickRateTask {
         BlockPos walkPos = MemoryUtil.getWalkTarget(maid);
         if (walkPos == null) return;
 
-        maid.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
-                new WalkTarget(walkPos, movementSpeed, 0));
-        maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET,
-                new BlockPosTracker(pos));
+        MemoryUtil.refreshWalkTarget(maid, walkPos, movementSpeed);
+        maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new SpaceTracker(maid, pos));
     }
 }

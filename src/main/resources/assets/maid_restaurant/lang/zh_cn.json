@@ -14,6 +14,8 @@
   "block.maid_restaurant.restaurant_core" : "餐厅核心",
   "block.maid_restaurant.creative_crate" : "创造板条箱",
 
+  "subtitles.maid_restaurant.block.order_bell" : "点餐铃响起",
+
   "item_group.maid_restaurant.main.name" : "女仆餐厅",
 
   "task.maid_restaurant.chef" : "主厨",
@@ -108,6 +110,8 @@
   "message.maid_restaurant.sneak_to_save" : "请在潜行时使用以保存!",
   "message.maid_restaurant.no_free_block" : "主人,我找不到空闲的%s方块!",
   "message.maid_restaurant.missing_item" : "主人,我缺少%s!",
+  "message.maid_restaurant.work_zone_other_ship" : "主人,我的工作区在另一条船上!",
+  "message.maid_restaurant.storage_zone_other_ship" : "主人,我的储物区在另一条船上!",
   "message.maid_restaurant.restaurant.empty" : "餐厅名不能为空",
   "message.maid_restaurant.restaurant.too_long" : "餐厅名过长（最多 30 字）",
   "message.maid_restaurant.restaurant.duplicate" : "已有同名餐厅",

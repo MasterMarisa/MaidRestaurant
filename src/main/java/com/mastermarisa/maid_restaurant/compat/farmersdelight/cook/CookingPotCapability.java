@@ -12,7 +12,7 @@ import com.mastermarisa.maid_restaurant.core.world.WorldContext;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -63,7 +63,7 @@ public class CookingPotCapability implements ICookCapability {
     }
 
     @Override
-    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
+    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, HolderLookup.Provider registries) {
         ItemStack container = ((CookingPotRecipe) recipe).getOutputContainer();
         if (!container.isEmpty()) {
             Ingredient cached = CONTAINER_INGREDIENTS.computeIfAbsent(container.getItem(),

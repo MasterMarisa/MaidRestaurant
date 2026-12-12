@@ -2,6 +2,8 @@ package com.mastermarisa.maid_restaurant.core.plan;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceContext;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.maid.ChefScheduler;
@@ -9,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public final class MaidSupplySource implements ISupplySource {
@@ -18,21 +20,21 @@ public final class MaidSupplySource implements ISupplySource {
 
     private final ServerLevel level;
     private final AbstractZone zone;
-    private final BlockPos center;
+    private final SpaceContext space;
 
     @Nullable
     private List<Container> sorted;
 
-    private MaidSupplySource(ServerLevel level, AbstractZone zone, BlockPos center) {
+    private MaidSupplySource(ServerLevel level, AbstractZone zone, SpaceContext space) {
         this.level = level;
         this.zone = zone;
-        this.center = center;
+        this.space = space;
     }
 
     @Nullable
     public static MaidSupplySource of(ServerLevel level, EntityMaid maid) {
         AbstractZone zone = ChefScheduler.getStorageZone(maid);
-        return zone == null ? null : new MaidSupplySource(level, zone, maid.blockPosition());
+        return zone == null ? null : new MaidSupplySource(level, zone, SpaceSupport.of(maid));
     }
 
     @Override
@@ -63,10 +65,21 @@ public final class MaidSupplySource implements ISupplySource {
 
     private List<Container> byDistance() {
         if (sorted == null) {
-            sorted = new ArrayList<>(containers());
-            sorted.sort(Comparator.comparingDouble(container -> container.pos().distSqr(center)));
+            sorted = new ArrayList<>();
+            for (Container container : containers()) {
+                if (this.space.accepts(container.pos(), this.zone.getZoneSpace())) {
+                    sorted.add(container);
+                }
+            }
+            sorted.sort(Comparator.comparingDouble(this::distanceSqr));
         }
         return sorted;
+    }
+
+    private double distanceSqr(Container container) {
+        BlockPos pos = container.pos();
+        return this.space.positionIn(pos)
+                .distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
     private List<Container> containers() {

@@ -22,8 +22,6 @@ public class WaiterLicenseScreen extends ModScreen {
 
     private final ItemStack license;
     private RestaurantKeySelector selector;
-    private int leftPos;
-    private int topPos;
 
     public WaiterLicenseScreen(ItemStack license) {
         super(Component.empty());
@@ -37,9 +35,9 @@ public class WaiterLicenseScreen extends ModScreen {
     @Override
     protected void init() {
         super.init();
-        this.leftPos = (this.width - PANEL_WIDTH) / 2;
-        this.topPos = (this.height - PANEL_HEIGHT) / 2;
-        this.selector = new RestaurantKeySelector(new Rectangle(this.leftPos + 43, this.topPos + 15, 90, 14), 8,
+        int leftPos = (this.width - PANEL_WIDTH) / 2;
+        int topPos = (this.height - PANEL_HEIGHT) / 2;
+        this.selector = new RestaurantKeySelector(new Rectangle(leftPos + 43, topPos + 15, 90, 14), 8,
                 RestaurantKeySelector.defaultActions(null));
         this.selector.setCurrent(RestaurantKey.get(this.currentLicense()), RestaurantKey.getOwner(this.currentLicense()));
         NetworkHandler.sendToServer(new RestaurantActionMessage(RestaurantActionMessage.Action.LIST, null, ""));

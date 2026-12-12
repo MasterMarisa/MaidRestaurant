@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -131,18 +131,6 @@ public class ChefScheduler {
             request = bus.claim(restaurant.uuid(), maid);
         }
         return request;
-    }
-
-    /**
-     * 释放当前女仆占用的委托
-     * @param level 所在世界
-     * @param maid  女仆实体
-     */
-    public static void releaseRequest(ServerLevel level, EntityMaid maid) {
-        RestaurantKey restaurant = getRestaurantKey(maid);
-        if (restaurant != null) {
-            CookingRequestBus.getInstance(level).release(restaurant.uuid(), maid);
-        }
     }
 
     public static void submitRequest(ServerLevel level, EntityMaid maid) {
@@ -275,35 +263,38 @@ public class ChefScheduler {
         Resolution plan = NodePlanner.resolve(node, input, required);
         node.setResolution(plan);
 
-        if (plan instanceof Resolution.Craft craft) {
-            if (craft.ready()) {
+        switch (plan) {
+            case Resolution.Craft craft -> {
+                if (craft.ready()) {
+                    return new PlanAction(node, plan);
+                }
+
+                List<RecipeNode> children = node.getChildren();
+                List<Need> needs = craft.children();
+                for (int i = 0; i < children.size(); i++) {
+                    int childNeed = needs.get(i).amount();
+                    if (childNeed <= 0) continue;
+
+                    RecipeNode child = children.get(i);
+                    PlanInput childInput = new PlanInput(craft.need().amount(), world,
+                            getExistedInputs(level, maid, child), input.supply());
+                    PlanAction action = search(level, maid, child, world, childInput, childNeed);
+                    if (action != null) {
+                        return action;
+                    }
+                }
                 return new PlanAction(node, plan);
             }
-
-            List<RecipeNode> children = node.getChildren();
-            List<Need> needs = craft.children();
-            for (int i = 0; i < children.size(); i++) {
-                int childNeed = needs.get(i).amount();
-                if (childNeed <= 0) continue;
-
-                RecipeNode child = children.get(i);
-                PlanInput childInput = new PlanInput(craft.need().amount(), world,
-                        getExistedInputs(level, maid, child), input.supply());
-                PlanAction action = search(level, maid, child, world, childInput, childNeed);
-                if (action != null) {
-                    return action;
-                }
+            case Resolution.Satisfied satisfied -> {
+                return null;
             }
-            return new PlanAction(node, plan);
+            case Resolution.Impossible impossible when !node.isLeaf() -> {
+                return null;
+            }
+            default -> {
+            }
         }
 
-        if (plan instanceof Resolution.Satisfied) {
-            return null;
-        }
-
-        if (plan instanceof Resolution.Impossible && !node.isLeaf()) {
-            return null;
-        }
         return new PlanAction(node, plan);
     }
 

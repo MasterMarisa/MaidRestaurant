@@ -13,7 +13,7 @@ import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -63,7 +63,7 @@ public class CuttingBoardCapability implements ICookCapability {
     }
 
     @Override
-    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
+    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, HolderLookup.Provider registries) {
         if (IngredientUtil.equals(stack.getIngredient(), ((CuttingBoardRecipe) recipe).getTool())) {
             return 1;
         }
@@ -102,10 +102,10 @@ public class CuttingBoardCapability implements ICookCapability {
         }
 
         List<Ingredient> inputs = recipe.getIngredients();
-        if (inputs.isEmpty() || inputs.get(0).isEmpty()) {
+        if (inputs.isEmpty() || inputs.getFirst().isEmpty()) {
             return CookResult.INTERRUPTED;
         }
-        Ingredient input = inputs.get(0);
+        Ingredient input = inputs.getFirst();
         IItemHandler maidInv = maid.getAvailableInv(false);
 
         ItemStack stored = board.getStoredItem();
@@ -129,7 +129,7 @@ public class CuttingBoardCapability implements ICookCapability {
             return CookResult.INTERRUPTED;
         }
 
-        ItemStack leftover = board.addItem(taken.get(0));
+        ItemStack leftover = board.addItem(taken.getFirst());
         if (!leftover.isEmpty()) {
             InvUtil.getItemToMaid(maid, leftover);
             return CookResult.INTERRUPTED;
@@ -188,7 +188,7 @@ public class CuttingBoardCapability implements ICookCapability {
 
     private static List<ItemStack> rollResults(ServerLevel level, CuttingBoardBlockEntity board,
                                                CuttingBoardRecipe recipe, ItemStack tool) {
-        RecipeWrapper wrapper = new RecipeWrapper((IItemHandlerModifiable) board.getInventory());
+        RecipeWrapper wrapper = new RecipeWrapper(board.getInventory());
         Holder<Enchantment> fortuneEnchantment = level.registryAccess().holderOrThrow(Enchantments.FORTUNE);
         int fortune = EnchantmentHelper.getItemEnchantmentLevel(fortuneEnchantment, tool);
         return recipe.rollResults(level.random, fortune, wrapper);

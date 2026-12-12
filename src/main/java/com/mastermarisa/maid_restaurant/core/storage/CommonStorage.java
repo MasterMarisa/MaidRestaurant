@@ -67,7 +67,6 @@ public class CommonStorage implements IMaidStorage {
     private IItemHandler getItemHandler(Level level, BlockPos pos) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity != null) {
-            // 1.21.1 caps are looked up through the level/block entity instead of LazyOptional
             return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, blockEntity.getBlockState(), blockEntity, null);
         }
         return null;

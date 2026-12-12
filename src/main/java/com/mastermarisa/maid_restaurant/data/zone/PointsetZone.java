@@ -58,6 +58,7 @@ public class PointsetZone extends AbstractZone implements TagSerializable {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putLongArray(TAG_POINTS, points.stream().map(BlockPos::asLong).toList());
+        writeSpace(tag);
         return tag;
     }
 
@@ -67,6 +68,7 @@ public class PointsetZone extends AbstractZone implements TagSerializable {
             points.clear();
             points.addAll(Arrays.stream(tag.getLongArray(TAG_POINTS)).boxed().map(BlockPos::of).toList());
         }
+        readSpace(tag);
     }
 
     public static PointsetZone fromNBT(CompoundTag tag) {

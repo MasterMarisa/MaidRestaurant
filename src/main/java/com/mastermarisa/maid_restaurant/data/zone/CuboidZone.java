@@ -81,6 +81,7 @@ public class CuboidZone extends AbstractZone implements TagSerializable {
         CompoundTag tag = new CompoundTag();
         tag.putLong(TAG_MIN, min.asLong());
         tag.putLong(TAG_MAX, max.asLong());
+        writeSpace(tag);
         return tag;
     }
 
@@ -92,6 +93,7 @@ public class CuboidZone extends AbstractZone implements TagSerializable {
         if (tag.contains(TAG_MAX)) {
             max = BlockPos.of(tag.getLong(TAG_MAX));
         }
+        readSpace(tag);
     }
 
     public static CuboidZone fromNBT(CompoundTag tag) {

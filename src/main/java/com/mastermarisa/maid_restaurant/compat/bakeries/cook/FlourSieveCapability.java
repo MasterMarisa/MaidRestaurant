@@ -16,7 +16,7 @@ import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import com.renyigesai.bakeries.common.init.BakeriesItems;
 import com.renyigesai.bakeries.common.recipe.FlourSieveRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -57,7 +57,7 @@ public class FlourSieveCapability implements ICookCapability {
     }
 
     @Override
-    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
+    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, HolderLookup.Provider registries) {
         if (IngredientUtil.equals(FLOUR_SIEVE.get(), stack.getIngredient())) {
             return 1;
         }
@@ -103,11 +103,11 @@ public class FlourSieveCapability implements ICookCapability {
         }
 
         List<Ingredient> ingredients = recipe.getIngredients();
-        if (ingredients.isEmpty() || ingredients.get(0).isEmpty()) {
+        if (ingredients.isEmpty() || ingredients.getFirst().isEmpty()) {
             return CookResult.INTERRUPTED;
         }
 
-        if (InvUtil.extractFull(maidInv, 1, ingredients.get(0), false).isEmpty()) {
+        if (InvUtil.extractFull(maidInv, 1, ingredients.getFirst(), false).isEmpty()) {
             return CookResult.INTERRUPTED;
         }
 

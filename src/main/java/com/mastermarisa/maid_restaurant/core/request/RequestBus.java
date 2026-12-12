@@ -72,14 +72,6 @@ public abstract class RequestBus<T extends TagSerializable> extends SavedData {
         return pool.getClaimed(maid);
     }
 
-    public boolean release(UUID restaurant, EntityMaid maid) {
-        RequestPool<T> pool = pool(restaurant);
-        if (pool == null) return false;
-        boolean released = pool.release(maid);
-        if (released) notifyChanged(restaurant);
-        return released;
-    }
-
     @Nullable
     public T submit(UUID restaurant, EntityMaid maid) {
         RequestPool<T> pool = pool(restaurant);

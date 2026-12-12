@@ -2,7 +2,7 @@ package com.mastermarisa.maid_restaurant.data.zone;
 
 import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public final class ZoneSummary {
     private ZoneSummary() {

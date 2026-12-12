@@ -39,6 +39,3 @@ src/generated/resources/.cache/
 .project
 .settings/
 .vscode/
-
-# Local working notes (the shared contract doc for the porting workers)
-docs/PORTING-NOTES.md

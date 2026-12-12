@@ -14,7 +14,7 @@ import com.renyigesai.bakeries.common.blocks.blander.BlenderBlockEntity;
 import com.renyigesai.bakeries.common.init.BakeriesItems;
 import com.renyigesai.bakeries.common.recipe.BlenderRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -53,8 +53,6 @@ public class BlenderCapability implements ICookCapability {
 
     @Override
     public List<Ingredient> getRequiredIngredients(Recipe<?> recipe) {
-        // 1.21.1: BlenderRecipe 不再覆写 Recipe#getIngredients，原料列表现由 getInputItems() 提供
-        // （父类默认实现返回空表，不能再用 ICookCapability.super.getRequiredIngredients）。
         List<Ingredient> ingredients = new ArrayList<>(((BlenderRecipe) recipe).getInputItems().stream()
                 .filter(i -> !i.isEmpty()).toList());
         ItemStack carrier = ((BlenderRecipe) recipe).getContainer();
@@ -65,7 +63,7 @@ public class BlenderCapability implements ICookCapability {
     }
 
     @Override
-    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
+    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, HolderLookup.Provider registries) {
         Ingredient ingredient = stack.getIngredient();
         if (ingredient.getItems().length == 1 && ingredient.getItems()[0].is(Items.WATER_BUCKET)) {
             return 1;

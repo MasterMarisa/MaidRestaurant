@@ -24,7 +24,7 @@ import com.mastermarisa.maid_restaurant.utils.FakePlayerUtil;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -80,7 +80,7 @@ public class StockpotCapability implements ICookCapability {
     }
 
     @Override
-    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, RegistryAccess registries) {
+    public int getIngredientCount(Recipe<?> recipe, int output, IngredientStack stack, HolderLookup.Provider registries) {
         StockpotRecipe stockpotRecipe = (StockpotRecipe) recipe;
         ResourceLocation soupBaseId = stockpotRecipe.soupBase();
         Ingredient ingredient = stack.getIngredient();

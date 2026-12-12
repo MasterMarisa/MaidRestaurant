@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.network.message;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantRegistry;
 import com.mastermarisa.maid_restaurant.init.ModItems;
@@ -44,9 +45,6 @@ public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) imp
     public static void handle(BindRestaurantMessage message, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
-            if (player == null) {
-                return;
-            }
             RestaurantRegistry registry = RestaurantRegistry.of(player);
             if (!registry.isOwner(message.restaurant, player.getUUID())) {
                 player.displayClientMessage(RestaurantRegistry.failMessage(RestaurantRegistry.Fail.NOT_OWNER), true);
@@ -79,7 +77,8 @@ public record BindRestaurantMessage(@Nullable BlockPos pos, UUID restaurant) imp
         if (!(player.level().getBlockEntity(pos) instanceof RestaurantCoreBlockEntity blockEntity)) {
             return;
         }
-        if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 64.0D) {
+        if (SpaceSupport.of(player).positionIn(pos)
+                .distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 64.0D) {
             return;
         }
         blockEntity.setRestaurant(entry.asKey(), player.getUUID());

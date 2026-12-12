@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.menu;
 
 import com.mastermarisa.maid_restaurant.block.RestaurantCoreBlock;
 import com.mastermarisa.maid_restaurant.blockentity.RestaurantCoreBlockEntity;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.init.ModContainers;
 import com.mastermarisa.maid_restaurant.item.SpecialOrderItem;
 import net.minecraft.core.BlockPos;
@@ -79,7 +80,8 @@ public class RestaurantCoreContainer extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return player.level().getBlockState(this.pos).getBlock() instanceof RestaurantCoreBlock
-                && player.distanceToSqr(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D) <= 64.0D;
+                && SpaceSupport.of(player).positionIn(this.pos)
+                .distanceToSqr(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D) <= 64.0D;
     }
 
     public BlockPos getPos() {

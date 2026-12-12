@@ -15,7 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -237,7 +237,7 @@ public class RecipeNode implements TagSerializable {
             tmp = tmp.parent;
         }
 
-        int required = nodes.get(nodes.size() - 1).required(world, 0);
+        int required = nodes.getLast().required(world, 0);
         for (int i = nodes.size() - 2; i >= 0 && required > 0; i--) {
             required = nodes.get(i).required(world, required);
         }

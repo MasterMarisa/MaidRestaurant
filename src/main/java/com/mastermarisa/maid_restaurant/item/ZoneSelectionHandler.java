@@ -2,6 +2,8 @@ package com.mastermarisa.maid_restaurant.item;
 
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.CuboidZone;
+import com.mastermarisa.maid_restaurant.data.zone.ZoneSpace;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.data.zone.PointsetZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSlot;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 
+import java.util.Iterator;
 import java.util.List;
 
 public final class ZoneSelectionHandler {
@@ -106,6 +109,12 @@ public final class ZoneSelectionHandler {
     }
 
     public static void finish(Player player, ItemStack stack, AbstractZone zone) {
+        if (zone.getZoneSpace() == ZoneSpace.WORLD) {
+            Iterator<BlockPos> iterator = zone.iterator();
+            if (iterator.hasNext()) {
+                zone.withSpace(SpaceSupport.detectSpace(player.level(), iterator.next()));
+            }
+        }
         ZoneSlot slot = ZoneSelection.getTarget(stack);
         if (slot != null) {
             ZoneStorage.set(stack, slot, zone);

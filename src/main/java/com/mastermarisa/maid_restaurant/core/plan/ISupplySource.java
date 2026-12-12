@@ -2,7 +2,7 @@ package com.mastermarisa.maid_restaurant.core.plan;
 
 import net.minecraft.world.item.crafting.Ingredient;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public interface ISupplySource {

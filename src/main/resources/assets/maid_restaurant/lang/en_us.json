@@ -14,6 +14,8 @@
   "block.maid_restaurant.restaurant_core" : "Restaurant Core",
   "block.maid_restaurant.creative_crate" : "Creative Crate",
 
+  "subtitles.maid_restaurant.block.order_bell" : "Order Bell rings",
+
   "item_group.maid_restaurant.main.name" : "Maid Restaurant",
 
   "task.maid_restaurant.chef" : "Chef",
@@ -105,6 +107,8 @@
   "message.maid_restaurant.sneak_to_save" : "Sneak while using to save!",
   "message.maid_restaurant.no_free_block" : "Master, I can't find a free %s!",
   "message.maid_restaurant.missing_item" : "Master, I'm missing %s!",
+  "message.maid_restaurant.work_zone_other_ship" : "Master, my work area is on another ship!",
+  "message.maid_restaurant.storage_zone_other_ship" : "Master, my storage area is on another ship!",
   "message.maid_restaurant.restaurant.empty" : "Restaurant name cannot be empty",
   "message.maid_restaurant.restaurant.too_long" : "Restaurant name too long (max 30 chars)",
   "message.maid_restaurant.restaurant.duplicate" : "A restaurant with that name already exists",

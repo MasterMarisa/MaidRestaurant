@@ -3,6 +3,8 @@ package com.mastermarisa.maid_restaurant.client.render;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.blockentity.OrderBellBlockEntity;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
+import com.mastermarisa.maid_restaurant.core.ship.RenderPose;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
 import com.mastermarisa.maid_restaurant.data.zone.CuboidZone;
 import com.mastermarisa.maid_restaurant.data.zone.ZoneSelection;
@@ -31,7 +33,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
@@ -81,31 +83,33 @@ public final class HeldItemOverlayRenderer {
                 .getBuffer(RenderType.entitySolid(EMPTY_TEXTURE));
         Vec3 cameraOffset = event.getCamera().getPosition().reverse();
         BlockPos cursor = ClientUtil.getTargetedBlock();
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
 
         if (held.getItem() instanceof ChefLicenseItem) {
-            renderZoneHolder(poseStack, consumer, cameraOffset, held, cursor, LICENSE_SLOTS, LICENSE_COLORS);
+            renderZoneHolder(poseStack, consumer, cameraOffset, held, cursor, LICENSE_SLOTS, LICENSE_COLORS, partialTick);
         } else if (held.getItem() instanceof RestockOrderItem) {
-            renderZoneHolder(poseStack, consumer, cameraOffset, held, cursor, RESTOCK_SLOTS, RESTOCK_COLORS);
+            renderZoneHolder(poseStack, consumer, cameraOffset, held, cursor, RESTOCK_SLOTS, RESTOCK_COLORS, partialTick);
         } else if (held.is(ModItems.ORDER_BELL.get())) {
-            renderOrderBell(poseStack, consumer, cameraOffset, held, level, cursor);
+            renderOrderBell(poseStack, consumer, cameraOffset, held, level, cursor, partialTick);
         } else if (held.is(ModItems.PORTABLE_MENU.get())) {
-            renderPortableMenu(poseStack, consumer, cameraOffset, held, level, cursor);
+            renderPortableMenu(poseStack, consumer, cameraOffset, held, level, cursor, partialTick);
         }
     }
 
     private static void renderZoneHolder(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
                                          ItemStack held, @Nullable BlockPos cursor,
-                                         ZoneSlot[] slots, float[][] colors) {
+                                         ZoneSlot[] slots, float[][] colors, float partialTick) {
         boolean selecting = ZoneSelection.isSelecting(held);
         ZoneSlot target = selecting ? ZoneSelection.getTarget(held) : null;
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == target) {
                 continue;
             }
-            drawZone(poseStack, consumer, cameraOffset, ZoneStorage.get(held, slots[i]), colors[i]);
+            drawZone(poseStack, consumer, cameraOffset, ZoneStorage.get(held, slots[i]), colors[i], partialTick);
         }
         if (selecting) {
-            renderSelection(poseStack, consumer, cameraOffset, held, cursor, selectionColor(target, slots, colors));
+            renderSelection(poseStack, consumer, cameraOffset, held, cursor,
+                    selectionColor(target, slots, colors), partialTick);
         }
     }
 
@@ -119,73 +123,112 @@ public final class HeldItemOverlayRenderer {
     }
 
     private static void renderSelection(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                        ItemStack held, @Nullable BlockPos cursor, float[] color) {
+                                        ItemStack held, @Nullable BlockPos cursor, float[] color, float partialTick) {
         if (ZoneSelection.isPointset(held)) {
             for (BlockPos pos : ZoneSelection.getPoints(held)) {
-                RenderUtil.renderThickAABB(poseStack, consumer, new AABB(pos).move(cameraOffset), THICKNESS, color);
+                drawBox(poseStack, consumer, cameraOffset,
+                        SpaceSupport.renderPose(pos, partialTick), new AABB(pos), color);
             }
-            drawSelector(poseStack, consumer, cameraOffset, cursor, color);
+            drawSelector(poseStack, consumer, cameraOffset, cursor, color, partialTick);
             return;
         }
 
         BlockPos corner = ZoneSelection.getCorner(held);
         if (corner != null) {
+            RenderPose cornerPose = SpaceSupport.renderPose(corner, partialTick);
+            RenderPose cursorPose = cursor == null ? null : SpaceSupport.renderPose(cursor, partialTick);
             Vec3 from = corner.getCenter();
             Vec3 to = cursor == null ? from : DRAG_CACHE.lerpTo(cursor.getCenter(), LERP_SPEED);
-            RenderUtil.renderThickAABB(poseStack, consumer, around(from, to).move(cameraOffset), THICKNESS, color);
+            if ((cornerPose == null) == (cursorPose == null)) {
+                drawBox(poseStack, consumer, cameraOffset, cornerPose, around(from, to), color);
+            } else {
+                drawBox(poseStack, consumer, cameraOffset, cornerPose, new AABB(corner), color);
+            }
             return;
         }
-        drawSelector(poseStack, consumer, cameraOffset, cursor, color);
+        drawSelector(poseStack, consumer, cameraOffset, cursor, color, partialTick);
     }
 
     private static void drawZone(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                 @Nullable AbstractZone zone, float[] color) {
+                                 @Nullable AbstractZone zone, float[] color, float partialTick) {
         if (zone == null) {
             return;
         }
         if (zone instanceof CuboidZone cuboid) {
-            RenderUtil.renderThickAABB(poseStack, consumer,
-                    fromTo(cuboid.getMin(), cuboid.getMax()).move(cameraOffset), THICKNESS, color);
+            drawBox(poseStack, consumer, cameraOffset,
+                    SpaceSupport.renderPose(cuboid.getMin(), partialTick),
+                    fromTo(cuboid.getMin(), cuboid.getMax()), color);
             return;
         }
         for (BlockPos pos : zone) {
-            RenderUtil.renderThickAABB(poseStack, consumer, new AABB(pos).move(cameraOffset), THICKNESS, color);
+            drawBox(poseStack, consumer, cameraOffset,
+                    SpaceSupport.renderPose(pos, partialTick), new AABB(pos), color);
         }
     }
 
     private static void renderOrderBell(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                        ItemStack held, Level level, @Nullable BlockPos cursor) {
+                                        ItemStack held, Level level, @Nullable BlockPos cursor, float partialTick) {
         BlockPos selected = ClientUtil.selectedBlock();
         if (selected != null && level.getBlockEntity(selected) instanceof OrderBellBlockEntity bell) {
-            drawTargets(poseStack, consumer, cameraOffset, bell.getTargets());
+            drawTargets(poseStack, consumer, cameraOffset, bell.getTargets(), partialTick);
             return;
         }
 
-        drawTargets(poseStack, consumer, cameraOffset, ServingTargets.get(held));
-        drawSelector(poseStack, consumer, cameraOffset, cursor, colorAt(level, cursor));
+        drawTargets(poseStack, consumer, cameraOffset, ServingTargets.get(held), partialTick);
+        drawSelector(poseStack, consumer, cameraOffset, cursor, colorAt(level, cursor), partialTick);
     }
 
     private static void renderPortableMenu(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                           ItemStack held, Level level, @Nullable BlockPos cursor) {
-        drawTargets(poseStack, consumer, cameraOffset, ServingTargets.get(held));
-        drawSelector(poseStack, consumer, cameraOffset, cursor, colorAt(level, cursor));
+                                           ItemStack held, Level level, @Nullable BlockPos cursor, float partialTick) {
+        drawTargets(poseStack, consumer, cameraOffset, ServingTargets.get(held), partialTick);
+        drawSelector(poseStack, consumer, cameraOffset, cursor, colorAt(level, cursor), partialTick);
     }
 
     private static void drawTargets(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                    List<ServingRequest.Target> targets) {
+                                    List<ServingRequest.Target> targets, float partialTick) {
         for (ServingRequest.Target target : targets) {
-            RenderUtil.renderThickAABB(poseStack, consumer,
-                    new AABB(target.pos()).move(cameraOffset), THICKNESS, colorOf(target.type()));
+            drawBox(poseStack, consumer, cameraOffset,
+                    SpaceSupport.renderPose(target.pos(), partialTick),
+                    new AABB(target.pos()), colorOf(target.type()));
         }
     }
 
     private static void drawSelector(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
-                                     @Nullable BlockPos cursor, float[] color) {
+                                     @Nullable BlockPos cursor, float[] color, float partialTick) {
         if (cursor == null) {
             return;
         }
         Vec3 center = SELECTOR_CACHE.lerpTo(cursor.getCenter(), LERP_SPEED);
-        RenderUtil.renderThickAABB(poseStack, consumer, cube(center).move(cameraOffset), THICKNESS, color);
+        drawBox(poseStack, consumer, cameraOffset,
+                SpaceSupport.renderPose(cursor, partialTick), cube(center), color);
+    }
+
+    private static void drawBox(PoseStack poseStack, VertexConsumer consumer, Vec3 cameraOffset,
+                                @Nullable RenderPose pose, AABB box, float[] color) {
+        if (pose == null) {
+            RenderUtil.renderThickAABB(poseStack, consumer, box.move(cameraOffset), THICKNESS, color);
+            return;
+        }
+        Vec3 localCenter = box.getCenter();
+        Vec3 worldCenter = pose.toWorld(localCenter);
+        AABB centered = new AABB(
+                box.minX - localCenter.x,
+                box.minY - localCenter.y,
+                box.minZ - localCenter.z,
+                box.maxX - localCenter.x,
+                box.maxY - localCenter.y,
+                box.maxZ - localCenter.z);
+        poseStack.pushPose();
+        poseStack.translate(worldCenter.x + cameraOffset.x,
+                worldCenter.y + cameraOffset.y,
+                worldCenter.z + cameraOffset.z);
+        poseStack.mulPose(pose.rotation());
+        float scale = pose.scale();
+        if (scale != 1.0F) {
+            poseStack.scale(scale, scale, scale);
+        }
+        RenderUtil.renderThickAABB(poseStack, consumer, centered, THICKNESS, color);
+        poseStack.popPose();
     }
 
     private static float[] colorOf(ServingRequest.Kind kind) {

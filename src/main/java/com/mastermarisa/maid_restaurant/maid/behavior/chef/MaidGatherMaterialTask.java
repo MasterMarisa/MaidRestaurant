@@ -6,6 +6,7 @@ import com.mastermarisa.maid_restaurant.api.IMaidStorage.Extraction;
 import com.mastermarisa.maid_restaurant.core.plan.NodePlanner;
 import com.mastermarisa.maid_restaurant.core.plan.PlanAction;
 import com.mastermarisa.maid_restaurant.core.plan.Resolution;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceFeedback;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.Progress;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -67,7 +68,7 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
             if (batch.entries().isEmpty()) return false;
             pendingBatch.put(maid, batch.entries());
             pendingTargets.put(maid, batch.target().pos());
-            pendingNode.put(maid, batch.entries().get(0).node());
+            pendingNode.put(maid, batch.entries().getFirst().node());
             return true;
         }
 
@@ -348,6 +349,12 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
 
     private void complainMissing(EntityMaid maid, RecipeNode node, Ingredient ingredient) {
         if (!node.isLeaf()) return;
+
+        if (SpaceFeedback.zoneUnavailable(maid, ChefScheduler.getStorageZone(maid))) {
+            ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
+                    "message.maid_restaurant.storage_zone_other_ship"));
+            return;
+        }
 
         ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
                 "message.maid_restaurant.missing_item",

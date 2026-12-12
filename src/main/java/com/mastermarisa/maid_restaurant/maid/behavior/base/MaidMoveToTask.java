@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -71,7 +70,7 @@ public abstract class MaidMoveToTask extends MaidCheckRateTask {
         }
         BlockPos pos = MemoryUtil.getWalkTarget(maid);
         if (pos != null) {
-            MemoryUtil.setIfAbsent(maid, MemoryModuleType.WALK_TARGET, new WalkTarget(pos, movementSpeed, 0));
+            MemoryUtil.refreshWalkTarget(maid, pos, movementSpeed);
         }
     }
 

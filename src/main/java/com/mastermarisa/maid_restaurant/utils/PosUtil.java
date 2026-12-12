@@ -1,9 +1,12 @@
 package com.mastermarisa.maid_restaurant.utils;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceContext;
+import com.mastermarisa.maid_restaurant.core.ship.SpaceSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,14 +18,23 @@ public class PosUtil {
     public static final double VERTICAL_TOLERANCE = 4.0;
 
     public static double distSqrHorizontal(EntityMaid maid, BlockPos pos) {
-        double dx = maid.getX() - (pos.getX() + 0.5);
-        double dz = maid.getZ() - (pos.getZ() + 0.5);
+        return distSqrHorizontal(SpaceSupport.of(maid).positionIn(pos), pos);
+    }
+
+    private static double distSqrHorizontal(Vec3 self, BlockPos pos) {
+        double dx = self.x - (pos.getX() + 0.5);
+        double dz = self.z - (pos.getZ() + 0.5);
         return dx * dx + dz * dz;
     }
 
     public static boolean isCloseEnough(EntityMaid maid, BlockPos pos, double distSqr) {
-        return distSqrHorizontal(maid, pos) <= distSqr
-                && Math.abs(maid.getY() - pos.getY()) <= VERTICAL_TOLERANCE;
+        Vec3 self = SpaceSupport.of(maid).positionIn(pos);
+        return distSqrHorizontal(self, pos) <= distSqr
+                && Math.abs(self.y - pos.getY()) <= VERTICAL_TOLERANCE;
+    }
+
+    public static boolean isVerticallyClose(EntityMaid maid, BlockPos pos) {
+        return Math.abs(SpaceSupport.of(maid).positionIn(pos).y - pos.getY()) <= VERTICAL_TOLERANCE;
     }
 
     protected static boolean isEmptyBlockPos(Level level, BlockPos pos) {
@@ -56,10 +68,11 @@ public class PosUtil {
             return null;
         }
 
+        SpaceContext space = SpaceSupport.of(maid);
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (var blockPos : results) {
-            double dist = distSqrHorizontal(maid, blockPos);
+            double dist = distSqrHorizontal(space.positionIn(blockPos), blockPos);
             if (dist < bestDist) {
                 best = blockPos;
                 bestDist = dist;

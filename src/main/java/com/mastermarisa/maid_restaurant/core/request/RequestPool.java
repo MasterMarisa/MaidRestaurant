@@ -50,17 +50,6 @@ public class RequestPool<T extends TagSerializable> {
         return null;
     }
 
-    public boolean release(EntityMaid maid) {
-        UUID id = maid.getUUID();
-        for (Entry e : entries) {
-            if (id.equals(e.owner)) {
-                e.owner = null;
-                return true;
-            }
-        }
-        return false;
-    }
-
     @Nullable
     public T submit(EntityMaid maid) {
         UUID id = maid.getUUID();

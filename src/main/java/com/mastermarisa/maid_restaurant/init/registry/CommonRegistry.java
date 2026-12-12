@@ -1,6 +1,14 @@
 package com.mastermarisa.maid_restaurant.init.registry;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat;
+import com.mastermarisa.maid_restaurant.compat.aeronautics.AeronauticsCompat;
+import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
+import com.mastermarisa.maid_restaurant.compat.create.CreateCompat;
+import com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
+import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat;
+import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
@@ -14,14 +22,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Common side bootstrap.
- * <p>
- * The third party integrations are declared as optional dependencies, so every compat entry point is only touched after
- * checking that the other mod is actually loaded. Keeping the calls behind such a check also keeps their classes out of
- * the JVM until the mod is present, which is what makes the optional dependency safe (a static reference in this class
- * would otherwise force class loading and fail with {@link NoClassDefFoundError}).
- */
+@SuppressWarnings("all")
 @EventBusSubscriber(modid = MaidRestaurant.MOD_ID)
 public class CommonRegistry {
     private static final Logger LOGGER = LoggerFactory.getLogger("MaidRestaurant/Compat");
@@ -31,6 +32,7 @@ public class CommonRegistry {
         event.enqueueWork(CommonRegistry::registerSerializers);
         event.enqueueWork(CommonRegistry::registerCapabilities);
         event.enqueueWork(CommonRegistry::registerStorages);
+        event.enqueueWork(CommonRegistry::registerIntegrations);
     }
 
     private static void registerSerializers() {
@@ -40,34 +42,26 @@ public class CommonRegistry {
     private static void registerCapabilities() {
         CookCapabilityRegistry.register(new CraftingTableCapability());
 
-        runCompat("kaleidoscope_cookery", () ->
-                com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat.registerCapabilities());
-        runCompat("kaleidoscope_tavern", () ->
-                com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat.registerCapabilities());
-        runCompat("bakeries", () ->
-                com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat.registerCapabilities());
-        runCompat("farmersdelight", () ->
-                com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat.registerCapabilities());
+        runCompat("kaleidoscope_cookery", () -> KaleidoscopeCookeryCompat.registerCapabilities());
+        runCompat("kaleidoscope_tavern", () -> KaleidoscopeTavernCompat.registerCapabilities());
+        runCompat("bakeries", () -> BakeriesCompat.registerCapabilities());
+        runCompat("farmersdelight", () -> FarmersDelightCompat.registerCapabilities());
     }
 
     private static void registerStorages() {
         MaidStorageRegistry.register(new CommonStorage());
         MaidStorageRegistry.register(new CreativeCrateStorage());
 
-        runCompat("kaleidoscope_cookery", () ->
-                com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat.registerStorages());
-        runCompat("create", () ->
-                com.mastermarisa.maid_restaurant.compat.create.CreateCompat.registerStorages());
-        runCompat("ae2", () ->
-                com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat.registerStorages());
-        runCompat("refinedstorage", () ->
-                com.mastermarisa.maid_restaurant.compat.rs.RSCompat.registerStorages());
+        runCompat("kaleidoscope_cookery", () -> KaleidoscopeCookeryCompat.registerStorages());
+        runCompat("create", () -> CreateCompat.registerStorages());
+        runCompat("ae2", () -> AE2Compat.registerStorages());
+        runCompat("refinedstorage", () -> RSCompat.registerStorages());
     }
 
-    /**
-     * Runs a compat registration hook only when the owning mod is loaded, logging (instead of crashing) if the hook
-     * itself fails so one broken integration cannot take the whole mod down.
-     */
+    private static void registerIntegrations() {
+        runCompat("aeronautics", () -> AeronauticsCompat.bootstrap());
+    }
+
     private static void runCompat(String modId, Runnable action) {
         if (!ModList.get().isLoaded(modId)) {
             LOGGER.info("Skipping integration with '{}' (mod not loaded)", modId);
