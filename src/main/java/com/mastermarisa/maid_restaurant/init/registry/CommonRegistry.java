@@ -2,13 +2,13 @@ package com.mastermarisa.maid_restaurant.init.registry;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat;
-import com.mastermarisa.maid_restaurant.compat.aeronautics.AeronauticsCompat;
 import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
 import com.mastermarisa.maid_restaurant.compat.create.CreateCompat;
 import com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat;
 import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
+import com.mastermarisa.maid_restaurant.compat.sable.SableCompat;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
@@ -59,7 +59,7 @@ public class CommonRegistry {
     }
 
     private static void registerIntegrations() {
-        runCompat("aeronautics", () -> AeronauticsCompat.bootstrap());
+        runCompat("sable", () -> SableCompat.bootstrap());
     }
 
     private static void runCompat(String modId, Runnable action) {

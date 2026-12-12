@@ -1,4 +1,4 @@
-package com.mastermarisa.maid_restaurant.compat.aeronautics;
+package com.mastermarisa.maid_restaurant.compat.sable;
 
 import com.mastermarisa.maid_restaurant.core.ship.RenderPose;
 import com.mastermarisa.maid_restaurant.core.ship.SpaceContext;

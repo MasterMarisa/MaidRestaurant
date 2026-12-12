@@ -169,10 +169,11 @@ dependencies {
     // RS
     implementation "maven.modrinth:KDvYkUg3:fIZaajlN"
 
+    // Sable
     compileOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:2.0.3")
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0")
-    compileOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.1.0")
-    compileOnly("dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.1.0")
+    runtimeOnly("dev.ryanhcode.sable:sable-neoforge-1.21.1:2.0.3")
+
     compileOnly("foundry.veil:veil-neoforge-1.21.1:4.1.4") {
         exclude group: "maven.modrinth"
     }
@@ -180,8 +181,6 @@ dependencies {
     compileOnly("com.simibubi.create:create-1.21.1:6.0.10-281") { transitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:1.0.81+mc1.21.1")
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6")
-    runtimeOnly("dev.simulated_team.simulated:simulated-neoforge-1.21.1:1.1.0")
-    runtimeOnly("dev.eriksonn.aeronautics:aeronautics-neoforge-1.21.1:1.1.0")
 }
 
 tasks.named('processResources', ProcessResources).configure {
