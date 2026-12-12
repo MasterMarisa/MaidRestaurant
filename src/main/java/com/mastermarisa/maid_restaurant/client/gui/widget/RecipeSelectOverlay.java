@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.client.gui.widget;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
+import com.mastermarisa.maid_restaurant.compat.jecharacters.JechCompat;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
@@ -207,14 +208,15 @@ public class RecipeSelectOverlay extends UIElement {
 
     private List<Recipe<?>> filter(List<Recipe<?>> input, String filter) {
         Level level = Minecraft.getInstance().level;
-        if (level == null) {
+        if (level == null || filter.isEmpty()) {
             return input;
         }
         return input.stream().filter(recipe -> {
             boolean id = recipe.getId().toString().contains(filter);
             ItemStack result = recipe.getResultItem(level.registryAccess());
             boolean descriptionId = result.getDescriptionId().contains(filter);
-            boolean displayName = result.getDisplayName().getString().contains(filter);
+            // 物品名走 JechCompat：装上 JECh 时额外支持全拼 / 首字母 / 混写，没装则退化为原来的子串匹配。
+            boolean displayName = JechCompat.contains(result.getDisplayName().getString(), filter);
             return id || descriptionId || displayName;
         }).toList();
     }

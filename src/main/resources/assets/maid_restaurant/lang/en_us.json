@@ -14,6 +14,8 @@
   "block.maid_restaurant.restaurant_core" : "Restaurant Core",
   "block.maid_restaurant.creative_crate" : "Creative Crate",
 
+  "subtitles.maid_restaurant.block.order_bell" : "Order Bell rings",
+
   "item_group.maid_restaurant.main.name" : "Maid Restaurant",
 
   "task.maid_restaurant.chef" : "Chef",

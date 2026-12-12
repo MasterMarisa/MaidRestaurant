@@ -14,6 +14,8 @@
   "block.maid_restaurant.restaurant_core" : "餐厅核心",
   "block.maid_restaurant.creative_crate" : "创造板条箱",
 
+  "subtitles.maid_restaurant.block.order_bell" : "点餐铃响起",
+
   "item_group.maid_restaurant.main.name" : "女仆餐厅",
 
   "task.maid_restaurant.chef" : "主厨",
