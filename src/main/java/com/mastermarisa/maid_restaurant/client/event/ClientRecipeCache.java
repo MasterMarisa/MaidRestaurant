@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.client.event;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -19,8 +20,9 @@ public final class ClientRecipeCache {
 
         try {
             RecipeCacheBuilder.applySnapshot(data);
-        } catch (Exception exception) {
-            MaidRestaurant.LOGGER.error("Failed to apply recipe cache snapshot", exception);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.error("Failed to apply the recipe cache snapshot; the cooking guide may show no recipes.", throwable);
         }
     }
 }

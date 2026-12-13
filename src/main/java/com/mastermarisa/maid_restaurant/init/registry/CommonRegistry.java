@@ -1,20 +1,18 @@
 package com.mastermarisa.maid_restaurant.init.registry;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
-import com.mastermarisa.maid_restaurant.compat.ae2.AE2Compat;
-import com.mastermarisa.maid_restaurant.compat.bakeries.BakeriesCompat;
-import com.mastermarisa.maid_restaurant.compat.create.CreateCompat;
-import com.mastermarisa.maid_restaurant.compat.farmersdelight.FarmersDelightCompat;
-import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.KaleidoscopeCookeryCompat;
-import com.mastermarisa.maid_restaurant.compat.kaleidoscope_tavern.KaleidoscopeTavernCompat;
-import com.mastermarisa.maid_restaurant.compat.rs.RSCompat;
 import com.mastermarisa.maid_restaurant.compat.sable.SableCompat;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.cook.CraftingTableCapability;
+import com.mastermarisa.maid_restaurant.core.serve.PlaceBlockServeBehavior;
+import com.mastermarisa.maid_restaurant.core.serve.ServeBehaviorRegistry;
+import com.mastermarisa.maid_restaurant.core.serve.StorageServeBehavior;
 import com.mastermarisa.maid_restaurant.core.storage.CommonStorage;
 import com.mastermarisa.maid_restaurant.core.storage.CreativeCrateStorage;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.zone.AbstractZone;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
+import com.mastermarisa.maid_restaurant.guard.UnavailableEntry;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,36 +27,22 @@ public class CommonRegistry {
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(CommonRegistry::registerSerializers);
-        event.enqueueWork(CommonRegistry::registerCapabilities);
-        event.enqueueWork(CommonRegistry::registerStorages);
-        event.enqueueWork(CommonRegistry::registerIntegrations);
+        event.enqueueWork(CommonRegistry::registerAll);
     }
 
-    private static void registerSerializers() {
+    private static void registerAll() {
         AbstractZone.registerAll();
-    }
 
-    private static void registerCapabilities() {
         CookCapabilityRegistry.register(new CraftingTableCapability());
 
-        runCompat("kaleidoscope_cookery", () -> KaleidoscopeCookeryCompat.registerCapabilities());
-        runCompat("kaleidoscope_tavern", () -> KaleidoscopeTavernCompat.registerCapabilities());
-        runCompat("bakeries", () -> BakeriesCompat.registerCapabilities());
-        runCompat("farmersdelight", () -> FarmersDelightCompat.registerCapabilities());
-    }
-
-    private static void registerStorages() {
         MaidStorageRegistry.register(new CommonStorage());
         MaidStorageRegistry.register(new CreativeCrateStorage());
 
-        runCompat("kaleidoscope_cookery", () -> KaleidoscopeCookeryCompat.registerStorages());
-        runCompat("create", () -> CreateCompat.registerStorages());
-        runCompat("ae2", () -> AE2Compat.registerStorages());
-        runCompat("refinedstorage", () -> RSCompat.registerStorages());
-    }
+        ServeBehaviorRegistry.register(new StorageServeBehavior());
+        ServeBehaviorRegistry.register(new PlaceBlockServeBehavior());
 
-    private static void registerIntegrations() {
+        CompatModules.registerAll();
+
         runCompat("sable", () -> SableCompat.bootstrap());
     }
 
@@ -71,7 +55,9 @@ public class CommonRegistry {
             action.run();
             LOGGER.info("Enabled integration with '{}'", modId);
         } catch (Throwable throwable) {
-            LOGGER.error("Failed to initialise the integration with '{}'; continuing without it", modId, throwable);
+            CompatGuard.rethrowIfFatal(throwable);
+            CompatGuard.moduleFailed(modId, "integration bootstrap",
+                    UnavailableEntry.module(modId, CompatGuard.modDisplayName(modId)), throwable);
         }
     }
 }

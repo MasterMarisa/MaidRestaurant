@@ -2,6 +2,7 @@ package com.mastermarisa.maid_restaurant.event;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,6 +32,12 @@ public class RecipeCacheHandler {
     }
 
     private static void build(MinecraftServer server, HolderLookup.Provider registries) {
-        RecipeCacheBuilder.buildCache(server.getRecipeManager(), registries);
+        try {
+            RecipeCacheBuilder.buildCache(server.getRecipeManager(), registries);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.error("Failed to rebuild the recipe cache; keeping the previous cache. "
+                    + "Cooking guide recipe list may be stale until the next reload.", throwable);
+        }
     }
 }

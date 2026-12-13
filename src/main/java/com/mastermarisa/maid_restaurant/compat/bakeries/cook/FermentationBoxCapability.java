@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.compat.bakeries.cook;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.CountedItem;
@@ -28,10 +27,6 @@ import java.util.List;
 
 public class FermentationBoxCapability implements ICookCapability {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("bakeries", "fermentation_box");
-
-    public static void register() {
-        CookCapabilityRegistry.register(new FermentationBoxCapability());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

@@ -1,6 +1,7 @@
 package com.mastermarisa.maid_restaurant.compat.jei;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -14,7 +15,13 @@ public class ModJEIPlugins implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(RecipeTypes.CRAFTING, MenuTransformingRecipeMaker.createRecipes());
+        try {
+            registration.addRecipes(RecipeTypes.CRAFTING, MenuTransformingRecipeMaker.createRecipes());
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.warn("Failed to register the menu transforming recipe in JEI; it will not be shown.",
+                    throwable);
+        }
     }
 
     @Override

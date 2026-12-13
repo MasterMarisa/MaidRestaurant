@@ -1,7 +1,9 @@
 package com.mastermarisa.maid_restaurant.core.recipe;
 
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.api.ICookCapability;
 import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.HolderLookup;
@@ -33,6 +35,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class RecipeCacheBuilder {
     private static final String TAG_POOL_ENTRY = "ingredient";
+    private static final int MAX_LOGGED_SKIPS = 5;
+    private static final int MAX_WARNED_RESULTS = 32;
+    private static final Set<ResourceLocation> WARNED_RESULTS = ConcurrentHashMap.newKeySet();
 
     // 配方ID -> 堆叠处理过的 Ingredient 列表
     private static final ConcurrentHashMap<ResourceLocation, List<IngredientStack>> INGREDIENT_STACK_MAP;
@@ -47,54 +52,35 @@ public class RecipeCacheBuilder {
         Map<Ingredient, String> keyCache = new IdentityHashMap<>();
         Map<ResourceLocation, Recipe<?>> recipes = new LinkedHashMap<>();
         Map<Class<?>, ResourceLocation> warnedIngredients = new HashMap<>();
+        int[] skippedRecipes = new int[1];
+        int[] skippedGroups = new int[1];
 
         for (var capability : CookCapabilityRegistry.getAll()) {
-            for (RecipeHolder<?> holder : getAllRecipesFor(recipeManager, capability.getRecipeType())) {
+            List<RecipeHolder<?>> capabilityRecipes;
+            try {
+                capabilityRecipes = getAllRecipesFor(recipeManager, capability.getRecipeType());
+            } catch (Throwable throwable) {
+                CompatGuard.rethrowIfFatal(throwable);
+                MaidRestaurant.LOGGER.error("Recipe cache: cannot list recipes of {} ({}); its recipes are skipped.",
+                        capability.getID(), throwable, throwable);
+                continue;
+            }
+
+            for (RecipeHolder<?> holder : capabilityRecipes) {
+                if (!CookCapabilityRegistry.isActive(capability)) {
+                    break;
+                }
                 ResourceLocation id = holder.id();
-                Recipe<?> recipe = holder.value();
                 if (ingredientMap.containsKey(id)) {
                     continue;
                 }
 
-                boolean valid = true;
-                List<IngredientStack> stacks = new ArrayList<>();
-                for (Ingredient ingredient : capability.getRequiredIngredients(recipe)) {
-                    if (ingredient.getItems().length == 0) {
-                        valid = false;
-                        break;
-                    }
-
-                    String key;
-                    try {
-                        key = keyOf(ingredient, keyCache);
-                    } catch (RuntimeException | LinkageError exception) {
-                        if (warnedIngredients.putIfAbsent(ingredient.getClass(), id) == null) {
-                            MaidRestaurant.LOGGER.warn("Skipping recipe {}: ingredient {} cannot be serialized: {}",
-                                    id, ingredient.getClass().getName(), exception.toString());
-                        }
-                        valid = false;
-                        break;
-                    }
-
-                    // 保留配方原本的 Ingredient 实例：部分 capability 会用对象身份筛选配方材料
-                    ingredientGroups.computeIfAbsent(key, k -> new IngredientGroup(ingredient))
-                            .add(ingredient);
-
-                    boolean matched = false;
-                    for (IngredientStack stack : stacks) {
-                        if (stack.is(ingredient)) {
-                            stack.setCount(stack.getCount() + 1);
-                            matched = true;
-                            break;
-                        }
-                    }
-                    if (!matched) {
-                        stacks.add(new IngredientStack(ingredient));
-                    }
-                }
-                if (valid) {
-                    recipes.putIfAbsent(id, recipe);
-                    ingredientMap.put(id, stacks);
+                try {
+                    collectRecipe(capability, holder.value(), id, ingredientMap, ingredientGroups,
+                            keyCache, recipes, warnedIngredients);
+                } catch (Throwable throwable) {
+                    CompatGuard.rethrowIfFatal(throwable);
+                    reportSkipped(skippedRecipes, "recipe " + id, throwable);
                 }
             }
         }
@@ -102,47 +88,30 @@ public class RecipeCacheBuilder {
         // 先按产物物品建索引，避免每个材料都扫描全部配方
         Map<Item, List<RecipeEntry>> resultIndex = new HashMap<>();
         int order = 0;
-        for (var entry : recipes.entrySet()) {
+        for (var entry : new ArrayList<>(recipes.entrySet())) {
+            ResourceLocation id = entry.getKey();
             Recipe<?> recipe = entry.getValue();
-            ItemStack result = recipe.getResultItem(registries);
-            RecipeEntry indexed = new RecipeEntry(entry.getKey(), recipe, result, order++);
-            if (!result.isEmpty()) {
-                resultIndex.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(indexed);
+            try {
+                ItemStack result = recipe.getResultItem(registries);
+                RecipeEntry indexed = new RecipeEntry(id, recipe, result, order++);
+                if (!result.isEmpty()) {
+                    resultIndex.computeIfAbsent(result.getItem(), item -> new ArrayList<>()).add(indexed);
+                }
+            } catch (Throwable throwable) {
+                CompatGuard.rethrowIfFatal(throwable);
+                recipes.remove(id);
+                ingredientMap.remove(id);
+                reportSkipped(skippedRecipes, "recipe " + id, throwable);
             }
         }
 
         Map<Ingredient, List<ResourceLocation>> matchedMap = new LinkedHashMap<>();
         for (IngredientGroup group : ingredientGroups.values()) {
-            Ingredient ingredient = group.representative;
-            List<RecipeEntry> candidates = new ArrayList<>();
-            Set<Recipe<?>> seen = new HashSet<>();
-            for (ItemStack stack : ingredient.getItems()) {
-                List<RecipeEntry> entries = resultIndex.get(stack.getItem());
-                if (entries == null) {
-                    continue;
-                }
-                for (RecipeEntry entry : entries) {
-                    if (seen.add(entry.recipe())) {
-                        candidates.add(entry);
-                    }
-                }
-            }
-
-            if (candidates.isEmpty()) {
-                continue;
-            }
-
-            candidates.sort(Comparator.comparingInt(RecipeEntry::order));
-            List<ResourceLocation> ids = new ArrayList<>();
-            for (RecipeEntry entry : candidates) {
-                if (ingredient.test(entry.result())) {
-                    ids.add(entry.id());
-                }
-            }
-            if (!ids.isEmpty()) {
-                for (Ingredient instance : group.instances) {
-                    matchedMap.put(instance, ids);
-                }
+            try {
+                collectMatches(group, resultIndex, matchedMap);
+            } catch (Throwable throwable) {
+                CompatGuard.rethrowIfFatal(throwable);
+                reportSkipped(skippedGroups, "material " + group.representative.getClass().getName(), throwable);
             }
         }
 
@@ -154,6 +123,106 @@ public class RecipeCacheBuilder {
         long elapsed = (System.nanoTime() - start) / 1_000_000L;
         MaidRestaurant.LOGGER.info("Successfully Loaded Recipe Cache With %d Entries in %d ms."
                 .formatted(matchedMap.size(), elapsed));
+        if (skippedRecipes[0] > 0 || skippedGroups[0] > 0) {
+            MaidRestaurant.LOGGER.warn("Recipe cache: skipped {} recipe(s) and {} material entr{} due to compatibility errors.",
+                    skippedRecipes[0], skippedGroups[0], skippedGroups[0] == 1 ? "y" : "ies");
+        }
+    }
+
+    private static void collectRecipe(ICookCapability capability,
+                                      Recipe<?> recipe,
+                                      ResourceLocation id,
+                                      Map<ResourceLocation, List<IngredientStack>> ingredientMap,
+                                      Map<String, IngredientGroup> ingredientGroups,
+                                      Map<Ingredient, String> keyCache,
+                                      Map<ResourceLocation, Recipe<?>> recipes,
+                                      Map<Class<?>, ResourceLocation> warnedIngredients) {
+        boolean valid = true;
+        List<IngredientStack> stacks = new ArrayList<>();
+        for (Ingredient ingredient : capability.getRequiredIngredients(recipe)) {
+            if (ingredient.getItems().length == 0) {
+                valid = false;
+                break;
+            }
+
+            String key;
+            try {
+                key = keyOf(ingredient, keyCache);
+            } catch (RuntimeException | LinkageError exception) {
+                if (warnedIngredients.putIfAbsent(ingredient.getClass(), id) == null) {
+                    MaidRestaurant.LOGGER.warn("Skipping recipe {}: ingredient {} cannot be serialized: {}",
+                            id, ingredient.getClass().getName(), exception.toString());
+                }
+                valid = false;
+                break;
+            }
+
+            // 保留配方原本的 Ingredient 实例：部分 capability 会用对象身份筛选配方材料
+            ingredientGroups.computeIfAbsent(key, k -> new IngredientGroup(ingredient))
+                    .add(ingredient);
+
+            boolean matched = false;
+            for (IngredientStack stack : stacks) {
+                if (stack.is(ingredient)) {
+                    stack.setCount(stack.getCount() + 1);
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                stacks.add(new IngredientStack(ingredient));
+            }
+        }
+        if (valid) {
+            recipes.putIfAbsent(id, recipe);
+            ingredientMap.put(id, stacks);
+        }
+    }
+
+    private static void collectMatches(IngredientGroup group,
+                                       Map<Item, List<RecipeEntry>> resultIndex,
+                                       Map<Ingredient, List<ResourceLocation>> matchedMap) {
+        Ingredient ingredient = group.representative;
+        List<RecipeEntry> candidates = new ArrayList<>();
+        Set<Recipe<?>> seen = new HashSet<>();
+        for (ItemStack stack : ingredient.getItems()) {
+            List<RecipeEntry> entries = resultIndex.get(stack.getItem());
+            if (entries == null) {
+                continue;
+            }
+            for (RecipeEntry entry : entries) {
+                if (seen.add(entry.recipe())) {
+                    candidates.add(entry);
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return;
+        }
+
+        candidates.sort(Comparator.comparingInt(RecipeEntry::order));
+        List<ResourceLocation> ids = new ArrayList<>();
+        for (RecipeEntry entry : candidates) {
+            if (ingredient.test(entry.result())) {
+                ids.add(entry.id());
+            }
+        }
+        if (!ids.isEmpty()) {
+            for (Ingredient instance : group.instances) {
+                matchedMap.put(instance, ids);
+            }
+        }
+    }
+
+    private static void reportSkipped(int[] counter, String what, Throwable throwable) {
+        counter[0]++;
+        if (counter[0] == 1) {
+            MaidRestaurant.LOGGER.warn("Recipe cache: skipping {}: {}. Further errors of this kind are only counted.",
+                    what, throwable.toString(), throwable);
+        } else if (counter[0] <= MAX_LOGGED_SKIPS) {
+            MaidRestaurant.LOGGER.warn("Recipe cache: skipping {}: {}", what, throwable.toString());
+        }
     }
 
     public static void clearCache() {
@@ -295,7 +364,39 @@ public class RecipeCacheBuilder {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static List<RecipeHolder<?>> getAllRecipesFor(RecipeManager recipeManager, RecipeType<?> recipeType) {
-        return (List<RecipeHolder<?>>) (List) recipeManager.getAllRecipesFor((RecipeType) recipeType);
+        try {
+            return (List<RecipeHolder<?>>) (List) recipeManager.getAllRecipesFor((RecipeType) recipeType);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.error("Cannot list recipes of type {}: {}", recipeType, throwable.toString());
+            return List.of();
+        }
+    }
+
+    public static ItemStack resultOf(RecipeHolder<?> holder, HolderLookup.Provider registries) {
+        try {
+            return holder.value().getResultItem(registries);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            ResourceLocation id = holder.id();
+            if (WARNED_RESULTS.size() < MAX_WARNED_RESULTS && WARNED_RESULTS.add(id)) {
+                MaidRestaurant.LOGGER.warn("Recipe {} cannot produce a result item; it is hidden from the cooking guide: {}",
+                        id, throwable.toString());
+            }
+            return ItemStack.EMPTY;
+        }
+    }
+
+    public static List<RecipeHolder<?>> getDisplayableRecipes(RecipeManager recipeManager, RecipeType<?> recipeType,
+                                                              HolderLookup.Provider registries) {
+        List<RecipeHolder<?>> all = getAllRecipesFor(recipeManager, recipeType);
+        List<RecipeHolder<?>> displayable = new ArrayList<>(all.size());
+        for (RecipeHolder<?> holder : all) {
+            if (!resultOf(holder, registries).isEmpty()) {
+                displayable.add(holder);
+            }
+        }
+        return displayable;
     }
 
     public static List<IngredientStack> getIngredientStacks(ResourceLocation resourceLocation) {

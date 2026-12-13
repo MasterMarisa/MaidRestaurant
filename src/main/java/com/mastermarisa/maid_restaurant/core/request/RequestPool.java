@@ -1,6 +1,8 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.mastermarisa.maid_restaurant.MaidRestaurant;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import com.mastermarisa.maid_restaurant.utils.TagSerializable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -126,7 +128,14 @@ public class RequestPool<T extends TagSerializable> {
 
     @Nullable
     private Entry entryFromNBT(CompoundTag tag) {
-        T request = deserializer.apply(tag.getCompound("request"));
+        T request;
+        try {
+            request = deserializer.apply(tag.getCompound("request"));
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.warn("Dropping an unreadable request from the saved data: {}", throwable.toString());
+            return null;
+        }
         if (request == null) {
             return null;
         }

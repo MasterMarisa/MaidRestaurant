@@ -356,8 +356,11 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
             return;
         }
 
+        ItemStack[] items = ingredient.getItems();
+        if (items.length == 0) return;
+
         ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
                 "message.maid_restaurant.missing_item",
-                ingredient.getItems()[0].getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
+                items[0].getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
     }
 }

@@ -8,7 +8,6 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.google.common.base.Suppliers;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -43,8 +42,6 @@ public class TeapotCapability implements ICookCapability {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("kaleidoscope_cookery", "teapot");
     private static final Map<ResourceLocation, Ingredient> FLUID_INGREDIENT_MAP = new LinkedHashMap<>();
     private static final Supplier<Ingredient> EMPTY_CUP = Suppliers.memoize(() -> Ingredient.of(ModItems.EMPTY_CUP.get()));
-
-    public static void register() { CookCapabilityRegistry.register(new TeapotCapability()); }
 
     @Override
     public ResourceLocation getID() { return ID; }

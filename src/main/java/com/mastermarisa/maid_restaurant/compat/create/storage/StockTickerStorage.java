@@ -4,7 +4,6 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage.BatchRequest;
-import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.simibubi.create.AllDataComponents;
 import com.simibubi.create.content.logistics.BigItemStack;
 import com.simibubi.create.content.logistics.box.PackageItem;
@@ -42,10 +41,6 @@ public class StockTickerStorage implements IMaidStorage {
     private static final int REQUEST_RETRY = 20;
     private static final int PORT_POLL_INTERVAL = 10;
     private static final Set<BlockPos> WARNED = new HashSet<>();
-
-    public static void register() {
-        MaidStorageRegistry.register(new StockTickerStorage());
-    }
 
     @Override
     public ResourceLocation getID() {

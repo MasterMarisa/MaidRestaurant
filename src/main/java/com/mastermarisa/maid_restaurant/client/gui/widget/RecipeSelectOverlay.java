@@ -15,7 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
@@ -66,8 +65,9 @@ public class RecipeSelectOverlay extends UIElement {
         } else {
             for (var capability : CookCapabilityRegistry.getAll()) {
                 RecipeType<?> type = capability.getRecipeType();
-                List<RecipeHolder<?>> recipes = getAllRecipesFor(level.getRecipeManager(), type);
-                recipes = recipes.stream().filter(r -> !r.value().getResultItem(level.registryAccess()).isEmpty()).toList();
+                // 逐配方兜底：某个联动模组的配方取产物就抛错时只是不显示它，不该让界面崩掉
+                List<RecipeHolder<?>> recipes = RecipeCacheBuilder.getDisplayableRecipes(
+                        level.getRecipeManager(), type, level.registryAccess());
                 this.recipeMap.put(type, recipes);
             }
         }
@@ -214,21 +214,12 @@ public class RecipeSelectOverlay extends UIElement {
         }
         return input.stream().filter(recipe -> {
             boolean id = recipe.id().toString().contains(filter);
-            ItemStack result = recipe.value().getResultItem(level.registryAccess());
+            ItemStack result = RecipeCacheBuilder.resultOf(recipe, level.registryAccess());
             boolean descriptionId = result.getDescriptionId().contains(filter);
             // 物品名走 JechCompat：装上 JECh 时额外支持全拼 / 首字母 / 混写，没装则退化为原来的子串匹配。
             boolean displayName = JechCompat.contains(result.getDisplayName().getString(), filter);
             return id || descriptionId || displayName;
         }).toList();
-    }
-
-    /**
-     * 1.21.1: recipes live in {@link RecipeHolder}s, and {@link RecipeManager#getAllRecipesFor} needs the concrete
-     * recipe type. Recipes are looked up by holder here so the id is still available.
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static List<RecipeHolder<?>> getAllRecipesFor(RecipeManager recipeManager, RecipeType<?> recipeType) {
-        return (List<RecipeHolder<?>>) (List) recipeManager.getAllRecipesFor((RecipeType) recipeType);
     }
 
     public static class UIRecipeCategory extends UIElement {
@@ -317,7 +308,7 @@ public class RecipeSelectOverlay extends UIElement {
                 Level level = Minecraft.getInstance().level;
                 int color = frame.contains(mouseX, mouseY) ? HIGHLIGHT.getRGB() : COMMON.getRGB();
                 graphics.fill(getMinX(), getMinY(), getMaxX(), getMaxY(), color);
-                graphics.renderFakeItem(recipe.value().getResultItem(level.registryAccess()), getMinX() + 3, getMinY() + 2);
+                graphics.renderFakeItem(RecipeCacheBuilder.resultOf(recipe, level.registryAccess()), getMinX() + 3, getMinY() + 2);
                 List<IngredientStack> ingredients = RecipeCacheBuilder.getIngredientStacks(recipe.id());
                 for (int i = 0; i < ingredients.size(); i++) {
                     int x = getMinX() + i * 22 + 42;

@@ -8,7 +8,6 @@ import com.github.ysbbbbbb.kaleidoscopetavern.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopetavern.item.ShakerItem;
 import com.google.common.base.Suppliers;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -39,10 +38,6 @@ public class ShakerCapability implements ICookCapability {
     public static final ResourceLocation ID = KaleidoscopeTavern.modLoc("shaker");
     private static final Supplier<Ingredient> EMPTY_GLASSWARE = Suppliers.memoize(() -> Ingredient.of(ModItems.EMPTY_GLASSWARE.get()));
     private static final Supplier<Ingredient> SHAKER = Suppliers.memoize(() -> Ingredient.of(ModItems.SHAKER.get()));
-
-    public static void register() {
-        CookCapabilityRegistry.register(new ShakerCapability());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

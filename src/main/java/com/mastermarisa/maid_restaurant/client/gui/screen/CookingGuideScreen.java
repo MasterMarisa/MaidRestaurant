@@ -299,7 +299,7 @@ public class CookingGuideScreen extends ModScreen {
         }
 
         level.getRecipeManager().byKey(recipeId).ifPresent(recipe -> {
-            ItemStack result = recipe.value().getResultItem(level.registryAccess());
+            ItemStack result = RecipeCacheBuilder.resultOf(recipe, level.registryAccess());
             node.setIngredient(Ingredient.of(result));
             node.setCount(result.getCount());
             node.setStep(new RecipeStep(capabilityID, recipeId));
