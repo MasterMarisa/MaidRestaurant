@@ -2,7 +2,6 @@ package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage;
 
 import com.github.ysbbbbbb.kaleidoscopecookery.blockentity.decoration.FruitBasketBlockEntity;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -15,10 +14,6 @@ import java.util.List;
 
 public class FruitBasketStorage implements IMaidStorage {
     public static final ResourceLocation ID = new ResourceLocation("kaleidoscope_cookery", "fruit_basket");
-
-    public static void register() {
-        MaidStorageRegistry.register(new FruitBasketStorage());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

@@ -4,7 +4,6 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.EmptyCupBlock;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.drink.TeacupBlock;
 import com.mastermarisa.maid_restaurant.api.IServeBehavior;
-import com.mastermarisa.maid_restaurant.core.serve.ServeBehaviorRegistry;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.core.BlockPos;
@@ -24,10 +23,6 @@ import java.util.List;
 
 public class TeacupServeBehavior implements IServeBehavior {
     public static final ResourceLocation ID = new ResourceLocation("kaleidoscope_cookery", "teacup");
-
-    public static void register() {
-        ServeBehaviorRegistry.register(new TeacupServeBehavior());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

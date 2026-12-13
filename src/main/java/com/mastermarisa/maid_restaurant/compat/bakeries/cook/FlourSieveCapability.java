@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.compat.bakeries.cook;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.base.Suppliers;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -34,10 +33,6 @@ import java.util.function.Supplier;
 public class FlourSieveCapability implements ICookCapability {
     public static final ResourceLocation ID = new ResourceLocation("bakeries", "flour_sieve");
     private static final Supplier<Ingredient> FLOUR_SIEVE = Suppliers.memoize(() -> Ingredient.of(BakeriesItems.FLOUR_SIEVE.get()));
-
-    public static void register() {
-        CookCapabilityRegistry.register(new FlourSieveCapability());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

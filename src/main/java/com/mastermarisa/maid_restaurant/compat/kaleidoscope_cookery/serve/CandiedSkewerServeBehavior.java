@@ -3,7 +3,6 @@ package com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.serve;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.github.ysbbbbbb.kaleidoscopecookery.block.decoration.CandiedSkewerBlock;
 import com.mastermarisa.maid_restaurant.api.IServeBehavior;
-import com.mastermarisa.maid_restaurant.core.serve.ServeBehaviorRegistry;
 import com.mastermarisa.maid_restaurant.utils.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,10 +21,6 @@ import java.util.List;
 
 public class CandiedSkewerServeBehavior implements IServeBehavior {
     public static final ResourceLocation ID = new ResourceLocation("kaleidoscope_cookery", "candied_skewer");
-
-    public static void register() {
-        ServeBehaviorRegistry.register(new CandiedSkewerServeBehavior());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

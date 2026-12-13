@@ -7,7 +7,6 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.tag.TagMod;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -37,10 +36,6 @@ public class ChoppingBoardCapability implements ICookCapability {
     public static final ResourceLocation ID = new ResourceLocation("kaleidoscope_cookery", "chopping_board");
     private static final Ingredient KITCHEN_KNIFE = Ingredient.of(TagMod.KITCHEN_KNIFE);
     private static Method RESET_BOARD_DATA_METHOD = null;
-
-    public static void register() {
-        CookCapabilityRegistry.register(new ChoppingBoardCapability());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }

@@ -8,7 +8,6 @@ import com.github.ysbbbbbb.kaleidoscopecookery.init.ModBlocks;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModItems;
 import com.github.ysbbbbbb.kaleidoscopecookery.init.ModRecipes;
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.api.CookResult;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
 import com.mastermarisa.maid_restaurant.core.world.CountedItem;
@@ -31,10 +30,6 @@ import java.util.List;
 
 public class SteamerCapability implements ICookCapability {
     public static final ResourceLocation ID = new ResourceLocation("kaleidoscope_cookery", "steamer");
-
-    public static void register() {
-        CookCapabilityRegistry.register(new SteamerCapability());
-    }
 
     @Override
     public ResourceLocation getID() { return ID; }
