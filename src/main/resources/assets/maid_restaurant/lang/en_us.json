@@ -130,6 +130,7 @@
   "kaleidoscope_cookery.serve_behavior.teacup.name" : "Teacup",
   "kaleidoscope_cookery.serve_behavior.candied_skewer.name" : "Candied Skewer",
   "message.maid_restaurant.order_success" : "Order placed!",
+  "message.maid_restaurant.delivery_timeout" : "Delivery by %2$s at %1$s timed out. Order canceled with %3$s servings undelivered.",
   "message.maid_restaurant.bind_restaurant_first" : "Bind a restaurant first",
   "message.maid_restaurant.vertex_overlap" : "Vertices overlap!",
   "message.maid_restaurant.selection_too_large" : "Selection too large!",

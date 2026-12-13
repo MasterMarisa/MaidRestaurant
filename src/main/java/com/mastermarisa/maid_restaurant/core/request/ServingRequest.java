@@ -29,6 +29,20 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
     private static final String TAG_SOURCES = "sources";
     private static final String TAG_TARGETS = "targets";
 
+    private static final String TAG_RETRY_AT = "retry_at";
+    private static final String TAG_FAILURES = "failures";
+    private static final String TAG_RETURN_POS = "return_pos";
+    private static final String TAG_CARRIER = "carrier";
+    private static final int RETRY_INTERVAL = 100;
+    private static final int MAX_RETRIES = 1200 / RETRY_INTERVAL;
+
+    private long retryAt;
+    private int failures;
+    @Nullable
+    private BlockPos returnPos;
+    @Nullable
+    private UUID carrier;
+
     public UUID id;
     @Nullable
     public UUID source;
@@ -51,12 +65,64 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
         this.targets = new ArrayList<>();
     }
 
-    public Source getFirstSource() {
-        return this.sources.get(0);
+    // 上菜请求入队时所有成品已入库。未送达数量减去尚未取走的数量即为在途数量。
+    public int carried() {
+        int remaining = count;
+        for (Source entry : sources) remaining -= entry.count();
+        return Math.max(0, remaining);
     }
 
-    public void removeFirstSource() {
-        this.sources.remove(0);
+    public boolean canDeliver(UUID maid) {
+        return carrier == null || carrier.equals(maid);
+    }
+
+    @Nullable
+    public BlockPos returnPos() {
+        return returnPos;
+    }
+
+    public void pickedUp(Source entry, int amount, UUID maid) {
+        int index = sources.indexOf(entry);
+        if (amount == entry.count()) sources.remove(index);
+        else sources.set(index, new Source(entry.pos(), entry.count() - amount));
+        returnPos = entry.pos();
+        carrier = maid;
+        resetRetry();
+    }
+
+    public void delivered(int amount) {
+        count -= amount;
+        if (carried() == 0) {
+            returnPos = null;
+            carrier = null;
+        }
+        resetRetry();
+    }
+
+    private void resetRetry() {
+        retryAt = 0;
+        failures = 0;
+    }
+
+    public int retryDelay(long now) {
+        return (int) Math.max(0, Math.min(RETRY_INTERVAL, retryAt - now));
+    }
+
+    public boolean ready(long now) {
+        return now >= retryAt;
+    }
+
+    public int retryOffset() {
+        return failures;
+    }
+
+    public boolean retriesExhausted() {
+        return failures >= MAX_RETRIES;
+    }
+
+    public void retryLater(long now) {
+        failures++;
+        retryAt = now + RETRY_INTERVAL;
     }
 
     @Override
@@ -70,6 +136,12 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
             tag.putString(TAG_DISH, this.dish.toJson().toString());
         }
         tag.putInt(TAG_COUNT, this.count);
+        if (failures > 0) {
+            tag.putInt(TAG_FAILURES, failures);
+            tag.putLong(TAG_RETRY_AT, retryAt);
+        }
+        if (returnPos != null) tag.putLong(TAG_RETURN_POS, returnPos.asLong());
+        if (carrier != null) tag.putUUID(TAG_CARRIER, carrier);
         if (!this.sources.isEmpty()) {
             ListTag listTag = new ListTag();
             for (var source : sources) {
@@ -103,6 +175,10 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
         if (tag.contains(TAG_COUNT)) {
             this.count = tag.getInt(TAG_COUNT);
         }
+        failures = tag.getInt(TAG_FAILURES);
+        retryAt = tag.getLong(TAG_RETRY_AT);
+        returnPos = tag.contains(TAG_RETURN_POS) ? BlockPos.of(tag.getLong(TAG_RETURN_POS)) : null;
+        carrier = tag.hasUUID(TAG_CARRIER) ? tag.getUUID(TAG_CARRIER) : null;
         if (tag.contains(TAG_SOURCES)) {
             this.sources.clear();
             ListTag listTag = tag.getList(TAG_SOURCES, Tag.TAG_COMPOUND);

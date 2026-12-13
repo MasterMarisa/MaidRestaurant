@@ -17,10 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Iterator;
-
 public class MaidServeDishTask extends MaidMoveToTask {
     public static final String UID = "ServeDish";
+
+    private ServingRequest request;
+    private ServingRequest.Target target;
 
     public MaidServeDishTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
         super(maxInterval, movementSpeed, closeEnoughDist);
@@ -37,105 +38,69 @@ public class MaidServeDishTask extends MaidMoveToTask {
         if (!super.checkExtraStartConditions(level, maid)) return false;
 
         ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-        if (request == null) return false;
-
-        return request.sources.isEmpty();
+        if (request == null || request.carried() == 0) return false;
+        int delay = request.retryDelay(level.getGameTime());
+        if (delay > 0) {
+            CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, delay - 1);
+            return false;
+        }
+        if (!request.canDeliver(maid.getUUID()) || InvUtil.count(maid.getAvailableInv(false), request.dish) == 0) {
+            WaiterScheduler.retry(level, maid, request);
+            return false;
+        }
+        target = findValidTarget(level, request);
+        if (target == null) {
+            WaiterScheduler.retry(level, maid, request);
+            return false;
+        }
+        this.request = request;
+        return true;
     }
 
     @Override
     protected void start(ServerLevel level, EntityMaid maid, long gameTime) {
-        ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-        if (request == null || !request.sources.isEmpty()) return;
-
-        if (!hasDishToServe(maid, request)) {
-            WaiterScheduler.submitRequest(level, maid);
-            CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
-            return;
-        }
-
-        ServingRequest.Target target = findValidTarget(level, request);
-        if (target == null) {
-            WaiterScheduler.submitRequest(level, maid);
-            CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
-            return;
-        }
-
-        BlockPos pos = target.pos();
-        if (isCloseEnough(maid, pos)) {
-            serveTarget(level, maid, request, target);
+        if (isCloseEnough(maid, target.pos())) {
+            deliver(level, maid);
         } else {
-            walkTo(maid, pos);
+            walkTo(maid, target.pos());
         }
     }
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        BlockPos pos = getTargetPos(maid);
-        if (pos != null && isCloseEnough(maid, pos)) {
-            ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-            if (request != null && request.sources.isEmpty()) {
-                ServingRequest.Target target = findTargetAt(request, pos);
-                if (target != null) {
-                    serveTarget(level, maid, request, target);
-                }
-            }
+        if (request != null && WaiterScheduler.isCurrent(level, maid, request)) {
+            if (isCloseEnough(maid, target.pos())) deliver(level, maid);
+            else WaiterScheduler.retry(level, maid, request);
         }
-
+        request = null;
+        target = null;
         super.stop(level, maid, gameTime);
     }
 
-    private void serveTarget(ServerLevel level, EntityMaid maid, ServingRequest request, ServingRequest.Target target) {
+    private void deliver(ServerLevel level, EntityMaid maid) {
         BlockPos pos = target.pos();
         maid.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
-
-        ItemStack dish = firstItem(request.dish);
-        int wanted = Math.min(request.count, InvUtil.count(maid.getAvailableInv(false), request.dish));
-        IServeBehavior behavior = ServeBehaviorRegistry.find(level, pos, dish);
-        int served = (behavior == null || wanted <= 0)
-                ? 0
-                : behavior.serve(level, maid, pos, request.dish, wanted);
-
+        int wanted = Math.min(request.carried(), InvUtil.count(maid.getAvailableInv(false), request.dish));
+        IServeBehavior behavior = ServeBehaviorRegistry.find(level, pos, firstItem(request.dish));
+        int served = behavior == null || wanted <= 0 ? 0 : behavior.serve(level, maid, pos, request.dish, wanted);
         if (served > 0) {
-            request.count -= served;
+            WaiterScheduler.delivered(level, maid, request, served);
+            CheckRateHelper.setRemainingTicks(maid.getUUID(), MaidPickupDishTask.UID, 1);
+            CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
+        } else {
+            WaiterScheduler.retry(level, maid, request);
         }
-        if (served < wanted) {
-            request.targets.remove(target);
-        }
-
-        if (request.count <= 0 || request.targets.isEmpty()) {
-            WaiterScheduler.submitRequest(level, maid);
-        }
-        CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
-    }
-
-    private boolean hasDishToServe(EntityMaid maid, ServingRequest request) {
-        return request.count > 0
-                && !request.targets.isEmpty()
-                && !request.dish.isEmpty()
-                && InvUtil.count(maid.getAvailableInv(false), request.dish) > 0;
+        request = null;
     }
 
     @Nullable
     private ServingRequest.Target findValidTarget(ServerLevel level, ServingRequest request) {
         ItemStack dish = firstItem(request.dish);
-        Iterator<ServingRequest.Target> it = request.targets.iterator();
-        while (it.hasNext()) {
-            ServingRequest.Target target = it.next();
-            if (ServeBehaviorRegistry.find(level, target.pos(), dish) == null) {
-                it.remove();
-                continue;
-            }
-            return target;
-        }
-        return null;
-    }
-
-    @Nullable
-    private static ServingRequest.Target findTargetAt(ServingRequest request, BlockPos pos) {
-        for (ServingRequest.Target target : request.targets) {
-            if (target.pos().equals(pos)) {
-                return target;
-            }
+        int size = request.targets.size();
+        for (int i = 0; i < size; i++) {
+            var candidate = request.targets.get((request.retryOffset() + i) % size);
+            if (!level.hasChunkAt(candidate.pos())) continue;
+            if (ServeBehaviorRegistry.find(level, candidate.pos(), dish) != null) return candidate;
         }
         return null;
     }

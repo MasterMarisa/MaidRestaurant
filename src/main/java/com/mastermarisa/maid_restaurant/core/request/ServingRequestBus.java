@@ -1,8 +1,6 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
-import com.mastermarisa.maid_restaurant.api.IMaidStorage;
-import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.data.restaurant.RestaurantKey;
 import com.mastermarisa.maid_restaurant.maid.task.TaskWaiter;
 import com.mastermarisa.maid_restaurant.maid.WaiterScheduler;
@@ -37,16 +35,6 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
         return bus;
     }
 
-    public boolean hasSource(ServerLevel level, ServingRequest request) {
-        for (ServingRequest.Source source : request.sources) {
-            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, source.pos());
-            if (storage != null && storage.count(level, source.pos(), request.dish) > 0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public void enqueue(UUID restaurant, ServingRequest request) {
         super.enqueue(restaurant, request, request.id);
     }
@@ -68,13 +56,8 @@ public class ServingRequestBus extends RequestBus<ServingRequest> {
 
     @Override
     protected boolean isRequestValid(ServerLevel level, UUID restaurant, ServingRequest request) {
-        if (request.count <= 0) {
-            return false;
-        }
-        if (request.targets.isEmpty()) {
-            return false;
-        }
-        return request.sources.isEmpty() || hasSource(level, request);
+        // 异步提取可能已扣库存，缺货、目标失效由服务员按重试策略处理。
+        return request.count > 0 && !request.dish.isEmpty();
     }
 
     @Override
