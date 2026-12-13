@@ -65,8 +65,9 @@ public class RecipeSelectOverlay extends UIElement {
         } else {
             for (var capability : CookCapabilityRegistry.getAll()) {
                 RecipeType<?> type = capability.getRecipeType();
-                List<Recipe<?>> recipes = RecipeCacheBuilder.getAllRecipesFor(level.getRecipeManager(), type);
-                recipes = recipes.stream().filter(r -> !r.getResultItem(level.registryAccess()).isEmpty()).toList();
+                // 逐配方兜底：某个联动模组的配方取产物就抛错时只是不显示它，不该让界面崩掉
+                List<Recipe<?>> recipes = RecipeCacheBuilder.getDisplayableRecipes(
+                        level.getRecipeManager(), type, level.registryAccess());
                 this.recipeMap.put(type, recipes);
             }
         }
@@ -213,7 +214,7 @@ public class RecipeSelectOverlay extends UIElement {
         }
         return input.stream().filter(recipe -> {
             boolean id = recipe.getId().toString().contains(filter);
-            ItemStack result = recipe.getResultItem(level.registryAccess());
+            ItemStack result = RecipeCacheBuilder.resultOf(recipe, level.registryAccess());
             boolean descriptionId = result.getDescriptionId().contains(filter);
             // 物品名走 JechCompat：装上 JECh 时额外支持全拼 / 首字母 / 混写，没装则退化为原来的子串匹配。
             boolean displayName = JechCompat.contains(result.getDisplayName().getString(), filter);
@@ -307,7 +308,7 @@ public class RecipeSelectOverlay extends UIElement {
                 Level level = Minecraft.getInstance().level;
                 int color = frame.contains(mouseX, mouseY) ? HIGHLIGHT.getRGB() : COMMON.getRGB();
                 graphics.fill(getMinX(), getMinY(), getMaxX(), getMaxY(), color);
-                graphics.renderFakeItem(recipe.getResultItem(level.registryAccess()), getMinX() + 3, getMinY() + 2);
+                graphics.renderFakeItem(RecipeCacheBuilder.resultOf(recipe, level.registryAccess()), getMinX() + 3, getMinY() + 2);
                 List<IngredientStack> ingredients = RecipeCacheBuilder.getIngredientStacks(recipe.getId());
                 for (int i = 0; i < ingredients.size(); i++) {
                     int x = getMinX() + i * 22 + 42;

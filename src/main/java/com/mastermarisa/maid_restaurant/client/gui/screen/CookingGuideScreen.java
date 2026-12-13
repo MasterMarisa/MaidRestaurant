@@ -1,16 +1,16 @@
 package com.mastermarisa.maid_restaurant.client.gui.screen;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.client.gui.widget.RecipeSelectOverlay;
-import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
-import com.mastermarisa.maid_restaurant.network.NetworkHandler;
-import com.mastermarisa.maid_restaurant.network.message.SaveRecipeTreeMessage;
+import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
 import com.mastermarisa.maid_restaurant.core.recipe.IngredientStack;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
-import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeStep;
+import com.mastermarisa.maid_restaurant.core.world.LevelRecipeLookup;
+import com.mastermarisa.maid_restaurant.item.CookingGuideItem;
+import com.mastermarisa.maid_restaurant.network.NetworkHandler;
+import com.mastermarisa.maid_restaurant.network.message.SaveRecipeTreeMessage;
 import com.mastermarisa.maid_restaurant.utils.IngredientUtil;
 import com.mastermarisa.maid_restaurant.utils.RenderUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -299,7 +299,7 @@ public class CookingGuideScreen extends ModScreen {
         }
 
         level.getRecipeManager().byKey(recipeId).ifPresent(recipe -> {
-            ItemStack result = recipe.getResultItem(level.registryAccess());
+            ItemStack result = RecipeCacheBuilder.resultOf(recipe, level.registryAccess());
             node.setIngredient(Ingredient.of(result));
             node.setCount(result.getCount());
             node.setStep(new RecipeStep(capabilityID, recipeId));

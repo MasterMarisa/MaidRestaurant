@@ -1,6 +1,8 @@
 package com.mastermarisa.maid_restaurant.core.cook;
 
 import com.mastermarisa.maid_restaurant.api.ICookCapability;
+import com.mastermarisa.maid_restaurant.guard.GuardedCookCapability;
+import com.mastermarisa.maid_restaurant.guard.GuardedEntry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.jetbrains.annotations.Nullable;
@@ -13,25 +15,61 @@ public class CookCapabilityRegistry {
     private static final Map<RecipeType<?>, ICookCapability> typeMap = new LinkedHashMap<>();
 
     public static void register(ICookCapability capability) {
-        registry.put(capability.getID(), capability);
-        typeMap.put(capability.getRecipeType(), capability);
+        tryRegister(capability);
+    }
+
+    public static boolean tryRegister(ICookCapability capability) {
+        ICookCapability guarded = GuardedCookCapability.wrap(capability);
+        if (guarded == null) {
+            return false;
+        }
+
+        ResourceLocation id = guarded.getID();
+        ICookCapability previous = registry.put(id, guarded);
+        if (previous != null && previous != guarded) {
+            typeMap.values().removeIf(value -> value == previous);
+        }
+
+        typeMap.put(guarded.getRecipeType(), guarded);
+        return true;
     }
 
     @Nullable
     public static ICookCapability get(ResourceLocation id) {
-        return registry.getOrDefault(id, null);
+        ICookCapability capability = registry.get(id);
+        return isActive(capability) ? capability : null;
     }
 
     @Nullable
     public static ICookCapability get(RecipeType<?> type) {
-        return typeMap.getOrDefault(type, null);
+        ICookCapability capability = typeMap.get(type);
+        return isActive(capability) ? capability : null;
     }
 
     public static List<RecipeType<?>> getRegisteredTypes() {
-        return typeMap.keySet().stream().toList();
+        List<RecipeType<?>> types = new ArrayList<>(typeMap.size());
+        for (Map.Entry<RecipeType<?>, ICookCapability> entry : typeMap.entrySet()) {
+            if (isActive(entry.getValue())) {
+                types.add(entry.getKey());
+            }
+        }
+        return types;
     }
 
     public static Collection<ICookCapability> getAll() {
-        return Collections.unmodifiableCollection(registry.values());
+        List<ICookCapability> active = new ArrayList<>(registry.size());
+        for (ICookCapability capability : registry.values()) {
+            if (isActive(capability)) {
+                active.add(capability);
+            }
+        }
+        return Collections.unmodifiableList(active);
+    }
+
+    public static boolean isActive(@Nullable ICookCapability capability) {
+        if (capability == null) {
+            return false;
+        }
+        return !(capability instanceof GuardedEntry guarded) || !guarded.isQuarantined();
     }
 }

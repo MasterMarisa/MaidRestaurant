@@ -349,8 +349,11 @@ public class MaidGatherMaterialTask extends MaidMoveToTask {
     private void complainMissing(EntityMaid maid, RecipeNode node, Ingredient ingredient) {
         if (!node.isLeaf()) return;
 
+        ItemStack[] items = ingredient.getItems();
+        if (items.length == 0) return;
+
         ChatBubbleUtil.setTextChatBubble(maid, Component.translatable(
                 "message.maid_restaurant.missing_item",
-                ingredient.getItems()[0].getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
+                items[0].getDisplayName().copy().withStyle(ChatFormatting.GRAY)));
     }
 }

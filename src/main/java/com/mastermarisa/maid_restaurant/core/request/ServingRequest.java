@@ -1,7 +1,9 @@
 package com.mastermarisa.maid_restaurant.core.request;
 
 import com.google.gson.JsonElement;
+import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import com.mastermarisa.maid_restaurant.utils.CodecUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -94,8 +96,7 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
             this.source = tag.getUUID(TAG_SOURCE);
         }
         if (tag.contains(TAG_DISH)) {
-            JsonElement jsonElement = GsonHelper.parse(tag.getString(TAG_DISH));
-            this.dish = Ingredient.fromJson(jsonElement);
+            this.dish = readDish(tag.getString(TAG_DISH));
         } else {
             this.dish = Ingredient.EMPTY;
         }
@@ -122,6 +123,18 @@ public class ServingRequest implements INBTSerializable<CompoundTag> {
         ServingRequest request = new ServingRequest();
         request.deserializeNBT(tag);
         return request;
+    }
+
+    private static Ingredient readDish(String json) {
+        try {
+            JsonElement jsonElement = GsonHelper.parse(json);
+            return Ingredient.fromJson(jsonElement);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.warn("Dropping the dish of a serving request; its ingredient cannot be read: {}",
+                    throwable.toString());
+            return Ingredient.EMPTY;
+        }
     }
 
     public record Source(BlockPos pos, int count) {

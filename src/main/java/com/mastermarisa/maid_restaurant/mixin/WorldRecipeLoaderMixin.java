@@ -1,6 +1,8 @@
 package com.mastermarisa.maid_restaurant.mixin;
 
+import com.mastermarisa.maid_restaurant.MaidRestaurant;
 import com.mastermarisa.maid_restaurant.core.recipe.RecipeCacheBuilder;
+import com.mastermarisa.maid_restaurant.guard.CompatGuard;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -17,6 +19,12 @@ public abstract class WorldRecipeLoaderMixin {
 
     @Inject(method = "updateRegistryTags(Lnet/minecraft/core/RegistryAccess;)V", at = @At("RETURN"))
     private void load(RegistryAccess pRegistryAccess, CallbackInfo ci) {
-        RecipeCacheBuilder.buildCache(getRecipeManager(), pRegistryAccess);
+        try {
+            RecipeCacheBuilder.buildCache(getRecipeManager(), pRegistryAccess);
+        } catch (Throwable throwable) {
+            CompatGuard.rethrowIfFatal(throwable);
+            MaidRestaurant.LOGGER.error("Failed to rebuild the recipe cache; keeping the previous cache. "
+                    + "Cooking guide recipe list may be stale until the next reload.", throwable);
+        }
     }
 }

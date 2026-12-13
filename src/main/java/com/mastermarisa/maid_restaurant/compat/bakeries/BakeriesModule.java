@@ -7,16 +7,16 @@ import com.mastermarisa.maid_restaurant.compat.bakeries.cook.DoughCraftingTableC
 import com.mastermarisa.maid_restaurant.compat.bakeries.cook.FermentationBoxCapability;
 import com.mastermarisa.maid_restaurant.compat.bakeries.cook.FlourSieveCapability;
 import com.mastermarisa.maid_restaurant.compat.bakeries.cook.OvenCapability;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
+import com.mastermarisa.maid_restaurant.init.registry.CompatRegistrar;
 
 @RestaurantExtension(mods = "bakeries")
 public class BakeriesModule implements ICompatModule {
     @Override
     public void registerCookCapabilities() {
-        CookCapabilityRegistry.register(new DoughCraftingTableCapability());
-        CookCapabilityRegistry.register(new FlourSieveCapability());
-        CookCapabilityRegistry.register(new BlenderCapability());
-        CookCapabilityRegistry.register(new FermentationBoxCapability());
-        CookCapabilityRegistry.register(new OvenCapability());
+        CompatRegistrar.cook("bakeries:dough_crafting_table", DoughCraftingTableCapability::new);
+        CompatRegistrar.cook("bakeries:flour_sieve", FlourSieveCapability::new);
+        CompatRegistrar.cook("bakeries:blender", BlenderCapability::new);
+        CompatRegistrar.cook("bakeries:fermentation_box", FermentationBoxCapability::new);
+        CompatRegistrar.cook("bakeries:oven", OvenCapability::new);
     }
 }

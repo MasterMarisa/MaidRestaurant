@@ -7,30 +7,28 @@ import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.serve.Candie
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.serve.TeacupServeBehavior;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.FruitBasketStorage;
 import com.mastermarisa.maid_restaurant.compat.kaleidoscope_cookery.storage.TableStorage;
-import com.mastermarisa.maid_restaurant.core.cook.CookCapabilityRegistry;
-import com.mastermarisa.maid_restaurant.core.serve.ServeBehaviorRegistry;
-import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
+import com.mastermarisa.maid_restaurant.init.registry.CompatRegistrar;
 
 @RestaurantExtension(mods = "kaleidoscope_cookery")
 public class KaleidoscopeCookeryModule implements ICompatModule {
     @Override
     public void registerCookCapabilities() {
-        CookCapabilityRegistry.register(new PotCapability());
-        CookCapabilityRegistry.register(new StockpotCapability());
-        CookCapabilityRegistry.register(new SteamerCapability());
-        CookCapabilityRegistry.register(new TeapotCapability());
-        CookCapabilityRegistry.register(new ChoppingBoardCapability());
+        CompatRegistrar.cook("kaleidoscope_cookery:pot", PotCapability::new);
+        CompatRegistrar.cook("kaleidoscope_cookery:stockpot", StockpotCapability::new);
+        CompatRegistrar.cook("kaleidoscope_cookery:steamer", SteamerCapability::new);
+        CompatRegistrar.cook("kaleidoscope_cookery:teapot", TeapotCapability::new);
+        CompatRegistrar.cook("kaleidoscope_cookery:chopping_board", ChoppingBoardCapability::new);
     }
 
     @Override
     public void registerStorages() {
-        MaidStorageRegistry.register(new TableStorage());
-        MaidStorageRegistry.register(new FruitBasketStorage());
+        CompatRegistrar.storage("kaleidoscope_cookery:table", TableStorage::new);
+        CompatRegistrar.storage("kaleidoscope_cookery:fruit_basket", FruitBasketStorage::new);
     }
 
     @Override
     public void registerServeBehaviors() {
-        ServeBehaviorRegistry.register(new TeacupServeBehavior());
-        ServeBehaviorRegistry.register(new CandiedSkewerServeBehavior());
+        CompatRegistrar.serve("kaleidoscope_cookery:teacup", TeacupServeBehavior::new);
+        CompatRegistrar.serve("kaleidoscope_cookery:candied_skewer", CandiedSkewerServeBehavior::new);
     }
 }
