@@ -3,6 +3,7 @@ package com.mastermarisa.maid_restaurant.maid.behavior.chef;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mastermarisa.maid_restaurant.api.IMaidStorage;
 import com.mastermarisa.maid_restaurant.core.request.CookingRequest;
+import com.mastermarisa.maid_restaurant.core.request.CookingRequestBus;
 import com.mastermarisa.maid_restaurant.core.request.ServingRequest;
 import com.mastermarisa.maid_restaurant.core.storage.MaidStorageRegistry;
 import com.mastermarisa.maid_restaurant.core.tree.RecipeNode;
@@ -26,6 +27,9 @@ import java.util.List;
 
 public class MaidStoreDishTask extends MaidMoveToTask {
     public static final String UID = "StoreDish";
+
+    @Nullable
+    private CookingRequest pending;
 
     public MaidStoreDishTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
         super(maxInterval, movementSpeed, closeEnoughDist);
@@ -74,17 +78,20 @@ public class MaidStoreDishTask extends MaidMoveToTask {
             return;
         }
 
+        pending = request;
         walkTo(maid, target);
     }
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
         BlockPos target = getTargetPos(maid);
-        if (target != null && isCloseEnough(maid, target)) {
-            CookingRequest request = ChefScheduler.getOrClaimRequest(level, maid);
-            if (request != null && holdsDish(maid, request.root)) {
-                storeDish(level, maid, target, request);
-            }
+        CookingRequest request = pending;
+        pending = null;
+        var restaurant = ChefScheduler.getRestaurantKey(maid);
+        if (request != null && restaurant != null && target != null && isCloseEnough(maid, target)
+                && CookingRequestBus.getInstance(level).getClaimed(restaurant.uuid(), maid) == request
+                && holdsDish(maid, request.root)) {
+            storeDish(level, maid, target, request);
         }
 
         super.stop(level, maid, gameTime);
@@ -111,15 +118,23 @@ public class MaidStoreDishTask extends MaidMoveToTask {
         if (inserted == 0) return;
 
         InvUtil.extractFull(maidInv, inserted, node.getIngredient(), false);
-        if (request.boundRequest != null) {
-            request.boundRequest.sources.add(new ServingRequest.Source(pos, inserted));
-        }
-
-        if (node.getCount() - inserted <= 0) {
+        int stored = inserted;
+        int remaining = node.getCount() - stored;
+        if (remaining <= 0) {
+            if (request.boundRequest != null) {
+                request.boundRequest.sources.add(new ServingRequest.Source(pos, stored));
+            }
             ChefScheduler.submitRequest(level, maid);
             CheckRateHelper.setRemainingTicks(maid.getUUID(), MaidGatherMaterialTask.UID, 5);
         } else {
-            request.root.applyCount(LevelRecipeLookup.of(level), node.getCount() - inserted);
+            var restaurant = ChefScheduler.getRestaurantKey(maid);
+            if (restaurant == null) return;
+            CookingRequestBus.getInstance(level).updateClaimed(restaurant.uuid(), maid, request, current -> {
+                if (current.boundRequest != null) {
+                    current.boundRequest.sources.add(new ServingRequest.Source(pos, stored));
+                }
+                current.root.applyCount(LevelRecipeLookup.of(level), remaining);
+            });
             CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 5);
         }
     }

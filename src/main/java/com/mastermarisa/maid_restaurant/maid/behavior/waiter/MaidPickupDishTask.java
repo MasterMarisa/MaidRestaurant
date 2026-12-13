@@ -14,19 +14,19 @@ import com.mastermarisa.maid_restaurant.utils.PosUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Iterator;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 public class MaidPickupDishTask extends MaidMoveToTask {
     public static final String UID = "PickupDish";
 
-    private final Map<EntityMaid, BlockPos> pendingSource = new WeakHashMap<>();
-    private final Map<EntityMaid, Extraction> extractions = new WeakHashMap<>();
-    private final Map<EntityMaid, IMaidStorage> extractionStorages = new WeakHashMap<>();
-    private final Map<EntityMaid, ServingRequest.Source> extractionSources = new WeakHashMap<>();
+    // TaskWaiter 为每名女仆创建独立行为。一次行程只结算一个来源。
+    private ServingRequest request;
+    private ServingRequest.Source source;
+    private IMaidStorage storage;
+    private Extraction extraction;
+    private long readySince;
 
     public MaidPickupDishTask(int maxInterval, float movementSpeed, double closeEnoughDist) {
         super(maxInterval, movementSpeed, closeEnoughDist);
@@ -42,197 +42,124 @@ public class MaidPickupDishTask extends MaidMoveToTask {
     protected boolean checkExtraStartConditions(ServerLevel level, EntityMaid maid) {
         if (!super.checkExtraStartConditions(level, maid)) return false;
         ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-        if (request == null) return false;
+        if (request == null || request.carried() > 0) return false;
+        int delay = request.retryDelay(level.getGameTime());
+        if (delay > 0) {
+            CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, delay - 1);
+            return false;
+        }
 
-        BlockPos pos = findFirstValid(level, request);
-        if (pos == null) return false;
-        pendingSource.put(maid, pos);
+        source = findSource(level, request);
+        if (source == null) {
+            WaiterScheduler.retry(level, maid, request);
+            return false;
+        }
+        this.request = request;
         return true;
+    }
+
+    @Nullable
+    private ServingRequest.Source findSource(ServerLevel level, ServingRequest request) {
+        int size = request.sources.size();
+        for (int i = 0; i < size; i++) {
+            var candidate = request.sources.get((request.retryOffset() + i) % size);
+            if (!level.hasChunkAt(candidate.pos())) continue;
+            IMaidStorage handler = MaidStorageRegistry.tryGetAt(level, candidate.pos());
+            if (handler != null && handler.count(level, candidate.pos(), request.dish) > 0) return candidate;
+        }
+        return null;
+    }
+
+    // 先模拟入包，避免背包已满时仍向异步仓储下单。
+    private int pickupAmount(EntityMaid maid) {
+        var inventory = maid.getAvailableInv(false);
+        int capacity = 0;
+        for (ItemStack sample : request.dish.getItems()) {
+            if (sample.isEmpty()) continue;
+            int amount = source.count();
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(inventory, sample.copyWithCount(amount), true);
+            capacity = Math.max(capacity, amount - rest.getCount());
+            if (capacity == source.count()) break;
+        }
+        return capacity;
     }
 
     @Override
     protected void start(ServerLevel level, EntityMaid maid, long gameTime) {
-        BlockPos pos = pendingSource.get(maid);
-        if (pos == null) return;
-
-        ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-        if (request == null || request.sources.isEmpty()) {
-            pendingSource.remove(maid);
-            return;
-        }
-
-        pruneBefore(request, pos);
-        walkTo(maid, pos);
+        walkTo(maid, source.pos());
+        readySince = -1;
     }
 
     @Override
     protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTime) {
-        if (extractions.containsKey(maid) || pendingSource.containsKey(maid)) {
-            return true;
-        }
-        return super.canStillUse(level, maid, gameTime);
+        return WaiterScheduler.isCurrent(level, maid, request);
     }
 
     @Override
     protected boolean timedOut(long gameTime) {
-        return extractions.isEmpty() && super.timedOut(gameTime);
+        if (extraction == null) return super.timedOut(gameTime);
+        // 仓储自行管理异步等待。包裹到达后仍需限制寻路时间。
+        return readySince >= 0 && gameTime - readySince >= 1200;
     }
 
     @Override
     protected void tick(ServerLevel level, EntityMaid maid, long gameTime) {
-        Extraction extraction = extractions.get(maid);
         if (extraction == null) {
-            BlockPos target = pendingSource.get(maid);
-            if (target == null) {
-                doStop(level, maid, gameTime);
-                return;
-            }
-            if (!isCloseEnough(maid, target)) {
+            if (!isCloseEnough(maid, source.pos())) {
                 super.tick(level, maid, gameTime);
                 return;
             }
-
-            ServingRequest request = WaiterScheduler.getOrClaimRequest(level, maid);
-            if (request == null || request.sources.isEmpty()) {
-                doStop(level, maid, gameTime);
-                return;
+            storage = MaidStorageRegistry.tryGetAt(level, source.pos());
+            int amount = pickupAmount(maid);
+            if (storage != null && amount > 0) {
+                extraction = storage.beginExtract(level, source.pos(), request.dish, amount);
             }
-
-            ServingRequest.Source source = findSource(request, target);
-            if (source == null) {
-                doStop(level, maid, gameTime);
-                return;
-            }
-
-            int index = request.sources.indexOf(source);
-            if (index < 0) {
-                doStop(level, maid, gameTime);
-                return;
-            }
-            request.sources.remove(index);
-            extractionSources.put(maid, source);
-
-            IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, target);
-            if (storage == null) {
-                doStop(level, maid, gameTime);
-                return;
-            }
-
-            extraction = storage.beginExtract(level, target, request.dish, source.count());
             if (extraction == null) {
                 doStop(level, maid, gameTime);
                 return;
             }
-
-            extractions.put(maid, extraction);
-            extractionStorages.put(maid, storage);
-
-            BlockPos pickup = extraction.pickupPos();
-            if (pickup != null && !isCloseEnough(maid, pickup)) {
-                walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
-            }
         }
 
-        Extraction.Status status = extraction.tick(level, maid);
-        if (status == Extraction.Status.RUNNING) {
-            BlockPos pickup = extraction.pickupPos();
-            if (pickup != null && !isCloseEnough(maid, pickup)) {
-                if (gameTime % 10 == 0) {
-                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
-                }
-                super.tick(level, maid, gameTime);
-            }
-            return;
-        }
-
-        if (status == Extraction.Status.DONE) {
-            BlockPos pickup = extraction.pickupPos();
-            if (pickup != null && !isCloseEnough(maid, pickup)) {
-                if (gameTime % 10 == 0) {
-                    walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
-                }
-                super.tick(level, maid, gameTime);
+        if (readySince < 0) {
+            Extraction.Status status = extraction.tick(level, maid);
+            if (status == Extraction.Status.FAILED) {
+                doStop(level, maid, gameTime);
                 return;
             }
-            finish(level, maid, extraction);
+            if (status == Extraction.Status.DONE) readySince = gameTime;
         }
 
-        extractions.remove(maid);
-        extractionStorages.remove(maid);
-        extractionSources.remove(maid);
-        pendingSource.remove(maid);
+        BlockPos pickup = extraction.pickupPos();
+        if (pickup != null && !isCloseEnough(maid, pickup)) {
+            if (gameTime % 10 == 0 || !pickup.equals(getTargetPos(maid))) {
+                walkTo(maid, PosUtil.findSafeWalkPos(level, maid, pickup), pickup);
+            }
+            super.tick(level, maid, gameTime);
+            return;
+        }
+        if (readySince < 0) return;
+
+        int inserted = InvUtil.insertExtracted(level, source.pos(), storage, maid.getAvailableInv(false),
+                extraction.result(), source.count());
+        extraction = null; // 余量已经由 insertExtracted 处理，不能再次 cancel
+        if (inserted > 0) {
+            WaiterScheduler.update(level, maid, request, current -> current.pickedUp(source, inserted, maid.getUUID()));
+            maid.swing(InteractionHand.MAIN_HAND);
+            CheckRateHelper.setRemainingTicks(maid.getUUID(), MaidServeDishTask.UID, 1);
+            request = null;
+        }
         doStop(level, maid, gameTime);
     }
 
     @Override
     protected void stop(ServerLevel level, EntityMaid maid, long gameTime) {
-        Extraction extraction = extractions.remove(maid);
-        if (extraction != null) {
-            if (extraction.tick(level, maid) == Extraction.Status.DONE) {
-                finish(level, maid, extraction);
-            } else {
-                extraction.cancel(level);
-            }
-        }
-
-        extractionStorages.remove(maid);
-        extractionSources.remove(maid);
-        pendingSource.remove(maid);
+        if (extraction != null) extraction.cancel(level);
+        if (request != null) WaiterScheduler.retry(level, maid, request);
+        extraction = null;
+        storage = null;
+        source = null;
+        request = null;
         CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 1);
         super.stop(level, maid, gameTime);
-    }
-
-    private void finish(ServerLevel level, EntityMaid maid, Extraction extraction) {
-        ServingRequest.Source source = extractionSources.get(maid);
-        if (source == null) return;
-
-        IMaidStorage storage = extractionStorages.get(maid);
-        if (storage == null) {
-            storage = MaidStorageRegistry.tryGetAt(level, source.pos());
-        }
-        if (storage == null) return;
-
-        int inserted = InvUtil.insertExtracted(level, source.pos(), storage, maid.getAvailableInv(false),
-                extraction.result(), source.count());
-        if (inserted > 0) {
-            maid.swing(InteractionHand.MAIN_HAND);
-        }
-        CheckRateHelper.setRemainingTicks(maid.getUUID(), UID, 1);
-    }
-
-    @Nullable
-    private ServingRequest.Source findSource(ServingRequest request, BlockPos pos) {
-        for (ServingRequest.Source source : request.sources) {
-            if (source.pos().equals(pos)) {
-                return source;
-            }
-        }
-        return null;
-    }
-
-    @Nullable
-    private BlockPos findFirstValid(ServerLevel level, ServingRequest request) {
-        for (ServingRequest.Source source : request.sources) {
-            if (isValidSource(level, request, source)) {
-                return source.pos();
-            }
-        }
-        return null;
-    }
-
-    private void pruneBefore(ServingRequest request, BlockPos pos) {
-        Iterator<ServingRequest.Source> it = request.sources.iterator();
-        while (it.hasNext()) {
-            ServingRequest.Source source = it.next();
-            if (source.pos().equals(pos)) {
-                break;
-            }
-            it.remove();
-        }
-    }
-
-    private boolean isValidSource(ServerLevel level, ServingRequest request, ServingRequest.Source source) {
-        IMaidStorage storage = MaidStorageRegistry.tryGetAt(level, source.pos());
-        return storage != null && storage.count(level, source.pos(), request.dish) > 0;
     }
 }

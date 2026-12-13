@@ -133,6 +133,7 @@
   "kaleidoscope_cookery.serve_behavior.teacup.name" : "茶杯",
   "kaleidoscope_cookery.serve_behavior.candied_skewer.name" : "裹糖串",
   "message.maid_restaurant.order_success" : "下单成功!",
+  "message.maid_restaurant.delivery_timeout" : "餐厅「%s」的服务员 %s 配送超时，订单已取消，尚有 %s 份未送达。",
   "message.maid_restaurant.bind_restaurant_first" : "请先绑定餐厅",
   "message.maid_restaurant.vertex_overlap" : "顶点重叠!",
   "message.maid_restaurant.selection_too_large" : "选区过大!",

@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public abstract class RequestBus<T extends TagSerializable> extends SavedData {
@@ -48,7 +49,7 @@ public abstract class RequestBus<T extends TagSerializable> extends SavedData {
     }
 
     public void enqueue(UUID restaurant, T request, UUID id) {
-        if (restaurant == null || restaurant.equals(NO_RESTAURANT)) {
+        if (restaurant.equals(NO_RESTAURANT)) {
             return;
         }
         pools.computeIfAbsent(restaurant, k -> new RequestPool<>(deserializer)).enqueue(request, id);
@@ -70,6 +71,14 @@ public abstract class RequestBus<T extends TagSerializable> extends SavedData {
         RequestPool<T> pool = pool(restaurant);
         if (pool == null) return null;
         return pool.getClaimed(maid);
+    }
+
+    /** 仅修改启动行为时认领的同一个请求，避免取消后的回调写入下一单。 */
+    public boolean updateClaimed(UUID restaurant, EntityMaid maid, T expected, Consumer<T> update) {
+        if (getClaimed(restaurant, maid) != expected) return false;
+        update.accept(expected);
+        notifyChanged(restaurant);
+        return true;
     }
 
     @Nullable
