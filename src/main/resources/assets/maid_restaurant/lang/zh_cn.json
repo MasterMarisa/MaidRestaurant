@@ -99,7 +99,7 @@
   "message.maid_restaurant.compat_warning.entry" : ">- 任务：%s（%s），模组id：%s （%s）",
   "message.maid_restaurant.compat_warning.module" : ">- 兼容模块：%s（模组id：%s）",
   "message.maid_restaurant.compat_warning.more" : ">- ……另有 %s 项兼容不可用，详见日志。",
-  "message.maid_restaurant.compat_warning.hint" : "这可能是由于模组版本问题导致的，请尝试更新模组版本后重试。",
+  "message.maid_restaurant.compat_warning.hint" : "这可能是模组版本不匹配导致的，请尝试更新相关模组后重试。",
   "message.maid_restaurant.compat_warning.report" : "如果仍有问题，",
   "message.maid_restaurant.compat_warning.report_link" : "请向作者报告该问题",
   "message.maid_restaurant.compat_warning.report_hover" : "在浏览器中打开：%s",
