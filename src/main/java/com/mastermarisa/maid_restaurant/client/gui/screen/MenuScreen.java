@@ -198,7 +198,7 @@ public class MenuScreen extends ModScreen {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderBackground(graphics);
 
-        MENU.renderCentered(graphics, getScreenCenterX() + 107, getScreenCenterY() + 7);
+        MENU.renderCentered(graphics, getScreenCenterX() + 102, getScreenCenterY() + 7);
         if (this.editing) {
             this.renderEditMode(graphics, mouseX, mouseY, partialTick);
         } else {
@@ -796,7 +796,7 @@ public class MenuScreen extends ModScreen {
     }
 
     static {
-        MENU = new ImageData("textures/gui/restaurant_menu.png", 25, 11, 182, 185, 360, 358);
+        MENU = new ImageData("textures/gui/restaurant_menu.png", 20, 11, 182, 185, 360, 358);
         CLIPBOARD = new ImageData("textures/gui/clipboard.png", 76, 13, 167, 224, 359, 278);
         CLIP_BOARD_EMPTY = new ImageData("textures/gui/clipboard2.png", 76, 13, 167, 224, 359, 278);
         CROSS_MARK = new ImageData("textures/gui/restaurant_menu/cross_mark.png", 0, 0, 12, 12, 12, 12);
